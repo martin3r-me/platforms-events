@@ -125,8 +125,7 @@
                                 @endif
                             </div>
                         </div>
-                        <button wire:click="delete('{{ $a->uuid }}')"
-                                wire:confirm="Eintrag löschen?"
+                        <button x-on:click="await $confirm(`Eintrag löschen?`) && $wire.delete('{{ $a->uuid }}')"
                                 class="flex-shrink-0 text-[var(--ui-muted)] hover:text-red-600 p-1 opacity-0 group-hover:opacity-100 transition">
                             @svg('heroicon-o-x-mark', 'w-3 h-3')
                         </button>

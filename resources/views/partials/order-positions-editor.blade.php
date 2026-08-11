@@ -39,7 +39,7 @@
                         const next = $event.target.value;
                         if (next === @js($priceMode)) return;
                         if (@js($posCount) > 0) {
-                            const ok = confirm(
+                            const ok = await $confirm(
                                 'Preis-Modus wechseln auf „' + (next === 'brutto' ? 'Brutto' : 'Netto') + '“?\n\n' +
                                 @js($posCount) + ' Position(en) werden entsprechend umgerechnet.'
                             );
@@ -126,7 +126,7 @@
                         <td class="py-1.5 px-1 text-right font-mono font-bold text-red-600">{{ $text ? '' : $fmt($p->gesamt) }}</td>
                         <td class="py-1.5 px-1 text-slate-500 italic truncate" title="{{ $p->bemerkung }}">{{ $p->bemerkung }}</td>
                         <td class="py-1.5 px-1 whitespace-nowrap">
-                            <button wire:click="deletePosition({{ $p->id }})" wire:confirm="Position löschen?"
+                            <button x-on:click="await $confirm(`Position löschen?`) && $wire.deletePosition({{ $p->id }})"
                                     class="text-red-500 hover:text-red-700 p-0.5">
                                 @svg('heroicon-o-trash', 'w-3 h-3')
                             </button>

@@ -125,13 +125,12 @@
                                     </button>
                                 @endif
                                 @if(in_array($ct->status, ['sent', 'signed', 'rejected']) && $ct->is_current)
-                                    <button wire:click="selectContract({{ $ct->id }}); $wire.newVersion()"
-                                            wire:confirm="Neue Version anlegen?"
+                                    <button x-on:click="if (await $confirm(`Neue Version anlegen?`)) { $wire.selectContract({{ $ct->id }}); $wire.newVersion(); }"
                                             class="px-2.5 py-1 border border-purple-600 rounded-md bg-white hover:bg-purple-50 text-purple-600 text-[0.62rem] font-semibold cursor-pointer">
                                         Neue Version
                                     </button>
                                 @endif
-                                <button wire:click="deleteContract({{ $ct->id }})" wire:confirm="Vertrag wirklich löschen?"
+                                <button x-on:click="await $confirm(`Vertrag wirklich löschen?`) && $wire.deleteContract({{ $ct->id }})"
                                         class="px-2.5 py-1 border border-red-200 rounded-md bg-red-50 hover:bg-red-100 text-red-500 text-[0.62rem] font-semibold cursor-pointer">
                                     Löschen
                                 </button>

@@ -41,7 +41,7 @@
                         </div>
                         <div class="flex items-center gap-1 flex-shrink-0">
                             <span class="text-[0.58rem] font-semibold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">{{ $v->status }}</span>
-                            <button wire:click="deleteItem({{ $v->id }})" wire:confirm="Vorgang «{{ $v->typ }}» mit allen Positionen löschen?"
+                            <button x-on:click="await $confirm(`Vorgang «{{ $v->typ }}» mit allen Positionen löschen?`) && $wire.deleteItem({{ $v->id }})"
                                     class="w-6 h-6 border border-red-200 rounded bg-red-50 hover:bg-red-100 text-red-500 flex items-center justify-center">
                                 @svg('heroicon-o-trash', 'w-2.5 h-2.5')
                             </button>

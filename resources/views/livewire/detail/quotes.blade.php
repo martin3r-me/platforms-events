@@ -166,8 +166,7 @@
                 <p class="text-[0.65rem] text-[var(--ui-muted)]">Alle Vorgänge je Tag mit Artikel- und Umsatzzusammenfassung</p>
             </div>
             @if($totalVorgaenge > 0)
-                <button wire:click="convertAllQuoteItemsToOrder"
-                        wire:confirm="Alle {{ $totalVorgaenge }} Vorgänge aller Tage in Bestellungen überführen?"
+                <button x-on:click="await $confirm(`Alle {{ $totalVorgaenge }} Vorgänge aller Tage in Bestellungen überführen?`) && $wire.convertAllQuoteItemsToOrder()"
                         class="flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-700 text-[0.68rem] font-bold cursor-pointer">
                     @svg('heroicon-o-arrows-right-left', 'w-3.5 h-3.5')
                     Alle in Bestellung
@@ -222,7 +221,7 @@
                         Neues Angebot
                     </button>
                     @if($activeQuote)
-                        <button wire:click="newVersion" wire:confirm="Neue Version anlegen?"
+                        <button x-on:click="await $confirm(`Neue Version anlegen?`) && $wire.newVersion()"
                                 class="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 text-[0.62rem] font-semibold">
                             @svg('heroicon-o-document-duplicate', 'w-3 h-3')
                             Neue Version
@@ -344,7 +343,7 @@
                                                 class="px-2.5 py-1 border-0 rounded-md bg-green-600 hover:bg-green-700 text-white text-[0.62rem] font-bold cursor-pointer">
                                             Freigeben
                                         </button>
-                                        <button wire:click="rejectQuote({{ $q->id }})" wire:confirm="Angebot wirklich ablehnen?"
+                                        <button x-on:click="await $confirm(`Angebot wirklich ablehnen?`) && $wire.rejectQuote({{ $q->id }})"
                                                 class="px-2.5 py-1 border border-red-200 rounded-md bg-red-50 hover:bg-red-100 text-red-600 text-[0.62rem] font-bold cursor-pointer">
                                             Ablehnen
                                         </button>
@@ -359,7 +358,7 @@
                                             Freigabe anfordern
                                         </button>
                                     @elseif($apStatus === 'pending' && (int) $q->approval_requested_by === (int) $currentUserId)
-                                        <button wire:click="cancelApprovalRequest({{ $q->id }})" wire:confirm="Freigabe-Anfrage zurueckziehen?"
+                                        <button x-on:click="await $confirm(`Freigabe-Anfrage zurueckziehen?`) && $wire.cancelApprovalRequest({{ $q->id }})"
                                                 class="px-2.5 py-1 border border-slate-200 rounded-md bg-white hover:bg-slate-50 text-slate-600 text-[0.62rem] font-semibold cursor-pointer">
                                             Anfrage zurück
                                         </button>
@@ -383,7 +382,7 @@
                                             Versenden
                                         </button>
                                     @endif
-                                    <button wire:click="deleteQuote({{ $q->id }})" wire:confirm="Angebot-Version löschen?"
+                                    <button x-on:click="await $confirm(`Angebot-Version löschen?`) && $wire.deleteQuote({{ $q->id }})"
                                             class="px-2.5 py-1 border border-red-200 rounded-md bg-red-50 hover:bg-red-100 text-red-500 text-[0.62rem] font-semibold cursor-pointer">
                                         Löschen
                                     </button>
@@ -505,8 +504,7 @@
                             </div>
                             @if($isOverridden)
                                 <x-ui-button variant="warning" size="sm"
-                                             wire:click="applyFlatRate({{ $rule->id }})"
-                                             wire:confirm="Der aktuelle Preis ({{ $fmt($currentPrice) }} €) wurde manuell angepasst. Durch „Neu berechnen“ wird er mit {{ $fmt($computed) }} € ueberschrieben. Wirklich?">
+                                             x-on:click="await $confirm(`Der aktuelle Preis ({{ $fmt($currentPrice) }} €) wurde manuell angepasst. Durch „Neu berechnen“ wird er mit {{ $fmt($computed) }} € ueberschrieben. Wirklich?`) && $wire.applyFlatRate({{ $rule->id }})">
                                     Neu berechnen
                                 </x-ui-button>
                             @else

@@ -37,8 +37,7 @@
                         @svg('heroicon-o-document-arrow-down', 'w-3.5 h-3.5')
                         PDF
                     </a>
-                    <button type="button" wire:click="sendOrderFormMail"
-                            wire:confirm="Bestellschein als PDF per E-Mail an den Dienstleister senden?"
+                    <button type="button" x-on:click="await $confirm(`Bestellschein als PDF per E-Mail an den Dienstleister senden?`) && $wire.sendOrderFormMail()"
                             class="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-orange-600 border border-orange-600 hover:bg-orange-700 text-white text-[0.68rem] font-semibold"
                             title="Bestellschein per E-Mail an den Dienstleister senden">
                         @svg('heroicon-o-paper-airplane', 'w-3.5 h-3.5')

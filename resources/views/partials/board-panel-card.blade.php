@@ -48,7 +48,7 @@
                                     <div class="flex items-center gap-1 flex-wrap">
                                         <span class="text-[0.5rem] font-semibold uppercase px-1 py-0 rounded {{ $typeCls }}">{{ $typeTxt }}</span>
                                         <span class="text-[0.5rem] font-bold px-1 py-0 rounded {{ $statusBadge($day->day_status) }}">{{ $day->day_status }}</span>
-                                        <button wire:click.stop="deleteDay('{{ $day->uuid }}')" wire:confirm="Tag löschen?"
+                                        <button x-on:click.stop="await $confirm(`Tag löschen?`) && $wire.deleteDay('{{ $day->uuid }}')"
                                                 class="ml-auto opacity-0 group-hover:opacity-100 text-red-500 p-0.5">
                                             @svg('heroicon-o-trash', 'w-2.5 h-2.5')
                                         </button>

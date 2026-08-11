@@ -26,7 +26,7 @@
                 @svg('heroicon-o-plus', 'w-3 h-3')
                 Neue Packliste
             </button>
-            <button type="button" wire:click="generateFromOrders" wire:confirm="Aus aktuellen Bestellungen generieren?"
+            <button type="button" x-on:click="await $confirm(`Aus aktuellen Bestellungen generieren?`) && $wire.generateFromOrders()"
                     class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 text-[0.65rem] font-semibold cursor-pointer">
                 @svg('heroicon-o-arrow-path', 'w-3 h-3')
                 Aus Bestellungen
@@ -82,7 +82,7 @@
                                     class="px-2 py-1 rounded border cursor-pointer text-[0.6rem]" title="Picking-Link kopieren">
                                 @svg('heroicon-o-link', 'w-3 h-3')
                             </button>
-                            <button wire:click="deleteList({{ $pl->id }})" wire:confirm="Packliste wirklich löschen?"
+                            <button x-on:click="await $confirm(`Packliste wirklich löschen?`) && $wire.deleteList({{ $pl->id }})"
                                     class="px-2 py-1 rounded bg-red-50 border border-red-200 text-red-500 hover:bg-red-100 cursor-pointer">
                                 @svg('heroicon-o-trash', 'w-3 h-3')
                             </button>
@@ -148,7 +148,7 @@
                                         </button>
                                     </td>
                                     <td class="px-2 py-1.5">
-                                        <button wire:click="deleteItem({{ $item->id }})" wire:confirm="Löschen?"
+                                        <button x-on:click="await $confirm(`Löschen?`) && $wire.deleteItem({{ $item->id }})"
                                                 class="text-red-500 hover:text-red-700">
                                             @svg('heroicon-o-trash', 'w-3 h-3')
                                         </button>

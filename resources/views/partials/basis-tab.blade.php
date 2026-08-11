@@ -255,7 +255,7 @@
                                     <div class="flex items-center gap-1.5 flex-wrap">
                                         <x-nx-badge variant="{{ $typeVar }}">{{ $typeTxt }}</x-nx-badge>
                                         @if($day->day_status)<x-nx-badge variant="{{ $statusVariant($day->day_status) }}">{{ $day->day_status }}</x-nx-badge>@endif
-                                        <button wire:click.stop="deleteDay('{{ $day->uuid }}')" wire:confirm="Tag löschen?"
+                                        <button x-on:click.stop="await $confirm(`Tag löschen?`) && $wire.deleteDay('{{ $day->uuid }}')"
                                                 class="ml-auto opacity-0 group-hover:opacity-100 text-[color:var(--nx-faint)] hover:text-[color:var(--nx-danger)] p-0.5 transition">
                                             @svg('heroicon-o-trash', 'w-3.5 h-3.5')
                                         </button>

@@ -281,7 +281,7 @@
                                 <p class="text-[0.65rem] text-slate-600 leading-snug whitespace-pre-wrap m-0">{{ $note->text }}</p>
                             </div>
                             @if($canEdit)
-                                <button wire:click="deleteNote('{{ $note->uuid }}')" wire:confirm="Eintrag löschen?"
+                                <button x-on:click="await $confirm(`Eintrag löschen?`) && $wire.deleteNote('{{ $note->uuid }}')"
                                         class="absolute top-1 right-1 w-[18px] h-[18px] rounded bg-red-50 text-red-500 hover:bg-red-100 flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
                                     @svg('heroicon-o-trash', 'w-2.5 h-2.5')
                                 </button>

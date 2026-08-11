@@ -48,7 +48,7 @@
                         const next = $event.target.value;
                         if (next === @js($priceMode)) return;
                         if (@js($posCount) > 0) {
-                            const ok = confirm(
+                            const ok = await $confirm(
                                 'Preis-Modus des gesamten Angebots wechseln auf „' + (next === 'brutto' ? 'Brutto' : 'Netto') + '“?\n\n' +
                                 @js($posCount) + ' Position(en) in allen Vorgängen werden umgerechnet.'
                             );
@@ -90,15 +90,13 @@
                     Location-Preise
                 </button>
             @endif
-            <button wire:click="convertQuoteItemToOrder({{ $activeItem->id }})"
-                    wire:confirm="Vorgang „{{ $activeItem->typ }}" mit allen Positionen in Bestellung überführen?"
+            <button x-on:click="await $confirm(`Vorgang „{{ $activeItem->typ }}“ mit allen Positionen in Bestellung überführen?`) && $wire.convertQuoteItemToOrder({{ $activeItem->id }})"
                     class="flex items-center gap-1 px-2 py-1 rounded border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-700 text-[0.6rem] font-bold cursor-pointer"
                     title="Angebots-Vorgang als Bestell-Vorgang kopieren">
                 @svg('heroicon-o-arrows-right-left', 'w-3 h-3')
                 In Bestellung
             </button>
-            <button wire:click="syncQuoteItemToOrder({{ $activeItem->id }})"
-                    wire:confirm="Bestellung mit aktuellen Angebots-Positionen aktualisieren?"
+            <button x-on:click="await $confirm(`Bestellung mit aktuellen Angebots-Positionen aktualisieren?`) && $wire.syncQuoteItemToOrder({{ $activeItem->id }})"
                     class="flex items-center gap-1 px-2 py-1 rounded border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-[0.6rem] font-bold cursor-pointer"
                     title="Bestehende Bestellung synchronisieren">
                 @svg('heroicon-o-arrow-path', 'w-3 h-3')
@@ -234,7 +232,7 @@
                                    class="{{ $inp }} text-slate-500 italic">
                         </td>
                         <td class="py-1 px-1 whitespace-nowrap">
-                            <button wire:click="deletePosition({{ $p->id }})" wire:confirm="Position löschen?"
+                            <button x-on:click="await $confirm(`Position löschen?`) && $wire.deletePosition({{ $p->id }})"
                                     class="text-red-500 hover:text-red-700 p-0.5 opacity-0 group-hover:opacity-100">
                                 @svg('heroicon-o-trash', 'w-3 h-3')
                             </button>

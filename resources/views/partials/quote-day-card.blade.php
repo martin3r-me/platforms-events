@@ -25,8 +25,7 @@
         </div>
         <div class="flex items-center gap-1.5">
             @if($dayItems->isNotEmpty())
-                <button wire:click="convertAllQuoteItemsOfDayToOrder({{ $day->id }})"
-                        wire:confirm="Alle {{ $dayItems->count() }} Vorgänge dieses Tages in Bestellungen überführen?"
+                <button x-on:click="await $confirm(`Alle {{ $dayItems->count() }} Vorgänge dieses Tages in Bestellungen überführen?`) && $wire.convertAllQuoteItemsOfDayToOrder({{ $day->id }})"
                         class="flex items-center gap-1 px-2 py-1 rounded border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-700 text-[0.6rem] font-bold cursor-pointer"
                         title="Alle Vorgänge dieses Tages in Bestellungen überführen">
                     @svg('heroicon-o-arrows-right-left', 'w-3 h-3')
@@ -70,7 +69,7 @@
                         </div>
                         <div class="flex items-center gap-1 flex-shrink-0">
                             <span class="text-[0.58rem] font-semibold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">{{ $v->status }}</span>
-                            <button wire:click="deleteItem({{ $v->id }})" wire:confirm="Vorgang «{{ $v->typ }}» mit allen Positionen wirklich löschen?"
+                            <button x-on:click="await $confirm(`Vorgang «{{ $v->typ }}» mit allen Positionen wirklich löschen?`) && $wire.deleteItem({{ $v->id }})"
                                     class="w-6 h-6 border border-red-200 rounded bg-red-50 hover:bg-red-100 text-red-500 flex items-center justify-center flex-shrink-0">
                                 @svg('heroicon-o-trash', 'w-2.5 h-2.5')
                             </button>
@@ -124,15 +123,13 @@
                             <span></span>
                         @endif
                         <div class="flex items-center gap-2 flex-shrink-0">
-                            <button wire:click="convertQuoteItemToOrder({{ $v->id }})"
-                                    wire:confirm="Vorgang „{{ $v->typ }}" mit allen Positionen in Bestellung überführen?"
+                            <button x-on:click="await $confirm(`Vorgang „{{ $v->typ }}“ mit allen Positionen in Bestellung überführen?`) && $wire.convertQuoteItemToOrder({{ $v->id }})"
                                     class="text-[0.6rem] font-semibold text-amber-600 hover:text-amber-700 flex items-center gap-1 bg-transparent border-0 cursor-pointer"
                                     title="Alle Positionen als Bestell-Vorgang kopieren">
                                 @svg('heroicon-o-arrows-right-left', 'w-2.5 h-2.5')
                                 In Bestellung
                             </button>
-                            <button wire:click="syncQuoteItemToOrder({{ $v->id }})"
-                                    wire:confirm="Bestellung für „{{ $v->typ }}" mit aktuellen Angebots-Positionen aktualisieren?"
+                            <button x-on:click="await $confirm(`Bestellung für „{{ $v->typ }}“ mit aktuellen Angebots-Positionen aktualisieren?`) && $wire.syncQuoteItemToOrder({{ $v->id }})"
                                     class="text-[0.6rem] font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1 bg-transparent border-0 cursor-pointer"
                                     title="Existierende Bestellung mit aktuellem Angebot synchronisieren">
                                 @svg('heroicon-o-arrow-path', 'w-2.5 h-2.5')

@@ -100,7 +100,7 @@
                                                     class="text-[var(--ui-muted)] hover:text-[var(--ui-primary)] p-1 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:text-[var(--ui-muted)]">
                                                 @svg('heroicon-o-chevron-down', 'w-3.5 h-3.5')
                                             </button>
-                                            <button wire:click="{{ $cfg['remove'] }}({{ $i }})" wire:confirm="Eintrag entfernen?"
+                                            <button x-on:click="await $confirm(`Eintrag entfernen?`) && $wire.{{ $cfg['remove'] }}({{ $i }})"
                                                     title="Entfernen"
                                                     class="text-[var(--ui-muted)] hover:text-red-600 p-1 ml-1">
                                                 @svg('heroicon-o-trash', 'w-3.5 h-3.5')
@@ -186,7 +186,7 @@
                                                 class="text-[var(--ui-muted)] hover:text-[var(--ui-primary)] p-1 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:text-[var(--ui-muted)]">
                                             @svg('heroicon-o-chevron-down', 'w-3.5 h-3.5')
                                         </button>
-                                        <button wire:click="removeBeverageMode({{ $i }})" wire:confirm="Eintrag entfernen?"
+                                        <button x-on:click="await $confirm(`Eintrag entfernen?`) && $wire.removeBeverageMode({{ $i }})"
                                                 title="Entfernen"
                                                 class="text-[var(--ui-muted)] hover:text-red-600 p-1 ml-1">
                                             @svg('heroicon-o-trash', 'w-3.5 h-3.5')
@@ -412,7 +412,7 @@
                                         <button wire:click="openFlatRateModal({{ $rule->id }})" class="text-[var(--ui-muted)] hover:text-[var(--ui-primary)] p-1" title="Bearbeiten">
                                             @svg('heroicon-o-pencil', 'w-3.5 h-3.5')
                                         </button>
-                                        <button wire:click="deleteFlatRate({{ $rule->id }})" wire:confirm="Regel löschen?"
+                                        <button x-on:click="await $confirm(`Regel löschen?`) && $wire.deleteFlatRate({{ $rule->id }})"
                                                 class="text-[var(--ui-muted)] hover:text-red-600 p-1" title="Löschen">
                                             @svg('heroicon-o-trash', 'w-3.5 h-3.5')
                                         </button>
@@ -622,7 +622,7 @@
                                         </button>
                                         <span>{{ $b['bg'] }}</span>
                                         <span>{{ $b['text'] }}</span>
-                                        <button wire:click="removeBaustein({{ $i }})" wire:confirm="Baustein entfernen?"
+                                        <button x-on:click="await $confirm(`Baustein entfernen?`) && $wire.removeBaustein({{ $i }})"
                                                 class="text-[var(--ui-muted)] hover:text-red-600 p-1">
                                             @svg('heroicon-o-trash', 'w-3.5 h-3.5')
                                         </button>
@@ -645,8 +645,7 @@
                             <p class="text-[0.62rem] text-[var(--ui-muted)]">Felder, die im Event-Details-Tab als Status-Cockpit erscheinen.</p>
                         </div>
                         <div class="flex items-center gap-2">
-                            <x-ui-button variant="secondary-outline" size="sm" wire:click="resetMrDefaults"
-                                         wire:confirm="Alle Felder löschen und Standardwerte neu laden?">
+                            <x-ui-button variant="secondary-outline" size="sm" x-on:click="await $confirm(`Alle Felder löschen und Standardwerte neu laden?`) && $wire.resetMrDefaults()">
                                 Defaults wiederherstellen
                             </x-ui-button>
                             <x-ui-button variant="primary" size="sm" wire:click="openMrModal">
@@ -690,7 +689,7 @@
                                                         class="w-7 h-7 flex items-center justify-center border border-slate-200 rounded hover:bg-slate-50 text-slate-600" title="Bearbeiten">
                                                     @svg('heroicon-o-pencil', 'w-3 h-3')
                                                 </button>
-                                                <button wire:click="deleteMrField({{ $f->id }})" wire:confirm="Feld löschen?"
+                                                <button x-on:click="await $confirm(`Feld löschen?`) && $wire.deleteMrField({{ $f->id }})"
                                                         class="w-7 h-7 flex items-center justify-center border border-red-200 bg-red-50 rounded hover:bg-red-100 text-red-500" title="Löschen">
                                                     @svg('heroicon-o-trash', 'w-3 h-3')
                                                 </button>
@@ -821,7 +820,7 @@
                                             class="w-7 h-7 flex items-center justify-center border border-slate-200 rounded hover:bg-slate-50 text-slate-600" title="Bearbeiten">
                                         @svg('heroicon-o-pencil', 'w-3 h-3')
                                     </button>
-                                    <button wire:click="deleteTemplate({{ $tpl->id }})" wire:confirm="Vorlage löschen?"
+                                    <button x-on:click="await $confirm(`Vorlage löschen?`) && $wire.deleteTemplate({{ $tpl->id }})"
                                             class="w-7 h-7 flex items-center justify-center border border-red-200 bg-red-50 rounded hover:bg-red-100 text-red-500" title="Löschen">
                                         @svg('heroicon-o-trash', 'w-3 h-3')
                                     </button>
@@ -914,4 +913,7 @@
             </x-ui-modal>
         @endif
     </x-ui-page-container>
+
+    {{-- Globaler Bestätigungs-Dialog (ersetzt native confirm) --}}
+    @include('events::partials.confirm-modal')
 </x-ui-page>

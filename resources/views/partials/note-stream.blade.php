@@ -87,7 +87,7 @@
                                         @svg('heroicon-o-x-mark', 'w-3 h-3')
                                     </button>
                                     <button type="button" x-show="!editing"
-                                            wire:click="deleteNote('{{ $note->uuid }}')" wire:confirm="Notiz löschen?"
+                                            x-on:click="await $confirm(`Notiz löschen?`) && $wire.deleteNote('{{ $note->uuid }}')"
                                             class="p-0.5 text-red-500 hover:bg-red-50 rounded" title="Löschen">
                                         @svg('heroicon-o-trash', 'w-3 h-3')
                                     </button>

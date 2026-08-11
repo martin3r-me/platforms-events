@@ -121,8 +121,7 @@
                                 </div>
                                 <div class="flex items-center gap-1 flex-shrink-0">
                                     @if($isOverridden)
-                                        <button wire:click="reapplyFlatRate({{ $app->id }})"
-                                                wire:confirm="Aktueller Wert ({{ $fmt($current) }} €) wurde manuell geaendert. Durch Neu-Berechnung wird er mit {{ $fmt($computed) }} € ueberschrieben. Wirklich?"
+                                        <button x-on:click="await $confirm(`Aktueller Wert ({{ $fmt($current) }} €) wurde manuell geaendert. Durch Neu-Berechnung wird er mit {{ $fmt($computed) }} € ueberschrieben. Wirklich?`) && $wire.reapplyFlatRate({{ $app->id }})"
                                                 class="flex items-center gap-1 px-2 py-1 rounded border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-700 text-[0.6rem] font-bold cursor-pointer">
                                             @svg('heroicon-o-arrow-path', 'w-3 h-3') Neu berechnen
                                         </button>
@@ -132,8 +131,7 @@
                                             @svg('heroicon-o-arrow-path', 'w-3 h-3') Neu berechnen
                                         </button>
                                     @endif
-                                    <button wire:click="removeFlatRate({{ $app->id }})"
-                                            wire:confirm="Pauschale-Position „{{ $app->rule?->output_name ?? '' }}“ aus Vorgang „{{ $item?->typ }}“ entfernen?"
+                                    <button x-on:click="await $confirm(`Pauschale-Position „{{ $app->rule?->output_name ?? '' }}“ aus Vorgang „{{ $item?->typ }}“ entfernen?`) && $wire.removeFlatRate({{ $app->id }})"
                                             class="flex items-center gap-1 px-2 py-1 rounded border border-red-200 bg-white hover:bg-red-50 text-red-600 text-[0.6rem] font-bold cursor-pointer">
                                         @svg('heroicon-o-trash', 'w-3 h-3') Entfernen
                                     </button>

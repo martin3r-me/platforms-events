@@ -172,25 +172,23 @@
                             </button>
                         @endif
                         @if(in_array($inv->status, ['sent', 'overdue']))
-                            <button wire:click="selectInvoice({{ $inv->id }}); $wire.setStatus('paid')"
-                                    wire:confirm="Als bezahlt markieren?"
+                            <button x-on:click="if (await $confirm(`Als bezahlt markieren?`)) { $wire.selectInvoice({{ $inv->id }}); $wire.setStatus('paid'); }"
                                     class="px-2.5 py-1 border-0 rounded-md bg-green-600 hover:bg-green-700 text-white text-[0.62rem] font-bold cursor-pointer">
                                 Bezahlt
                             </button>
-                            <button wire:click="selectInvoice({{ $inv->id }}); $wire.markReminded()"
-                                    wire:confirm="Mahnstufe erhöhen?"
+                            <button x-on:click="if (await $confirm(`Mahnstufe erhöhen?`)) { $wire.selectInvoice({{ $inv->id }}); $wire.markReminded(); }"
                                     class="px-2.5 py-1 border border-amber-400 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-700 text-[0.62rem] font-semibold cursor-pointer">
                                 Mahnung
                             </button>
                         @endif
                         @if(in_array($inv->status, ['sent', 'paid']) && !in_array($inv->type, ['gutschrift', 'storno']))
-                            <button wire:click="selectInvoice({{ $inv->id }}); $wire.createGutschrift()" wire:confirm="Gutschrift erstellen?"
+                            <button x-on:click="if (await $confirm(`Gutschrift erstellen?`)) { $wire.selectInvoice({{ $inv->id }}); $wire.createGutschrift(); }"
                                     class="px-2.5 py-1 border border-slate-200 rounded-md bg-white hover:bg-slate-50 text-amber-700 text-[0.62rem] font-semibold cursor-pointer">
                                 Gutschrift
                             </button>
                         @endif
                         @if($inv->status === 'draft')
-                            <button wire:click="deleteInvoice({{ $inv->id }})" wire:confirm="Rechnung wirklich löschen?"
+                            <button x-on:click="await $confirm(`Rechnung wirklich löschen?`) && $wire.deleteInvoice({{ $inv->id }})"
                                     class="ml-auto px-2.5 py-1 border border-red-200 rounded-md bg-red-50 hover:bg-red-100 text-red-500 text-[0.62rem] font-semibold cursor-pointer">
                                 Löschen
                             </button>
@@ -253,7 +251,7 @@
                                 <td class="px-2 py-1 text-xs text-center">{{ $it->mwst_rate }}%</td>
                                 <td class="px-2 py-1 text-xs font-mono text-right">{{ $fmt($it->total) }}</td>
                                 <td class="px-2 py-1">
-                                    <button wire:click="deleteItem({{ $it->id }})" wire:confirm="Löschen?" class="text-red-500 hover:text-red-700">
+                                    <button x-on:click="await $confirm(`Löschen?`) && $wire.deleteItem({{ $it->id }})" class="text-red-500 hover:text-red-700">
                                         @svg('heroicon-o-trash', 'w-3 h-3')
                                     </button>
                                 </td>

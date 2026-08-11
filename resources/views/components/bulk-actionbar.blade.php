@@ -21,8 +21,7 @@
         <span class="text-blue-700/70 text-[0.65rem] hidden sm:inline">· Shift-Klick markiert Bereiche</span>
         <div class="ml-auto flex items-center gap-2">
             <x-ui-button variant="danger" size="sm"
-                         wire:click="{{ $deleteAction }}"
-                         wire:confirm="{{ $confirmText }}">
+                         x-on:click="await $confirm(`{{ $confirmText }}`) && $wire.{{ $deleteAction }}()">
                 @svg('heroicon-o-trash', 'w-3.5 h-3.5 inline') Löschen
             </x-ui-button>
             <button type="button" wire:click="{{ $clearAction }}"

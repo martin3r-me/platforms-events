@@ -89,7 +89,7 @@
                                 @svg('heroicon-o-share', 'w-3 h-3')
                                 Weiterleiten
                             </button>
-                            <button wire:click="deleteEmail({{ $e->id }})" wire:confirm="E-Mail wirklich löschen?"
+                            <button x-on:click="await $confirm(`E-Mail wirklich löschen?`) && $wire.deleteEmail({{ $e->id }})"
                                     class="ml-auto flex items-center gap-1.5 px-3 py-1 rounded-md bg-white text-red-500 border border-red-200 hover:bg-red-50 text-[0.65rem] font-semibold">
                                 @svg('heroicon-o-trash', 'w-3 h-3')
                                 Löschen

@@ -418,8 +418,7 @@
                                         </button>
                                     @endif
                                     <button type="button"
-                                            wire:click="delete('{{ $event->uuid }}')"
-                                            wire:confirm="Veranstaltung {{ $event->name }} wirklich löschen?"
+                                            x-on:click="await $confirm(`Veranstaltung {{ $event->name }} wirklich löschen?`) && $wire.delete('{{ $event->uuid }}')"
                                             class="w-7 h-7 flex items-center justify-center rounded border border-red-200 bg-red-50 hover:bg-red-100 text-red-500 transition">
                                         @svg('heroicon-o-trash', 'w-3.5 h-3.5')
                                     </button>
@@ -1291,4 +1290,7 @@
             };
         }
     </script>
+
+    {{-- Globaler Bestätigungs-Dialog (ersetzt native confirm) --}}
+    @include('events::partials.confirm-modal')
 </x-ui-page>

@@ -364,6 +364,9 @@
         @include('events::partials.day-modal')
     @endif
 
+    {{-- Globaler Bestätigungs-Dialog (ersetzt native confirm) --}}
+    @include('events::partials.confirm-modal')
+
     @if($activeTab !== 'basis')
     <x-ui-page-container background="bg-slate-100">
         <div class="events-detail-page">
@@ -834,7 +837,7 @@
                                                    class="w-full border border-transparent hover:border-[var(--ui-border)] focus:border-[var(--ui-primary)]/60 rounded px-2 py-1 text-xs bg-transparent focus:bg-white italic">
                                         </td>
                                         <td class="px-2 py-1.5 text-right">
-                                            <button wire:click="deleteBooking('{{ $b->uuid }}')" wire:confirm="Buchung löschen?"
+                                            <button x-on:click="await $confirm(`Buchung löschen?`) && $wire.deleteBooking('{{ $b->uuid }}')"
                                                     class="opacity-0 group-hover:opacity-100 text-red-500 hover:bg-red-50 p-1 rounded">
                                                 @svg('heroicon-o-trash', 'w-3.5 h-3.5')
                                             </button>
@@ -1025,7 +1028,7 @@
                                                    class="w-full border border-transparent hover:border-[var(--ui-border)] focus:border-[var(--ui-primary)]/60 rounded px-2 py-1 text-xs italic text-[var(--ui-muted)] bg-transparent focus:bg-white">
                                         </td>
                                         <td class="px-2 py-1.5 text-right">
-                                            <button wire:click="deleteSchedule('{{ $item->uuid }}')" wire:confirm="Eintrag löschen?"
+                                            <button x-on:click="await $confirm(`Eintrag löschen?`) && $wire.deleteSchedule('{{ $item->uuid }}')"
                                                     class="opacity-0 group-hover:opacity-100 text-red-500 hover:bg-red-50 p-1 rounded">
                                                 @svg('heroicon-o-trash', 'w-3.5 h-3.5')
                                             </button>
@@ -1480,8 +1483,13 @@
                     .catch(() => alert('Netzwerkfehler beim Speichern.'));
                 };
 
-                window.resetSignature = function (eventSlug, role) {
-                    if (!confirm('Unterschrift wirklich zurücksetzen?')) return;
+                window.resetSignature = async function (eventSlug, role) {
+                    const ok = await new Promise((resolve) => {
+                        window.dispatchEvent(new CustomEvent('events-confirm-open', {
+                            detail: { message: 'Unterschrift wirklich zurücksetzen?', title: 'Bestätigung', resolve },
+                        }));
+                    });
+                    if (!ok) return;
 
                     fetch(`/events/va/${eventSlug}/sign/${role}`, {
                         method: 'DELETE',

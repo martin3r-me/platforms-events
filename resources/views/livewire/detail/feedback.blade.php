@@ -108,8 +108,7 @@
                             @svg('heroicon-o-arrow-top-right-on-square', 'w-3 h-3')
                             Vorschau
                         </a>
-                        <button wire:click="deleteLink({{ $link->id }})"
-                                wire:confirm="Feedback-Link wirklich löschen? Bestehende Bewertungen bleiben erhalten, der Link funktioniert aber nicht mehr."
+                        <button x-on:click="await $confirm(`Feedback-Link wirklich löschen? Bestehende Bewertungen bleiben erhalten, der Link funktioniert aber nicht mehr.`) && $wire.deleteLink({{ $link->id }})"
                                 class="px-1.5 py-1 rounded hover:bg-red-50 text-red-500 border-0 cursor-pointer">
                             @svg('heroicon-o-trash', 'w-3 h-3')
                         </button>
