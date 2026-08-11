@@ -8,7 +8,6 @@ use Platform\Events\Http\Controllers\OrderFormPdfController;
 use Platform\Events\Http\Controllers\QuotePdfController;
 use Platform\Events\Http\Controllers\ReportPdfController;
 use Platform\Events\Http\Controllers\SignatureController;
-use Platform\Events\Livewire\Articles;
 use Platform\Events\Livewire\Dashboard;
 use Platform\Events\Livewire\Detail;
 use Platform\Events\Livewire\Manage;
@@ -17,7 +16,6 @@ use Platform\Events\Livewire\Settings;
 Route::get('/', Dashboard::class)->name('events.dashboard');
 Route::get('/liste', Manage::class)->name('events.manage');
 Route::get('/va/{slug}', Detail::class)->name('events.show');
-Route::get('/pakete', Articles::class)->name('events.articles');
 Route::get('/einstellungen', Settings::class)->name('events.settings');
 
 // iCal/ICS-Export aller Team-Events (gefiltert per Query-Param).

@@ -42,16 +42,6 @@ return [
             ],
         ],
         [
-            'group' => 'Vorlagen',
-            'items' => [
-                [
-                    'label' => 'Pakete',
-                    'route' => 'events.articles',
-                    'icon'  => 'heroicon-o-archive-box',
-                ],
-            ],
-        ],
-        [
             'group' => 'Verwaltung',
             'items' => [
                 [

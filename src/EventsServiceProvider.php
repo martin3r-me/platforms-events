@@ -142,9 +142,8 @@ class EventsServiceProvider extends ServiceProvider
             $registry->register(new \Platform\Events\Tools\BulkCreateQuotePositionsTool());
             $registry->register(new \Platform\Events\Tools\BulkUpdateQuotePositionsTool());
             $registry->register(new \Platform\Events\Tools\BulkDeleteQuotePositionsTool());
-            // Quote-Actions (Versionen, Vorlagen, Pauschalen, Location-Preise, Order-Konversion)
+            // Quote-Actions (Versionen, Pauschalen, Location-Preise, Order-Konversion)
             $registry->register(new \Platform\Events\Tools\CreateQuoteVersionTool());
-            $registry->register(new \Platform\Events\Tools\ApplyArticlePackageTool());
             $registry->register(new \Platform\Events\Tools\ApplyFlatRateTool());
             $registry->register(new \Platform\Events\Tools\ApplyLocationPricingTool());
             $registry->register(new \Platform\Events\Tools\ConvertQuoteItemToOrderTool());
@@ -163,15 +162,6 @@ class EventsServiceProvider extends ServiceProvider
             $registry->register(new \Platform\Events\Tools\BulkCreateOrderPositionsTool());
             $registry->register(new \Platform\Events\Tools\BulkUpdateOrderPositionsTool());
             $registry->register(new \Platform\Events\Tools\BulkDeleteOrderPositionsTool());
-
-            // --- Artikel-Pakete (Vorlagen) ---
-            $registry->register(new \Platform\Events\Tools\ListArticlePackagesTool());
-            $registry->register(new \Platform\Events\Tools\CreateArticlePackageTool());
-            $registry->register(new \Platform\Events\Tools\UpdateArticlePackageTool());
-            $registry->register(new \Platform\Events\Tools\DeleteArticlePackageTool());
-            $registry->register(new \Platform\Events\Tools\CreateArticlePackageItemTool());
-            $registry->register(new \Platform\Events\Tools\UpdateArticlePackageItemTool());
-            $registry->register(new \Platform\Events\Tools\DeleteArticlePackageItemTool());
 
             // --- Read-Tools für weitere Entitäten ---
             $registry->register(new \Platform\Events\Tools\ListContractsTool());

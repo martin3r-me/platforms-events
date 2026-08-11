@@ -182,10 +182,10 @@
                                    class="{{ $inp }} font-mono text-slate-500">
                         </td>
                         <td class="py-1 px-1 {{ $text ? 'opacity-40' : '' }}">
-                            <input type="text" value="{{ $p->bis }}" maxlength="5" inputmode="numeric"
+                            <input type="text" value="{{ $p->end_time }}" maxlength="5" inputmode="numeric"
                                    x-data="{ invalid: false }"
                                    x-on:input="let v = $el.value.replace(/[^0-9]/g,'').substring(0,4); if (v.length >= 3) v = v.substring(0,2)+':'+v.substring(2); $el.value = v; invalid = false;"
-                                   x-on:blur="const v = $el.value.trim(); const ok = v === '' || /^([01]?\d|2[0-3]):[0-5]\d$/.test(v); invalid = !ok; if (ok && v !== @js((string)$p->bis)) $wire.updatePositionField({{ $p->id }}, 'end_time', v)"
+                                   x-on:blur="const v = $el.value.trim(); const ok = v === '' || /^([01]?\d|2[0-3]):[0-5]\d$/.test(v); invalid = !ok; if (ok && v !== @js((string)$p->end_time)) $wire.updatePositionField({{ $p->id }}, 'end_time', v)"
                                    :class="invalid ? 'ring-1 ring-red-500 border-red-500 bg-red-50' : ''"
                                    class="{{ $inp }} font-mono text-slate-500">
                         </td>
@@ -335,13 +335,6 @@
                                     </template>
                                 </div>
                             @endif
-
-                            {{-- Vorlage (ArticlePackage) einfuegen - oeffnet das Modal --}}
-                            <button type="button" wire:click="openPackagePicker"
-                                    class="flex items-center gap-1 px-2 py-0.5 rounded border border-purple-200 bg-white hover:bg-purple-50 text-purple-700 text-[0.6rem] font-bold cursor-pointer">
-                                @svg('heroicon-o-rectangle-group', 'w-3 h-3')
-                                Vorlage einfügen
-                            </button>
 
                             <span class="text-[0.55rem] text-slate-400 ml-auto">Baustein wählen oder Gruppe/Typ frei eingeben — Text-Zeilen ohne Preis.</span>
                         </div>

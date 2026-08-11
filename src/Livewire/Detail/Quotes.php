@@ -7,7 +7,6 @@ use Illuminate\Support\Str;
 use Livewire\Component;
 use Platform\Core\Contracts\CatalogArticleResolverInterface;
 use Platform\Core\Contracts\CatalogListProviderInterface;
-use Platform\Events\Models\ArticlePackage;
 use Platform\Events\Models\Event;
 use Platform\Events\Models\FlatRateApplication;
 use Platform\Events\Models\FlatRateRule;
@@ -15,7 +14,6 @@ use Platform\Events\Models\Quote;
 use Platform\Events\Models\QuoteItem;
 use Platform\Events\Models\QuotePosition;
 use Platform\Events\Services\ActivityLogger;
-use Platform\Events\Services\ArticlePackageApplicator;
 use Platform\Events\Services\ArticleSearchService;
 use Platform\Events\Services\FlatRateApplicator;
 use Platform\Events\Services\LocationPricingApplicator;
@@ -67,11 +65,6 @@ class Quotes extends Component
     // Katalog-Filter fuer die Artikelsuche
     public ?int $catalogFilter = null;
 
-    // Package/Vorlage-Picker
-    public bool $showPackagePicker = false;
-    public string $packageSearch = '';
-    public ?int $selectedPackagePreviewId = null;
-
     // Pauschal-Regel-Picker
     public bool $showFlatRateModal = false;
     public ?int $flatRateTargetItemId = null;
@@ -86,32 +79,6 @@ class Quotes extends Component
     public array $locationPricingAddonQtys = [];
     /** @var array<int,string> */
     public array $locationPricingWarnings = [];
-
-    public function openPackagePicker(): void
-    {
-        $this->packageSearch = '';
-        $this->selectedPackagePreviewId = null;
-        $this->showPackagePicker = true;
-    }
-
-    public function closePackagePicker(): void
-    {
-        $this->showPackagePicker = false;
-        $this->packageSearch = '';
-        $this->selectedPackagePreviewId = null;
-    }
-
-    public function selectPackagePreview(int $id): void
-    {
-        $this->selectedPackagePreviewId = $id;
-    }
-
-    public function applySelectedPackage(): void
-    {
-        if (!$this->selectedPackagePreviewId) return;
-        $this->applyPackage($this->selectedPackagePreviewId);
-        $this->closePackagePicker();
-    }
 
     public function mount(int $eventId, ?int $initialItemId = null, ?int $initialDayId = null, ?string $initialView = null): void
     {
@@ -577,35 +544,6 @@ class Quotes extends Component
     public function updatedNewPosition($value, $key): void
     {
         $this->newPosition = PositionCalculator::apply($this->newPosition, (string) $key, 'preis');
-    }
-
-    /**
-     * Fuellt die neue Position mit den Daten des gewaehlten Artikels.
-     */
-    /**
-     * Fuegt alle Artikel eines ArticlePackage als QuotePositions an den aktiven
-     * Vorgang an. Delegiert an ArticlePackageApplicator.
-     */
-    public function applyPackage(int $packageId): void
-    {
-        if (!$this->activeItemId) return;
-        $event = $this->event();
-        $item = QuoteItem::whereHas('eventDay', fn($q) => $q->where('event_id', $event->id))->find($this->activeItemId);
-        if (!$item) return;
-
-        $package = ArticlePackage::where('team_id', $event->team_id)->find($packageId);
-        if (!$package) return;
-
-        try {
-            $created = ArticlePackageApplicator::apply($package, $item);
-        } catch (\RuntimeException $e) {
-            session()->flash('positionError', $e->getMessage());
-            return;
-        }
-        if ($created->isNotEmpty()) {
-            $this->recalculateItem($item);
-            ActivityLogger::log($event, 'quote', 'Vorlage "' . $package->name . '" eingefuegt (' . $created->count() . ' Positionen)');
-        }
     }
 
     // ========== Pauschal-Regeln anwenden ==========
@@ -1120,29 +1058,6 @@ class Quotes extends Component
         $bausteine = SettingsService::bausteine($event->team_id);
         $beverageModes = SettingsService::beverageModes($event->team_id);
 
-        // Artikel-Vorlagen (Packages) fuer den "Vorlage einfuegen"-Modal
-        $packagesQuery = ArticlePackage::where('team_id', $event->team_id)
-            ->where('is_active', true);
-        if ($this->showPackagePicker && trim($this->packageSearch) !== '') {
-            $like = '%' . str_replace(['%','_'], ['\\%','\\_'], trim($this->packageSearch)) . '%';
-            $packagesQuery->where(function ($q) use ($like) {
-                $q->where('name', 'like', $like)
-                  ->orWhere('description', 'like', $like);
-            });
-        }
-        $articlePackages = $packagesQuery
-            ->withCount('items')
-            ->orderBy('sort_order')
-            ->orderBy('name')
-            ->get();
-
-        $selectedPackagePreview = null;
-        if ($this->showPackagePicker && $this->selectedPackagePreviewId) {
-            $selectedPackagePreview = ArticlePackage::with(['items' => fn($q) => $q->orderBy('sort_order')])
-                ->where('team_id', $event->team_id)
-                ->find($this->selectedPackagePreviewId);
-        }
-
         // Team-Mitglieder fuer den Approver-Picker
         $team = \Platform\Core\Models\Team::find($event->team_id);
         $teamUsers = $team
@@ -1217,8 +1132,6 @@ class Quotes extends Component
             'beverageModes'  => $beverageModes,
             'articleMatches' => $articleMatches,
             'catalogs'       => $catalogs,
-            'articlePackages'=> $articlePackages,
-            'selectedPackagePreview' => $selectedPackagePreview,
             'teamUsers'      => $teamUsers,
             'currentUserId'  => Auth::id(),
             'eligibleFlatRates' => $eligibleFlatRates,
