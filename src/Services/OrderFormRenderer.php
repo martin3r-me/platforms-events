@@ -63,7 +63,35 @@ class OrderFormRenderer
             $filled = ContractRenderer::hardenAlignmentForPdf($filled);
         }
 
+        // Rückfrage-Kontakt des Bestellers immer anhaengen — auch wenn spaeter
+        // ueber eine globale Absenderadresse (z. B. order@…) versendet wird,
+        // soll der Dienstleister einen persoenlichen Ansprechpartner haben.
+        $filled .= self::bestellerContactHtml($event);
+
         return $filled;
+    }
+
+    /**
+     * Fester „Rückfragen an"-Block mit Kontaktdaten des Bestellers (angemeldeter
+     * Nutzer, sonst Verantwortlicher). Wird an jedes Bestellschein-PDF angehaengt,
+     * unabhaengig von der (evtl. team-spezifischen) Vorlage.
+     */
+    protected static function bestellerContactHtml(Event $event): string
+    {
+        $user  = Auth::user();
+        $name  = trim((string) ($user?->name ?? $event->responsible ?? ''));
+        $email = trim((string) ($user?->email ?? ''));
+        $tel   = trim((string) ($user?->phone ?? '')); // User hat evtl. kein Telefon -> ''
+
+        $parts = [];
+        if ($name !== '')  $parts[] = e($name);
+        if ($email !== '') $parts[] = e($email);
+        if ($tel !== '')   $parts[] = 'Tel. ' . e($tel);
+        if (empty($parts)) return '';
+
+        return '<div style="margin-top:16px; padding-top:10px; border-top:1px solid #e2e8f0; font-size:9pt; color:#334155;">'
+            . '<strong>Rückfragen an:</strong> ' . implode(' &middot; ', $parts)
+            . '</div>';
     }
 
     /**
@@ -88,6 +116,8 @@ class OrderFormRenderer
             '{EMPFAENGER_EMAIL}'   => 'E-Mail des Ansprechpartners (CRM)',
             '{EMPFAENGER_TEL}'     => 'Telefon des Dienstleisters (Freitext)',
             '{BESTELLER}'          => 'Besteller (angemeldeter Nutzer)',
+            '{BESTELLER_EMAIL}'    => 'E-Mail des Bestellers (angemeldeter Nutzer)',
+            '{BESTELLER_TEL}'      => 'Telefon des Bestellers (falls im Profil hinterlegt)',
             '{VA_PL}'              => 'VA-Projektleitung (Verantwortlich vor Ort / Verantwortlich)',
             '{VA_DATUM}'           => 'Datum des Veranstaltungstags, TT.MM.JJJJ',
             '{VA_VON}'             => 'Vorgang von (Uhrzeit)',
@@ -130,6 +160,8 @@ class OrderFormRenderer
             '{EMPFAENGER_EMAIL}'   => (string) ($contact['email'] ?? ''),
             '{EMPFAENGER_TEL}'     => (string) ($item->empfaenger_tel ?? ''),
             '{BESTELLER}'          => (string) ($user?->name ?? $event->responsible ?? ''),
+            '{BESTELLER_EMAIL}'    => (string) ($user?->email ?? ''),
+            '{BESTELLER_TEL}'      => (string) ($user?->phone ?? ''),
             '{VA_PL}'              => (string) ($event->responsible_onsite ?: $event->responsible ?: ''),
             '{VA_DATUM}'           => self::dateString($day?->datum ?? $event->start_date),
             '{VA_VON}'             => (string) ($day?->start_time ?? ''),
