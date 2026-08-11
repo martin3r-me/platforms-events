@@ -1367,7 +1367,11 @@
             </div>
         </div>
 
-        @once
+        {{-- @assets statt @once: Livewire 3 injiziert das Script einmalig in <head>
+             und haelt es ueber wire:navigate/Tab-Wechsel persistent. Mit @once wurde
+             der per Morph eingefuegte <script> nicht ausgefuehrt -> openSignaturePad
+             war undefiniert -> "Jetzt unterschreiben" oeffnete das Modal nicht. --}}
+        @assets
         <script>
             (function () {
                 const state = { eventSlug: null, role: null, drawing: false, lastX: 0, lastY: 0, canvas: null, ctx: null };
@@ -1493,7 +1497,7 @@
                 };
             })();
         </script>
-        @endonce
+        @endassets
         </div>
     </x-ui-page-container>
     @endif
