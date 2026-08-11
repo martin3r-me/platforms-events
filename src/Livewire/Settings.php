@@ -50,6 +50,10 @@ class Settings extends Component
     public ?int $initialInfoCommsChannelId = null;
     public string $initialInfoSubject = '';
 
+    // Rechnungsstellung ueber easybill
+    public bool $easybillEnabled = false;
+    public string $easybillMode = 'draft';
+
     public string $newCostCenter  = '';
     public string $newCostCarrier = '';
     public string $newQuoteStatus = '';
@@ -137,6 +141,8 @@ class Settings extends Component
         $this->initialInfoTemplateId     = SettingsService::initialInfoTemplateId($teamId);
         $this->initialInfoCommsChannelId = SettingsService::initialInfoCommsChannelId($teamId);
         $this->initialInfoSubject        = SettingsService::initialInfoSubject($teamId);
+        $this->easybillEnabled           = SettingsService::easybillEnabled($teamId);
+        $this->easybillMode              = SettingsService::easybillMode($teamId);
     }
 
     public function updatedInitialInfoEnabled(bool $value): void
@@ -167,6 +173,18 @@ class Settings extends Component
     public function updatedAttachFloorPlansDefault(bool $value): void
     {
         SettingsService::setAttachFloorPlansDefault($this->teamId(), $value);
+    }
+
+    public function updatedEasybillEnabled(bool $value): void
+    {
+        SettingsService::setEasybillEnabled($this->teamId(), $value);
+    }
+
+    public function updatedEasybillMode(string $value): void
+    {
+        $mode = in_array($value, ['draft', 'complete'], true) ? $value : 'draft';
+        $this->easybillMode = $mode;
+        SettingsService::setEasybillMode($this->teamId(), $mode);
     }
 
     public function updatedQuoteDefaultValidityDays(int|string $value): void

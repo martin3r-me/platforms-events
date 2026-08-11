@@ -29,6 +29,8 @@ class SettingsService
     protected const KEY_INITIAL_INFO_TEMPLATE_ID      = 'initial_info_template_id';
     protected const KEY_INITIAL_INFO_COMMS_CHANNEL_ID = 'initial_info_comms_channel_id';
     protected const KEY_INITIAL_INFO_SUBJECT          = 'initial_info_subject';
+    protected const KEY_EASYBILL_ENABLED              = 'easybill_enabled';
+    protected const KEY_EASYBILL_MODE                 = 'easybill_mode';
 
     public const INITIAL_INFO_DEFAULT_SUBJECT = 'Ihre Anfrage: {EVENT_NAME}';
 
@@ -317,6 +319,38 @@ class SettingsService
     public static function setInitialInfoSubject(?int $teamId, string $subject): void
     {
         Setting::setFor($teamId, self::KEY_INITIAL_INFO_SUBJECT, trim($subject));
+    }
+
+    // ---- Rechnungsstellung ueber easybill (externer Beleg-Provider) ----
+
+    /**
+     * Ob Rechnungen ueber easybill gestellt werden. Default false -> bisheriger
+     * lokaler PDF-Weg. Der eigentliche Versand laeuft spaeter ueber ein
+     * Core-Interface (ExternalInvoiceProviderInterface), das die Integration
+     * implementiert; dieses Flag steuert nur, ob der easybill-Weg genutzt wird.
+     */
+    public static function easybillEnabled(?int $teamId): bool
+    {
+        $raw = Setting::getFor($teamId, self::KEY_EASYBILL_ENABLED);
+        return $raw !== null && in_array((string) $raw, ['1', 'true', 'on', 'yes'], true);
+    }
+
+    public static function setEasybillEnabled(?int $teamId, bool $value): void
+    {
+        Setting::setFor($teamId, self::KEY_EASYBILL_ENABLED, $value ? '1' : '0');
+    }
+
+    /** 'draft' = Beleg nur als Entwurf anlegen · 'complete' = abschliessen (Nummer + finales PDF). */
+    public static function easybillMode(?int $teamId): string
+    {
+        $raw = Setting::getFor($teamId, self::KEY_EASYBILL_MODE);
+        $s = is_string($raw) ? $raw : '';
+        return in_array($s, ['draft', 'complete'], true) ? $s : 'draft';
+    }
+
+    public static function setEasybillMode(?int $teamId, string $mode): void
+    {
+        Setting::setFor($teamId, self::KEY_EASYBILL_MODE, in_array($mode, ['draft', 'complete'], true) ? $mode : 'draft');
     }
 
     public static function setCostCenters(?int $teamId, array $items): void       { self::setArray($teamId, self::KEY_COST_CENTERS, array_values(array_filter(array_map('trim', $items)))); }

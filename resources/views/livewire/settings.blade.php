@@ -16,6 +16,7 @@
             'day_types'     => ['label' => 'Tages-Typen',    'icon' => 'heroicon-o-calendar'],
             'beverage_modes'=> ['label' => 'Positions-Modi', 'icon' => 'heroicon-o-beaker'],
             'order_number'  => ['label' => 'Ordernummer',    'icon' => 'heroicon-o-hashtag'],
+            'invoicing'     => ['label' => 'Rechnungsstellung', 'icon' => 'heroicon-o-banknotes'],
             'flat_rates'    => ['label' => 'Pauschalen',     'icon' => 'heroicon-o-calculator'],
             'bausteine'     => ['label' => 'Text-Bausteine',    'icon' => 'heroicon-o-puzzle-piece'],
             'mr_fields'     => ['label' => 'Management Report', 'icon' => 'heroicon-o-chart-bar-square'],
@@ -284,6 +285,42 @@
                                 Platzhalter wie <code class="bg-slate-100 px-1 rounded">{EVENT_NAME}</code>, <code class="bg-slate-100 px-1 rounded">{EVENT_NUMBER}</code>, <code class="bg-slate-100 px-1 rounded">{CUSTOMER_COMPANY}</code> werden ersetzt.
                             </p>
                         </div>
+                    </div>
+                </x-ui-panel>
+            </div>
+        @endif
+
+        @if($activeTab === 'invoicing')
+            <div class="pt-6 space-y-4">
+                <x-ui-panel title="Rechnungsstellung über easybill"
+                            subtitle="Wenn aktiviert, werden Rechnungen über den easybill-Connector erstellt (Beleg + PDF) statt lokal. Voraussetzung: die easybill-Verbindung ist diesem Team freigegeben (Integrations-Modul).">
+                    <div class="p-4 space-y-4">
+                        <label class="flex items-start gap-3 cursor-pointer">
+                            <input type="checkbox" wire:model.live="easybillEnabled"
+                                   class="mt-0.5 h-4 w-4 rounded border-[var(--ui-border)] text-[var(--ui-primary)] focus:ring-[var(--ui-primary)]/30">
+                            <span class="flex-1">
+                                <span class="block text-xs font-semibold text-[var(--ui-secondary)]">Rechnungen über easybill stellen</span>
+                                <span class="block mt-0.5 text-[0.7rem] text-[var(--ui-muted)]">
+                                    Ist der Schalter aus, bleibt der bisherige lokale Rechnungs-/PDF-Weg aktiv. Die eigentliche Anbindung (Beleg anlegen + PDF zurückholen) läuft über ein Core-/Integrations-Interface — dieser Schalter steuert nur, ob der easybill-Weg genutzt wird.
+                                </span>
+                            </span>
+                        </label>
+
+                        <div class="border-t border-[var(--ui-border)]/40 pt-4" x-data x-show="$wire.easybillEnabled" x-cloak>
+                            <label class="block text-xs font-semibold text-[var(--ui-secondary)] mb-1">Verhalten beim Erstellen</label>
+                            <select wire:model.live="easybillMode"
+                                    class="w-full max-w-xs border border-[var(--ui-border)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--ui-primary)]/30">
+                                <option value="draft">Entwurf anlegen (ohne Rechnungsnummer)</option>
+                                <option value="complete">Direkt abschließen (Nummer + finales PDF)</option>
+                            </select>
+                            <p class="mt-1 text-[0.6rem] text-[var(--ui-muted)]">
+                                „Entwurf" legt den Beleg in easybill an, ohne ihn festzuschreiben (keine Rechnungsnummer). „Abschließen" vergibt die rechtssichere Nummer und erzeugt das finale PDF.
+                            </p>
+                        </div>
+
+                        <p class="text-[0.65rem] text-amber-700 border-t border-[var(--ui-border)]/40 pt-4">
+                            Hinweis: Die technische easybill-Anbindung (Core-Interface + Integrations-Adapter) ist noch nicht aktiv. Der Schalter wird bereits gespeichert und greift, sobald die Anbindung steht.
+                        </p>
                     </div>
                 </x-ui-panel>
             </div>
