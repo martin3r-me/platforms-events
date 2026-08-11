@@ -43,7 +43,15 @@ class OrderNumberBuilder
             '{YEAR}'          => $year,
         ];
 
-        return strtr($schema, $replacements);
+        $result = strtr($schema, $replacements);
+
+        // Leere Platzhalter (z.B. keine Kostenstelle gewaehlt) hinterlassen sonst
+        // doppelte oder haengende Trennzeichen ("CW--VA..." / "CW-"): Runs
+        // desselben Trennzeichens auf eines reduzieren und Raender trimmen.
+        $result = preg_replace('/([\-_\/. ])\1+/', '$1', $result);
+        $result = trim($result, "-_/. ");
+
+        return $result;
     }
 
     public static function initials(string $name): string
