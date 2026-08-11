@@ -23,6 +23,18 @@ class PdfService
         return $pdf->download($filename);
     }
 
+    /**
+     * Rendert die View und liefert das PDF als Binary-String zurueck (z. B. zum
+     * Anhaengen an eine E-Mail), ohne HTTP-Response.
+     */
+    public static function output(string $view, array $data): string
+    {
+        return Pdf::loadView($view, $data)
+            ->setPaper('a4', 'portrait')
+            ->setOption('defaultFont', 'sans-serif')
+            ->output();
+    }
+
     public static function stream(string $view, array $data, string $filename): Response
     {
         $pdf = Pdf::loadView($view, $data)

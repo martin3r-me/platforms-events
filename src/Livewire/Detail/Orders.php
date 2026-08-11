@@ -13,6 +13,7 @@ use Platform\Events\Models\QuoteItem;
 use Platform\Events\Services\ActivityLogger;
 use Platform\Events\Services\ArticleSearchService;
 use Platform\Events\Services\MultiSelectHelper;
+use Platform\Events\Services\OrderFormMailer;
 use Platform\Events\Services\PositionCalculator;
 use Platform\Events\Services\PositionValidator;
 use Platform\Events\Services\SettingsService;
@@ -239,6 +240,28 @@ class Orders extends Component
     {
         $item = $this->activeOrderItem();
         if ($item) $item->update(['empfaenger_tel' => $tel ?: null]);
+    }
+
+    public function updateItemEmail(string $email): void
+    {
+        $item = $this->activeOrderItem();
+        if ($item) $item->update(['empfaenger_email' => trim($email) ?: null]);
+    }
+
+    /** Versendet den Bestellschein als PDF-Mail an den Dienstleister; setzt bei Erfolg Status "Bestellt". */
+    public function sendOrderFormMail(): void
+    {
+        $item = $this->activeOrderItem();
+        if (!$item) return;
+
+        $result = OrderFormMailer::send($item, $this->event());
+
+        if ($result['ok']) {
+            $this->updateItemStatus('Bestellt');
+            session()->flash('orderFormMailOk', $result['message']);
+        } else {
+            session()->flash('orderFormMailError', $result['message']);
+        }
     }
 
     public function updateItemBemerkung(string $bemerkung): void
@@ -552,15 +575,23 @@ class Orders extends Component
         $positions = collect();
         $recipientPicker = ['company' => [], 'contact' => []];
         $activeItemIsExternal = false;
+        $activeItemHasKitchen = false;
         if ($this->activeItemId) {
             $activeItem = OrderItem::find($this->activeItemId);
             if ($activeItem) {
                 $positions = $activeItem->posList()->orderBy('sort_order')->get();
                 $recipientPicker = $this->recipientPickerData($activeItem);
-                $activeItemIsExternal = $activeItem->isOrderFormRelevant(
-                    $positions,
-                    $this->procurementLookup((int) $event->team_id)
-                );
+                $lookup = $this->procurementLookup((int) $event->team_id);
+                $activeItemIsExternal = $activeItem->isOrderFormRelevant($positions, $lookup);
+                // Speisen (kitchen) laufen ueber eine separate Schnittstelle (Vorbereitung).
+                foreach ($positions as $pos) {
+                    if (\Platform\Events\Services\ProcurementTypeResolver::resolve(
+                        $pos->procurement_type, (string) ($pos->name ?? ''), (int) $event->team_id, $lookup
+                    ) === 'kitchen') {
+                        $activeItemHasKitchen = true;
+                        break;
+                    }
+                }
             }
         }
 
@@ -601,6 +632,7 @@ class Orders extends Component
             'allowedGruppen' => $allowedGruppen,
             'recipientPicker' => $recipientPicker,
             'activeItemIsExternal' => $activeItemIsExternal,
+            'activeItemHasKitchen' => $activeItemHasKitchen,
         ]);
     }
 }

@@ -31,6 +31,9 @@ class SettingsService
     protected const KEY_INITIAL_INFO_SUBJECT          = 'initial_info_subject';
     protected const KEY_EASYBILL_ENABLED              = 'easybill_enabled';
     protected const KEY_EASYBILL_MODE                 = 'easybill_mode';
+    protected const KEY_ORDER_FORM_MAIL_SUBJECT       = 'order_form_mail_subject';
+
+    public const ORDER_FORM_MAIL_DEFAULT_SUBJECT = 'Auftrag {ORDER_NR} – {EVENT_NAME}';
 
     public const INITIAL_INFO_DEFAULT_SUBJECT = 'Ihre Anfrage: {EVENT_NAME}';
 
@@ -351,6 +354,21 @@ class SettingsService
     public static function setEasybillMode(?int $teamId, string $mode): void
     {
         Setting::setFor($teamId, self::KEY_EASYBILL_MODE, in_array($mode, ['draft', 'complete'], true) ? $mode : 'draft');
+    }
+
+    // ---- Bestellschein-Mailversand ----
+
+    /** Betreff-Vorlage der Bestellschein-Mail (Platzhalter wie {ORDER_NR}, {EVENT_NAME}). */
+    public static function orderFormMailSubject(?int $teamId): string
+    {
+        $raw = Setting::getFor($teamId, self::KEY_ORDER_FORM_MAIL_SUBJECT);
+        $s = is_string($raw) ? trim($raw) : '';
+        return $s !== '' ? $s : self::ORDER_FORM_MAIL_DEFAULT_SUBJECT;
+    }
+
+    public static function setOrderFormMailSubject(?int $teamId, string $subject): void
+    {
+        Setting::setFor($teamId, self::KEY_ORDER_FORM_MAIL_SUBJECT, trim($subject));
     }
 
     public static function setCostCenters(?int $teamId, array $items): void       { self::setArray($teamId, self::KEY_COST_CENTERS, array_values(array_filter(array_map('trim', $items)))); }

@@ -7,6 +7,8 @@
             'confirmation' => ['label' => 'Bestätigung',       'color' => 'text-purple-700', 'bg' => 'bg-purple-50'],
             'reminder'     => ['label' => 'Mahnung',           'color' => 'text-red-700',    'bg' => 'bg-red-50'],
             'inquiry'      => ['label' => 'Rückfrage',         'color' => 'text-amber-700',  'bg' => 'bg-amber-50'],
+            'initial_info' => ['label' => 'Erstinfo',          'color' => 'text-sky-700',    'bg' => 'bg-sky-50'],
+            'order_form'   => ['label' => 'Bestellschein',     'color' => 'text-orange-700', 'bg' => 'bg-orange-50'],
             'custom'       => ['label' => 'Sonstiges',         'color' => 'text-slate-600',  'bg' => 'bg-slate-100'],
         ];
         $statusMap = [

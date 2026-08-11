@@ -22,7 +22,7 @@ class OrderItem extends Model
         'typ', 'status', 'price_mode',
         'artikel', 'positionen', 'einkauf', 'lieferant', 'sort_order',
         // Bestellschein-Empfaenger (externer Dienstleister)
-        'crm_company_id', 'crm_contact_id', 'empfaenger_tel', 'bemerkung', 'order_form_mode',
+        'crm_company_id', 'crm_contact_id', 'empfaenger_tel', 'empfaenger_email', 'bemerkung', 'order_form_mode',
     ];
 
     protected $casts = [
@@ -73,6 +73,38 @@ class OrderItem extends Model
             }
         }
         return (string) ($this->lieferant ?? '');
+    }
+
+    /**
+     * E-Mail des Bestellschein-Empfaengers fuer den Mailversand.
+     * Prioritaet: Freitext-Override (empfaenger_email) -> E-Mail des gewaehlten
+     * CRM-Kontakts (via CrmCompanyContactsProviderInterface, gematcht auf
+     * crm_contact_id). Gibt null zurueck, wenn nichts ermittelbar.
+     */
+    public function recipientEmail(): ?string
+    {
+        $override = trim((string) ($this->empfaenger_email ?? ''));
+        if ($override !== '') {
+            return $override;
+        }
+
+        if ($this->crm_company_id && $this->crm_contact_id) {
+            try {
+                $iface = \Platform\Core\Contracts\CrmCompanyContactsProviderInterface::class;
+                if (app()->bound($iface)) {
+                    foreach (app($iface)->contacts((int) $this->crm_company_id) as $c) {
+                        if ((int) ($c['id'] ?? 0) === (int) $this->crm_contact_id) {
+                            $email = trim((string) ($c['email'] ?? ''));
+                            return $email !== '' ? $email : null;
+                        }
+                    }
+                }
+            } catch (\Throwable $e) {
+                // CRM nicht verfuegbar -> null
+            }
+        }
+
+        return null;
     }
 
     /**

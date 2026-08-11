@@ -32,11 +32,25 @@
                 @if($activeItemIsExternal ?? false)
                     <a href="{{ route('events.order-form.pdf', ['event' => $event->slug, 'orderItemId' => $activeItem->id]) }}"
                        target="_blank"
-                       class="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-orange-600 border border-orange-600 hover:bg-orange-700 text-white text-[0.68rem] font-semibold"
-                       title="Bestellschein (AUFTRAG) als PDF">
+                       class="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white border border-orange-300 hover:bg-orange-50 text-orange-700 text-[0.68rem] font-semibold"
+                       title="Bestellschein (AUFTRAG) als PDF herunterladen">
                         @svg('heroicon-o-document-arrow-down', 'w-3.5 h-3.5')
-                        Bestellschein PDF
+                        PDF
                     </a>
+                    <button type="button" wire:click="sendOrderFormMail"
+                            wire:confirm="Bestellschein als PDF per E-Mail an den Dienstleister senden?"
+                            class="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-orange-600 border border-orange-600 hover:bg-orange-700 text-white text-[0.68rem] font-semibold"
+                            title="Bestellschein per E-Mail an den Dienstleister senden">
+                        @svg('heroicon-o-paper-airplane', 'w-3.5 h-3.5')
+                        Per Mail senden
+                    </button>
+                @endif
+                @if(!($activeItemIsExternal ?? false) && ($activeItemHasKitchen ?? false))
+                    <span class="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-50 border border-slate-200 text-slate-500 text-[0.68rem] font-medium"
+                          title="Speisen werden nicht per Bestellschein-Mail, sondern über eine separate Schnittstelle übertragen (in Vorbereitung).">
+                        @svg('heroicon-o-arrow-right-circle', 'w-3.5 h-3.5')
+                        Speisen → Schnittstelle (folgt)
+                    </span>
                 @endif
                 <button wire:click="closePositions"
                         class="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 text-[0.68rem] font-semibold">
@@ -45,6 +59,17 @@
                 </button>
             </div>
         </div>
+
+        @if(session('orderFormMailOk'))
+            <div class="mb-3 px-3 py-2 rounded-md bg-emerald-50 border border-emerald-200 text-[0.7rem] text-emerald-800 flex items-center gap-1.5">
+                @svg('heroicon-o-check-circle', 'w-4 h-4') {{ session('orderFormMailOk') }}
+            </div>
+        @endif
+        @if(session('orderFormMailError'))
+            <div class="mb-3 px-3 py-2 rounded-md bg-red-50 border border-red-200 text-[0.7rem] text-red-700 flex items-center gap-1.5">
+                @svg('heroicon-o-exclamation-triangle', 'w-4 h-4') {{ session('orderFormMailError') }}
+            </div>
+        @endif
 
         {{-- Empfänger des Bestellscheins (externer Dienstleister) --}}
         @if($activeItemIsExternal ?? false)
@@ -89,6 +114,13 @@
                     <input type="text" value="{{ $activeItem->empfaenger_tel }}"
                            wire:change="updateItemTel($event.target.value)"
                            placeholder="— (CRM liefert kein Telefon)"
+                           class="w-full border border-slate-200 rounded-md px-2 py-1 text-[0.7rem] bg-white">
+                </div>
+                <div>
+                    <label class="text-[0.6rem] font-semibold text-[var(--ui-muted)] block mb-1">E-Mail (Versand)</label>
+                    <input type="email" value="{{ $activeItem->empfaenger_email }}"
+                           wire:change="updateItemEmail($event.target.value)"
+                           placeholder="— nutzt sonst die CRM-Kontakt-Mail"
                            class="w-full border border-slate-200 rounded-md px-2 py-1 text-[0.7rem] bg-white">
                 </div>
                 <div>
