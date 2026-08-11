@@ -181,7 +181,7 @@ class CreateBookingTool implements ToolContract, ToolMetadataContract
                     ]);
                     if ($bulkDefaultFromDay) {
                         $row['start_time'] = $day->start_time ?: $row['start_time'];
-                        $row['end_time']   = $day->bis ?: $row['end_time'];
+                        $row['end_time']   = $day->end_time ?: $row['end_time'];
                         $row['pers']   = $day->pers_von ?: ($day->pers_bis ?: $row['pers']);
                     }
                     $booking = Booking::create($row);

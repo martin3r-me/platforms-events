@@ -222,7 +222,7 @@
             {{-- Termine --}}
             <x-nx-section icon="heroicon-o-calendar-days" title="Termine" :hint="$days->count()">
                 <x-slot name="action">
-                    <x-nx-button variant="ghost" size="sm" icon="heroicon-o-plus" wire:click="openDayCreate">Tag</x-nx-button>
+                    <x-nx-button variant="secondary" size="sm" type="button" wire:click="openDayCreate">+ Tag</x-nx-button>
                 </x-slot>
                 @if($days->isEmpty())
                     <x-nx-empty icon="heroicon-o-calendar">Noch keine Termine angelegt.</x-nx-empty>
@@ -260,10 +260,10 @@
                                             @svg('heroicon-o-trash', 'w-3.5 h-3.5')
                                         </button>
                                     </div>
-                                    @if($day->start_time || $day->bis)
+                                    @if($day->start_time || $day->end_time)
                                         <div class="flex items-center gap-1 text-[0.65rem] font-mono text-[color:var(--nx-muted)]">
                                             @svg('heroicon-o-clock', 'w-3 h-3')
-                                            {{ $day->start_time ?: '00:00' }}–{{ $day->bis ?: '00:00' }}
+                                            {{ $day->start_time ?: '00:00' }}–{{ $day->end_time ?: '00:00' }}
                                         </div>
                                     @endif
                                 </div>

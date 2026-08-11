@@ -225,7 +225,7 @@ class GetEventTool implements ToolContract, ToolMetadataContract
                     ->map(fn($d) => [
                         'id' => $d->id, 'uuid' => $d->uuid,
                         'label' => $d->label, 'datum' => $d->datum?->toDateString(),
-                        'day_of_week' => $d->day_of_week, 'start_time' => $d->start_time, 'end_time' => $d->bis,
+                        'day_of_week' => $d->day_of_week, 'start_time' => $d->start_time, 'end_time' => $d->end_time,
                         'pers_von' => $d->pers_von, 'pers_bis' => $d->pers_bis,
                         'day_status' => $d->day_status, 'color' => $d->color,
                         'sort_order' => $d->sort_order,
@@ -255,7 +255,7 @@ class GetEventTool implements ToolContract, ToolMetadataContract
                 $payload['schedule'] = $event->scheduleItems()->orderBy('sort_order')->get()
                     ->map(fn($s) => [
                         'id' => $s->id, 'uuid' => $s->uuid,
-                        'datum' => $s->datum, 'start_time' => $s->start_time, 'end_time' => $s->bis,
+                        'datum' => $s->datum, 'start_time' => $s->start_time, 'end_time' => $s->end_time,
                         'beschreibung' => $s->beschreibung, 'raum' => $s->raum,
                         'bemerkung' => $s->bemerkung, 'linked' => (bool) $s->linked,
                         'sort_order' => $s->sort_order,

@@ -66,7 +66,7 @@ class GetEventDayTool implements ToolContract, ToolMetadataContract
                 'datum'       => $day->datum?->toDateString(),
                 'day_of_week' => $day->day_of_week,
                 'start_time'         => $day->start_time,
-                'end_time'         => $day->bis,
+                'end_time'         => $day->end_time,
                 'pers_von'    => $day->pers_von,
                 'pers_bis'    => $day->pers_bis,
                 'day_status'  => $day->day_status,

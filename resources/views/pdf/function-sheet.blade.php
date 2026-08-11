@@ -90,7 +90,7 @@
                 @if($day->day_type) &middot; {{ $day->day_type }}@endif
             </div>
             <p class="day-meta">
-                @if($day->start_time || $day->end_time){{ $day->start_time ?: '—' }} – {{ $day->end_time ?: '—' }} Uhr@endif
+                @if($day->start_time || $day->end_time){{ $day->start_time ?: '—' }} – {{ $day->end_time ?: '—' }} Uhr @endif
                 @if($persLabel) &middot; {{ $persLabel }}@endif
                 @if($day->label && $day->label !== $day->datum?->format('d.m.Y')) &middot; {{ $day->label }}@endif
             </p>

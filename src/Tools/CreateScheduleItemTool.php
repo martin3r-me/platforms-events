@@ -83,12 +83,15 @@ class CreateScheduleItemTool implements ToolContract, ToolMetadataContract
                 }
             }
 
-            $known = [
-                'event_id', 'event_uuid', 'event_number',
-                'beschreibung', 'datum', 'start_time', 'end_time', 'raum', 'bemerkung', 'linked',
-                'beginn', 'ende', 'start_time', 'end_time', 'start', 'end',
-                'event_day_id', 'day_id',
-            ];
+            $known = array_merge(
+                [
+                    'event_id', 'event_uuid', 'event_number',
+                    'beschreibung', 'datum', 'raum', 'bemerkung', 'linked',
+                    'event_day_id', 'day_id',
+                ],
+                // Zeit-Aliase (von/bis/uhrzeit/beginn/ende/start/end/...)
+                $this->timeFieldAliases(),
+            );
             $ignored = array_values(array_diff(array_keys($arguments), $known));
 
             $maxSort = (int) ScheduleItem::where('event_id', $event->id)->max('sort_order');
@@ -145,7 +148,7 @@ class CreateScheduleItemTool implements ToolContract, ToolMetadataContract
                 'event_id'              => $event->id,
                 'datum'                 => $item->datum,
                 'start_time'                   => $item->start_time,
-                'end_time'                   => $item->bis,
+                'end_time'                   => $item->end_time,
                 'beschreibung'          => $item->beschreibung,
                 'raum'                  => $item->raum,
                 'bemerkung'             => $item->bemerkung,

@@ -121,15 +121,15 @@ class CreateEventDayTool implements ToolContract, ToolMetadataContract
                 return $this->validationFailure($errors);
             }
 
-            $known = [
-                'event_id', 'event_uuid', 'event_number',
-                'label', 'day_type', 'datum', 'day_of_week',
-                'start_time', 'end_time', 'pers_von', 'pers_bis',
-                'day_status', 'color', 'sort_order',
-                // Aliase
-                'beginn', 'ende', 'start_time', 'end_time', 'start', 'end',
-                'pers', 'pax', 'persons',
-            ];
+            $known = array_merge(
+                [
+                    'event_id', 'event_uuid', 'event_number',
+                    'label', 'day_type', 'datum', 'day_of_week',
+                    'day_status', 'color', 'sort_order',
+                ],
+                // Zeit-/Personen-Aliase (von/bis/uhrzeit/beginn/ende/pers/...)
+                $this->timeFieldAliases(),
+            );
             $ignored = array_values(array_diff(array_keys($arguments), $known));
 
             $weekdays = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
@@ -177,7 +177,7 @@ class CreateEventDayTool implements ToolContract, ToolMetadataContract
                 'datum'          => $day->datum?->toDateString(),
                 'day_of_week'    => $day->day_of_week,
                 'start_time'            => $day->start_time,
-                'end_time'            => $day->bis,
+                'end_time'            => $day->end_time,
                 'pers_von'       => $day->pers_von,
                 'pers_bis'       => $day->pers_bis,
                 'day_status'     => $day->day_status,

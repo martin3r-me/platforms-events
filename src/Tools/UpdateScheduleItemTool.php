@@ -132,7 +132,7 @@ class UpdateScheduleItemTool implements ToolContract, ToolMetadataContract
                 'event_id'             => $item->event_id,
                 'datum'                => $item->datum,
                 'start_time'                  => $item->start_time,
-                'end_time'                  => $item->bis,
+                'end_time'                  => $item->end_time,
                 'beschreibung'         => $item->beschreibung,
                 'raum'                 => $item->raum,
                 'bemerkung'            => $item->bemerkung,

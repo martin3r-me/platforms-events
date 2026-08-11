@@ -119,7 +119,7 @@
                         <td class="py-1.5 px-1 text-right font-mono">{{ $text ? '' : $p->anz }}</td>
                         <td class="py-1.5 px-1 text-right font-mono text-slate-500">{{ $text ? '' : $p->anz2 }}</td>
                         <td class="py-1.5 px-1 font-mono text-slate-500">{{ $text ? '' : $p->start_time }}</td>
-                        <td class="py-1.5 px-1 font-mono text-slate-500">{{ $text ? '' : $p->bis }}</td>
+                        <td class="py-1.5 px-1 font-mono text-slate-500">{{ $text ? '' : $p->end_time }}</td>
                         <td class="py-1.5 px-1 text-slate-500 truncate" title="{{ $p->gebinde }}">{{ $text ? '' : $p->gebinde }}</td>
                         <td class="py-1.5 px-1 text-right font-mono font-semibold">{{ $text ? '' : $fmt($p->ek) }}</td>
                         <td class="py-1.5 px-1 text-center text-slate-500">{{ $text ? '' : $p->mwst }}</td>

@@ -486,7 +486,7 @@ class Detail extends Component
             'color'          => $day->color ?: '#6366f1',
             'day_of_week'    => $day->day_of_week ?? '',
             'start_time'            => $day->start_time ?? '',
-            'end_time'            => $day->bis ?? '',
+            'end_time'            => $day->end_time ?? '',
             'pers_von'       => $day->pers_von ?? '',
             'pers_bis'       => $day->pers_bis ?? '',
             'split_a'        => $day->split_a ?? 50,
@@ -826,7 +826,7 @@ class Detail extends Component
 
         // Leere von/bis als 00:00 behandeln (so wird es in der Sidebar angezeigt).
         $von  = trim((string) ($day->start_time  ?? '')) ?: '00:00';
-        $bis  = trim((string) ($day->bis  ?? '')) ?: '00:00';
+        $bis  = trim((string) ($day->end_time  ?? '')) ?: '00:00';
         $pers = trim((string) ($day->pers_bis ?: $day->pers_von ?: ''));
 
         $this->newBookingInline['start_time'] = $von;
@@ -956,7 +956,7 @@ class Detail extends Component
                 'raum'        => $data['raum'] ?: null,
                 'datum'       => $datum,
                 'start_time'      => $day->start_time ?: null,
-                'end_time'        => $day->bis ?: null,
+                'end_time'        => $day->end_time ?: null,
                 'pers'        => $pers ? (string) $pers : null,
                 'bestuhlung'  => $data['bestuhlung'] ?: null,
                 'optionsrang' => $data['optionsrang'] ?: '1. Option',
@@ -1000,7 +1000,7 @@ class Detail extends Component
         $this->scheduleForm = [
             'datum'        => $item->datum ?? '',
             'start_time'          => $item->start_time ?? '',
-            'end_time'          => $item->bis ?? '',
+            'end_time'          => $item->end_time ?? '',
             'beschreibung' => $item->beschreibung,
             'raum'         => $item->raum ?? '',
             'bemerkung'    => $item->bemerkung ?? '',
@@ -1427,7 +1427,7 @@ class Detail extends Component
             $s->uuid => [
                 'datum'        => $s->datum,
                 'start_time'          => $s->start_time,
-                'end_time'          => $s->bis,
+                'end_time'          => $s->end_time,
                 'beschreibung' => $s->beschreibung,
                 'raum'         => $s->raum,
                 'bemerkung'    => $s->bemerkung,

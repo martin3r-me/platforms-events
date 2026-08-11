@@ -66,7 +66,7 @@ class GetScheduleItemTool implements ToolContract, ToolMetadataContract
                 'event_id'     => $s->event_id,
                 'datum'        => $s->datum,
                 'start_time'          => $s->start_time,
-                'end_time'          => $s->bis,
+                'end_time'          => $s->end_time,
                 'beschreibung' => $s->beschreibung,
                 'raum'         => $s->raum,
                 'bemerkung'    => $s->bemerkung,

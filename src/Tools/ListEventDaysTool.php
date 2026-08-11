@@ -60,7 +60,7 @@ class ListEventDaysTool implements ToolContract, ToolMetadataContract
                 'datum'       => $d->datum?->toDateString(),
                 'day_of_week' => $d->day_of_week,
                 'start_time'         => $d->start_time,
-                'end_time'         => $d->bis,
+                'end_time'         => $d->end_time,
                 'pers_von'    => $d->pers_von,
                 'pers_bis'    => $d->pers_bis,
                 'day_status'  => $d->day_status,
