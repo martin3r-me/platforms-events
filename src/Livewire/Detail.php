@@ -1404,7 +1404,7 @@ class Detail extends Component
         $days      = $this->event->days()->orderBy('sort_order')->get();
         $bookings  = $this->event->bookings()->with('location')->orderBy('datum')->orderBy('sort_order')->get();
         $schedule  = $this->event->scheduleItems()->orderBy('datum')->orderBy('sort_order')->get();
-        $notes     = $this->event->notes()->orderByDesc('created_at')->get();
+        $notes     = $this->event->notes()->with('user:id,name')->orderByDesc('created_at')->get();
 
         // Inline-State aus DB in Livewire-Properties mappen (ueberschreibt nach jedem Request,
         // was im updated-Hook zuvor persistierte Aenderungen enthaelt).

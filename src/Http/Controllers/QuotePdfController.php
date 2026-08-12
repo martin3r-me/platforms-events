@@ -22,7 +22,13 @@ class QuotePdfController extends Controller
             abort(404);
         }
 
+        // Tage einmal (sortiert) laden — wird fuer die Items-Query und die View genutzt.
+        $eventModel->load(['days' => fn ($q) => $q->orderBy('sort_order')]);
+
         $quote = Quote::where('event_id', $eventModel->id)->findOrFail($quoteId);
+        // Event-Relation setzen, damit floorPlanLocations() das bereits geladene
+        // Event nutzt (keine zusaetzliche Event-Query).
+        $quote->setRelation('event', $eventModel);
 
         $items = QuoteItem::whereIn('event_day_id', $eventModel->days->pluck('id'))
             ->with('posList')
@@ -30,26 +36,30 @@ class QuotePdfController extends Controller
             ->get()
             ->groupBy('event_day_id');
 
+        // Grundriss-Locations nur einmal ermitteln (Blade nutzt dieselbe Variable).
+        $floorPlanLocations = $quote->shouldAttachFloorPlans()
+            ? $quote->floorPlanLocations()
+            : collect();
+
         $filename = 'Angebot-' . $eventModel->slug . '-v' . $quote->version . '.pdf';
         $data = [
             'event' => $eventModel,
             'quote' => $quote,
             'items' => $items,
-            'days'  => $eventModel->days()->orderBy('sort_order')->get(),
+            'days'  => $eventModel->days,
+            'floorPlanLocations' => $floorPlanLocations,
         ];
 
         // Grundriss-Anhang: PDF-Grundrisse als echte Seiten anhaengen (Bilder werden
         // direkt in der Blade eingebettet; PDFs koennen wir nicht inline rendern).
         $appendPdfs = [];
-        if ($quote->shouldAttachFloorPlans()) {
-            foreach ($quote->floorPlanLocations() as $loc) {
-                if (!$loc->floorPlanIsPdf()) {
-                    continue;
-                }
-                $content = $loc->floorPlanContents();
-                if (is_string($content) && $content !== '') {
-                    $appendPdfs[] = $content;
-                }
+        foreach ($floorPlanLocations as $loc) {
+            if (!$loc->floorPlanIsPdf()) {
+                continue;
+            }
+            $content = $loc->floorPlanContents();
+            if (is_string($content) && $content !== '') {
+                $appendPdfs[] = $content;
             }
         }
 

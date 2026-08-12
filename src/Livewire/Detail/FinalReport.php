@@ -117,6 +117,7 @@ class FinalReport extends Component
 
         $schlussNotes = EventNote::where('event_id', $event->id)
             ->where('type', 'schlussbericht')
+            ->with('user:id,name')
             ->orderByDesc('created_at')
             ->get();
 

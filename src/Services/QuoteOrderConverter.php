@@ -98,6 +98,7 @@ class QuoteOrderConverter
     {
         $items = QuoteItem::whereHas('eventDay', fn($q) => $q->where('event_id', $event->id))
             ->where('event_day_id', $dayId)
+            ->with(['posList', 'eventDay'])
             ->orderBy('sort_order')
             ->get();
         return $items->map(fn ($it) => self::convertItem($it));
@@ -110,6 +111,7 @@ class QuoteOrderConverter
     public static function convertAllForEvent(Event $event): Collection
     {
         $items = QuoteItem::whereHas('eventDay', fn($q) => $q->where('event_id', $event->id))
+            ->with(['posList', 'eventDay'])
             ->orderBy('sort_order')
             ->get();
         return $items->map(fn ($it) => self::convertItem($it));
@@ -119,11 +121,15 @@ class QuoteOrderConverter
      * Aktualisiert artikel/positionen-Count und einkauf-Summe auf dem
      * OrderItem. artikel = alle nicht-Baustein-Zeilen, positionen = alle.
      */
+    /** @var array<int|string,array<int,string>> Request-Memo: teamId -> Baustein-Namen (lowercase) */
+    private static array $bausteinNamesCache = [];
+
     public static function syncOrderItemSummary(OrderItem $item): void
     {
         $positions = $item->posList()->get();
 
-        $bausteinNames = collect(SettingsService::bausteine($item->team_id))
+        // Baustein-Namen pro Team nur einmal pro Request laden (nicht pro OrderItem).
+        $bausteinNames = self::$bausteinNamesCache[$item->team_id] ??= collect(SettingsService::bausteine($item->team_id))
             ->map(fn ($b) => mb_strtolower(trim((string) ($b['name'] ?? ''))))
             ->filter()
             ->all();

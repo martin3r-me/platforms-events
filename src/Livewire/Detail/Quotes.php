@@ -1025,6 +1025,7 @@ class Quotes extends Component
         $event = Event::with(['days' => fn($q) => $q->orderBy('sort_order')])->findOrFail($this->eventId);
 
         $quotes = Quote::where('event_id', $event->id)
+            ->with('approver:id,name')
             ->orderByDesc('version')
             ->get();
 

@@ -53,6 +53,34 @@ trait HydratesEventReferences
         }
     }
 
+    /**
+     * Batch-Variante fuer Listen: laedt mehrere CRM-Companies in EINER Query
+     * und liefert eine id -> {id,name}-Map (verhindert N+1 in List-Tools).
+     *
+     * @param array<int|null> $ids
+     * @return array<int, array{id:int,name:string}>
+     */
+    protected function hydrateCrmCompaniesMap(array $ids): array
+    {
+        $ids = array_values(array_unique(array_filter($ids)));
+        if (empty($ids)) return [];
+
+        $cls = '\\Platform\\Crm\\Models\\CrmCompany';
+        if (!class_exists($cls)) return [];
+
+        try {
+            return $cls::whereIn('id', $ids)->get()->mapWithKeys(function ($row) {
+                $name = $row->name ?: ($row->legal_name ?: $row->trading_name);
+                return [(int) $row->id => [
+                    'id'   => (int) $row->id,
+                    'name' => $name ? (string) $name : ('Unternehmen #' . $row->id),
+                ]];
+            })->all();
+        } catch (\Throwable $e) {
+            return [];
+        }
+    }
+
     protected function hydrateCrmContact(?int $id): ?array
     {
         if (!$id) return null;

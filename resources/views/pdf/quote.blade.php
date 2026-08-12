@@ -199,7 +199,8 @@
     @endif
 
     @if($quote->shouldAttachFloorPlans())
-        @php $floorPlanLocations = $quote->floorPlanLocations(); @endphp
+        {{-- $floorPlanLocations wird vom Controller durchgereicht (einmalig ermittelt); Fallback fuer andere Renderer. --}}
+        @php $floorPlanLocations = $floorPlanLocations ?? $quote->floorPlanLocations(); @endphp
         @if($floorPlanLocations->isNotEmpty())
             <div style="page-break-before: always;"></div>
             <h2 style="margin-top: 0;">Raumgrundrisse</h2>

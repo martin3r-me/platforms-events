@@ -212,7 +212,12 @@ class PickLists extends Component
     public function render()
     {
         $event = Event::findOrFail($this->eventId);
-        $lists = PickList::where('event_id', $event->id)->orderByDesc('id')->get();
+        $lists = PickList::where('event_id', $event->id)
+            ->withCount([
+                'items',
+                'items as picked_count' => fn ($q) => $q->whereIn('status', ['picked', 'packed', 'loaded']),
+            ])
+            ->orderByDesc('id')->get();
 
         $active = null;
         $items = collect();

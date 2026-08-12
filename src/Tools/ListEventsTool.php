@@ -112,7 +112,10 @@ class ListEventsTool implements ToolContract, ToolMetadataContract
             ], 'start_date', 'asc');
             $this->applyStandardPagination($query, $arguments);
 
-            $events = $query->get()->map(fn(Event $e) => $this->serialize($e))->toArray();
+            $eventModels = $query->get();
+            // CRM-Firmen aller Zeilen in EINER Query aufloesen (kein N+1 pro Event).
+            $companyMap = $this->hydrateCrmCompaniesMap($eventModels->pluck('crm_company_id')->all());
+            $events = $eventModels->map(fn(Event $e) => $this->serialize($e, $companyMap))->toArray();
 
             return ToolResult::success([
                 'events'  => $events,
@@ -127,7 +130,7 @@ class ListEventsTool implements ToolContract, ToolMetadataContract
 
     use \Platform\Events\Tools\Concerns\HydratesEventReferences;
 
-    protected function serialize(Event $e): array
+    protected function serialize(Event $e, array $companyMap = []): array
     {
         $row = [
             'id'                => $e->id,
@@ -147,9 +150,9 @@ class ListEventsTool implements ToolContract, ToolMetadataContract
             'is_highlight'      => (bool) $e->is_highlight,
             'team_id'           => $e->team_id,
             'created_at'        => $e->created_at?->toIso8601String(),
-            // Roh-FK (fuer Updates) + hydratisierte Customer-Company.
+            // Roh-FK (fuer Updates) + hydratisierte Customer-Company (aus Batch-Map).
             'crm_company_id'    => $e->crm_company_id,
-            'customer_company'  => $this->hydrateCrmCompany($e->crm_company_id),
+            'customer_company'  => $e->crm_company_id ? ($companyMap[$e->crm_company_id] ?? null) : null,
         ];
         return $row;
     }

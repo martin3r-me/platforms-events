@@ -122,6 +122,8 @@ class OrderItem extends Model
         if ($mode === 'off') return false;
 
         $positions = $positions ?? $this->posList;
+        // Katalog-Lookup einmal bauen (statt pro Position im Resolver).
+        $articleLookup ??= \Platform\Events\Services\ProcurementTypeResolver::buildArticleLookup((int) $this->team_id);
         foreach ($positions as $pos) {
             $type = \Platform\Events\Services\ProcurementTypeResolver::resolve(
                 $pos->procurement_type,
