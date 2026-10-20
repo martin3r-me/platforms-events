@@ -10,7 +10,6 @@
 namespace Platform\Events;
 
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Platform\Core\PlatformCore;
@@ -30,7 +29,7 @@ class EventsServiceProvider extends ServiceProvider
         if (
             config()->has('events.routing') &&
             config()->has('events.navigation') &&
-            Schema::hasTable('modules')
+            PlatformCore::modulesTableExists()
         ) {
             PlatformCore::registerModule([
                 'key'        => 'events',
