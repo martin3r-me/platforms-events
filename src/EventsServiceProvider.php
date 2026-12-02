@@ -167,7 +167,6 @@ class EventsServiceProvider extends ServiceProvider
             $registry->register(new \Platform\Events\Tools\ListInvoicesTool());
             $registry->register(new \Platform\Events\Tools\CreateInvoiceFromQuoteTool());
             $registry->register(new \Platform\Events\Tools\ListPickListsTool());
-            $registry->register(new \Platform\Events\Tools\ListFeedbackEntriesTool());
             $registry->register(new \Platform\Events\Tools\ListEmailLogsTool());
 
             // --- Settings / Management Report ---

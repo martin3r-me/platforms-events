@@ -192,16 +192,6 @@ class Event extends Model
         return $this->hasMany(DocumentSignature::class);
     }
 
-    public function feedbackLinks(): HasMany
-    {
-        return $this->hasMany(FeedbackLink::class);
-    }
-
-    public function feedbackEntries(): HasMany
-    {
-        return $this->hasMany(FeedbackEntry::class);
-    }
-
     public function emails(): HasMany
     {
         return $this->hasMany(EmailLog::class);

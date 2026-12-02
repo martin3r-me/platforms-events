@@ -4,7 +4,6 @@ use Illuminate\Support\Facades\Route;
 use Platform\Events\Http\Controllers\ContractAssetController;
 use Platform\Events\Http\Controllers\EmailTrackController;
 use Platform\Events\Http\Controllers\PublicContractController;
-use Platform\Events\Http\Controllers\PublicFeedbackController;
 use Platform\Events\Http\Controllers\PublicInvoiceController;
 use Platform\Events\Http\Controllers\PublicPickListController;
 use Platform\Events\Http\Controllers\PublicQuoteController;
@@ -15,7 +14,7 @@ use Platform\Events\Http\Controllers\PublicQuoteController;
 |--------------------------------------------------------------------------
 |
 | Token-basierte oeffentliche Routen – kein Auth. Fuer Kunden-Ansicht
-| von Angeboten, Vertraegen, Rechnungen, Pick-Listen und Feedback.
+| von Angeboten, Vertraegen, Rechnungen, Pick-Listen.
 |
 */
 
@@ -33,8 +32,6 @@ Route::get('/picking/{token}/progress', [PublicPickListController::class, 'progr
 
 Route::get('/email/track/{token}', [EmailTrackController::class, 'track'])->name('events.public.email.track');
 
-Route::get('/feedback/{token}', [PublicFeedbackController::class, 'show'])->name('events.public.feedback');
-Route::post('/feedback/{token}', [PublicFeedbackController::class, 'submit'])->name('events.public.feedback.submit');
 
 Route::get('/events/asset/{disk}', [ContractAssetController::class, 'show'])
     ->middleware('signed')

@@ -3,20 +3,22 @@
 namespace Platform\Events\Livewire\Detail;
 
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
 use Livewire\Component;
 use Platform\Events\Models\Event;
-use Platform\Events\Models\FeedbackEntry;
-use Platform\Events\Models\FeedbackLink;
 use Platform\Events\Services\ActivityLogger;
+use Platform\Events\Services\FormsBridge;
 
+/**
+ * Feedback-Tab: Feedback laeuft ueber das Formulare-Modul (siehe FormsBridge).
+ * Hier werden Erhebungen zum Event gestartet und deren Kennzahlen angezeigt.
+ */
 class Feedback extends Component
 {
     public int $eventId;
 
-    public bool $showNewLink = false;
-    public string $newLabel = '';
-    public string $newAudience = 'participant';
+    public bool $showNew = false;
+    public string $newName = '';
+    public ?int $newTemplateId = null;
 
     public function mount(int $eventId): void
     {
@@ -31,89 +33,61 @@ class Feedback extends Component
         return $event;
     }
 
-    public function toggleNewLink(): void
+    public function toggleNew(): void
     {
-        $this->showNewLink = !$this->showNewLink;
-        if (!$this->showNewLink) {
-            $this->newLabel = '';
-            $this->newAudience = 'participant';
-        }
+        $this->showNew = !$this->showNew;
+        $this->resetErrorBag();
+        $this->newTemplateId = null;
+        $this->newName = $this->showNew ? 'Feedback ' . $this->event()->name : '';
     }
 
-    public function createLink(): void
+    public function start(): void
     {
-        if (trim($this->newLabel) === '') return;
+        $forms = app(FormsBridge::class);
         $event = $this->event();
-        $link = FeedbackLink::create([
-            'team_id'   => $event->team_id,
-            'user_id'   => Auth::id(),
-            'event_id'  => $event->id,
-            'label'     => $this->newLabel,
-            'audience'  => $this->newAudience,
-            'token'     => Str::random(48),
-            'is_active' => true,
-        ]);
-        ActivityLogger::log($event, 'feedback', "Feedback-Link '{$link->label}' ({$link->audience}) angelegt");
-        $this->newLabel = '';
-        $this->newAudience = 'participant';
-        $this->showNewLink = false;
-    }
-
-    public function toggleActive(int $linkId): void
-    {
-        $link = FeedbackLink::where('event_id', $this->eventId)->find($linkId);
-        if ($link) {
-            $link->update(['is_active' => !$link->is_active]);
-            $state = $link->is_active ? 'aktiviert' : 'deaktiviert';
-            ActivityLogger::log($this->event(), 'feedback', "Feedback-Link '{$link->label}' {$state}");
+        $name = trim($this->newName);
+        if ($name === '') {
+            $this->addError('newName', 'Bitte eine Bezeichnung eintragen.');
+            return;
         }
+        if (!$this->newTemplateId) {
+            $this->addError('newTemplateId', 'Bitte ein Formular auswählen.');
+            return;
+        }
+
+        if (!$forms->start($event, (int) $this->newTemplateId, $name, Auth::id())) {
+            $this->addError('newTemplateId', 'Das Formular wurde nicht gefunden.');
+            return;
+        }
+
+        ActivityLogger::log($event, 'feedback', "Feedback-Erhebung '{$name}' gestartet");
+        $this->showNew = false;
+        $this->newName = '';
+        $this->newTemplateId = null;
     }
 
-    public function deleteLink(int $linkId): void
+    public function toggleStatus(int $intakeId): void
     {
-        $link = FeedbackLink::where('event_id', $this->eventId)->where('id', $linkId)->first();
-        if ($link) {
-            $label = $link->label;
-            $link->delete();
-            ActivityLogger::log($this->event(), 'feedback', "Feedback-Link '{$label}' geloescht");
+        $forms = app(FormsBridge::class);
+        $event = $this->event();
+        $result = $forms->toggle($event, $intakeId);
+        if ($result) {
+            [$name, $status] = $result;
+            $state = $status === 'published' ? 'geöffnet' : 'geschlossen';
+            ActivityLogger::log($event, 'feedback', "Feedback-Erhebung '{$name}' {$state}");
         }
     }
 
     public function render()
     {
-        $event = Event::findOrFail($this->eventId);
-        $links = FeedbackLink::where('event_id', $event->id)
-            ->withCount('entries')
-            ->orderByDesc('id')
-            ->get();
-        $entries = FeedbackEntry::where('event_id', $event->id)
-            ->with('link')
-            ->orderByDesc('created_at')
-            ->limit(50)
-            ->get();
-
-        $avg = [
-            'overall'      => null,
-            'location'     => null,
-            'catering'     => null,
-            'organization' => null,
-        ];
-        $totalEntries = $entries->count();
-        if ($totalEntries > 0) {
-            $avg = [
-                'overall'      => round($entries->avg('rating_overall'), 1),
-                'location'     => round($entries->avg('rating_location'), 1),
-                'catering'     => round($entries->avg('rating_catering'), 1),
-                'organization' => round($entries->avg('rating_organization'), 1),
-            ];
-        }
+        $forms = app(FormsBridge::class);
+        $event = $this->event();
 
         return view('events::livewire.detail.feedback', [
-            'event'   => $event,
-            'links'   => $links,
-            'entries' => $entries,
-            'avg'     => $avg,
-            'total'   => $totalEntries,
+            'event'     => $event,
+            'available' => $forms->available(),
+            'templates' => $forms->templates((int) $event->team_id),
+            'intakes'   => $forms->forEvent($event),
         ]);
     }
 }

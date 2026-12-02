@@ -17,7 +17,6 @@ use Platform\Events\Models\EventBoardCard;
 use Platform\Events\Models\EventBoardSlot;
 use Platform\Events\Models\EventDay;
 use Platform\Events\Models\EventNote;
-use Platform\Events\Models\FeedbackEntry;
 use Platform\Events\Models\Invoice;
 use Platform\Events\Models\OrderItem;
 use Platform\Events\Models\PickList;
@@ -1485,7 +1484,7 @@ class Detail extends Component
             'bestellungen_items'    => $orderItems->count(),
             'bestellungen_positionen'=> (int) $orderItems->sum('positionen'),
             'rechnungen'            => Invoice::where('event_id', $this->event->id)->count(),
-            'feedback'              => FeedbackEntry::where('event_id', $this->event->id)->count(),
+            'feedback'              => app(\Platform\Events\Services\FormsBridge::class)->responseCount($this->event),
             'notizen'               => $notes->count(),
             'buchungen'             => $bookings->count(),
             'tage'                  => $days->count(),

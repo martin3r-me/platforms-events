@@ -8,8 +8,6 @@ use Platform\Events\Models\Activity;
 use Platform\Events\Models\Booking;
 use Platform\Events\Models\Contract;
 use Platform\Events\Models\Event;
-use Platform\Events\Models\FeedbackEntry;
-use Platform\Events\Models\FeedbackLink;
 use Platform\Events\Models\Invoice;
 use Platform\Events\Models\OrderItem;
 use Platform\Events\Models\PickList;
@@ -90,7 +88,7 @@ class Activities extends Component
             'angebot'    => QuoteItem::whereIn('event_day_id', $dayIds)->count(),
             'bestellung' => OrderItem::whereIn('event_day_id', $dayIds)->count(),
             'ablauf'     => ScheduleItem::where('event_id', $event->id)->count(),
-            'feedback'   => FeedbackEntry::where('event_id', $event->id)->count(),
+            'feedback'   => app(\Platform\Events\Services\FormsBridge::class)->responseCount($event),
         ];
 
         // Status-Badges fuer jede Kachel
