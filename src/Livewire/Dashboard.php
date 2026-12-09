@@ -84,7 +84,9 @@ class Dashboard extends Component
         $recentQuotes = Quote::query()
             ->when($team, fn ($q) => $q->where('team_id', $team->id))
             ->where('is_current', true)
-            ->with(['event:id,name,event_number,slug'])
+            // slug ist ein Accessor (aus event_number), keine Spalte - in einer
+            // Spaltenliste fuehrt er zu "Unknown column 'slug'".
+            ->with(['event:id,name,event_number'])
             ->latest('created_at')
             ->limit(5)
             ->get();
