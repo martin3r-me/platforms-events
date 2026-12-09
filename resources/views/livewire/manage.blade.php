@@ -109,49 +109,48 @@
                             <input wire:model.live.debounce.400ms="search"
                                    type="text"
                                    placeholder="Name, Kunde oder VA-Nummer …"
-                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md pl-9 pr-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                                   class="h-9 w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md pl-9 pr-3 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[color:var(--nx-muted)]">
                                 @svg('heroicon-o-magnifying-glass', 'w-4 h-4')
                             </span>
                         </div>
-                        <select wire:model.live="statusFilter"
-                                class="border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
-                            <option value="">Alle Status</option>
-                            @foreach($statusOptions as $s)
-                                <option value="{{ $s }}">{{ $s }}</option>
-                            @endforeach
-                        </select>
+                        {{-- Vier Filter, eine Form: aufklappen, bei langen Listen
+                             tippen, waehlen. Native <select> brachten je eigene
+                             Hoehe und eigenen Pfeil mit und standen nie auf
+                             derselben Linie wie das Suchfeld daneben. --}}
+                        @include('events::partials.filter-auswahl', [
+                            'model'   => 'statusFilter',
+                            'label'   => 'Alle Status',
+                            'options' => $statusOptions,
+                            'aktiv'   => $statusFilter,
+                        ])
 
-                        <select wire:model.live="responsibleFilter"
-                                class="border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]"
-                                title="Verantwortlicher">
-                            <option value="">Alle Verantwortlichen</option>
-                            @foreach(($filterOptions['responsibles'] ?? []) as $r)
-                                <option value="{{ $r }}">{{ $r }}</option>
-                            @endforeach
-                        </select>
+                        @include('events::partials.filter-auswahl', [
+                            'model'   => 'responsibleFilter',
+                            'label'   => 'Alle Verantwortlichen',
+                            'options' => $filterOptions['responsibles'] ?? [],
+                            'aktiv'   => $responsibleFilter,
+                            'suchbar' => true,
+                        ])
 
-                        <select wire:model.live="eventTypeFilter"
-                                class="border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]"
-                                title="Event-Typ">
-                            <option value="">Alle Typen</option>
-                            @foreach(($filterOptions['eventTypes'] ?? []) as $t)
-                                <option value="{{ $t }}">{{ $t }}</option>
-                            @endforeach
-                        </select>
+                        @include('events::partials.filter-auswahl', [
+                            'model'   => 'eventTypeFilter',
+                            'label'   => 'Alle Typen',
+                            'options' => $filterOptions['eventTypes'] ?? [],
+                            'aktiv'   => $eventTypeFilter,
+                        ])
 
-                        <select wire:model.live="locationFilter"
-                                class="border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]"
-                                title="Location">
-                            <option value="">Alle Locations</option>
-                            @foreach(($filterOptions['locations'] ?? []) as $l)
-                                <option value="{{ $l }}">{{ $l }}</option>
-                            @endforeach
-                        </select>
+                        @include('events::partials.filter-auswahl', [
+                            'model'   => 'locationFilter',
+                            'label'   => 'Alle Locations',
+                            'options' => $filterOptions['locations'] ?? [],
+                            'aktiv'   => $locationFilter,
+                            'suchbar' => true,
+                        ])
 
                         {{-- Highlight-Filter: nur besonders markierte Veranstaltungen anzeigen --}}
                         <button type="button" wire:click="toggleHighlightsOnly"
-                                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border text-[0.7rem] font-semibold transition
+                                class="inline-flex h-9 items-center gap-1.5 px-3 rounded-md border text-xs font-semibold transition
                                        {{ $highlightsOnly
                                            ? 'bg-[rgba(232,89,12,.12)] border-[rgba(232,89,12,0.30)] text-[color:var(--nx-warning)] hover:bg-[color:var(--nx-hover)]'
                                            : 'bg-[color:var(--nx-surface)] border-[color:var(--nx-line)] text-[color:var(--nx-muted)] hover:border-[color:var(--nx-line-strong)] hover:text-[color:var(--nx-warning)]' }}"
@@ -166,7 +165,7 @@
 
                         @if($search !== '' || $statusFilter !== '' || $responsibleFilter !== '' || $eventTypeFilter !== '' || $locationFilter !== '' || $highlightsOnly || $dateFrom !== '' || $dateTo !== '')
                             <button type="button" wire:click="clearCalendarFilters"
-                                    class="inline-flex items-center gap-1 px-2.5 py-2 rounded-md border border-[color:var(--nx-line)] bg-[color:var(--nx-surface)] text-[0.65rem] font-semibold text-[color:var(--nx-muted)] hover:bg-[color:var(--nx-hover)]"
+                                    class="inline-flex h-9 items-center gap-1 px-2.5 rounded-md border border-[color:var(--nx-line)] bg-[color:var(--nx-surface)] text-xs font-semibold text-[color:var(--nx-muted)] hover:bg-[color:var(--nx-hover)]"
                                     title="Filter zuruecksetzen">
                                 @svg('heroicon-o-x-mark', 'w-3.5 h-3.5')
                                 Reset
