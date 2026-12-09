@@ -1,0 +1,119 @@
+{{--
+    Auswahl: aufklappen, tippen, waehlen - statt eines nativen <select>.
+
+    Ein <select> oeffnet das Fenster des Betriebssystems: andere Schrift,
+    andere Farben, anderer Rahmen. Mitten in einer Tabelle sieht das aus wie
+    ein Fremdkoerper. Dieses Panel gehoert zur Seite - dieselbe Flaeche,
+    dieselbe Hairline, derselbe Schatten wie die Picker im Modul.
+
+    Erst in der Veranstaltungsliste gebaut (Filterzeile), jetzt ueberall.
+
+    @param string $model    Livewire-Property, die gesetzt wird
+    @param string $label    Beschriftung, solange nichts gewaehlt ist
+    @param array  $options  Werte: entweder Strings oder ['value' => …, 'label' => …]
+    @param string $aktiv    aktuell gewaehlter Wert
+    @param bool   $suchbar  Suchfeld ueber der Liste (ab ~8 Eintraegen sinnvoll)
+    @param bool   $kompakt  Form fuer Tabellenzellen: rahmenlos bis zum Hovern
+    @param bool   $leerbar  Erste Zeile hebt die Auswahl wieder auf
+    @param string $breite   Breite des Panels (Tailwind-Klasse)
+--}}
+@props([
+    'model' => '',
+    'label' => '',
+    'options' => [],
+    'aktiv' => '',
+    'suchbar' => false,
+    'kompakt' => false,
+    'leerbar' => true,
+    'breite' => 'w-64',
+    'stil' => null,      // Inline-Farbe fuer den Knopf (z.B. Status-Pille)
+    'aktion' => null,    // Livewire-Methode statt $wire.set (bekommt den Wert)
+])
+
+@php
+    // Beide Schreibweisen zulassen: Liste von Strings oder von Paaren.
+    $eintraege = collect($options)
+        ->map(function ($o) {
+            if (is_array($o)) {
+                return ['value' => (string) ($o['value'] ?? ''), 'label' => (string) ($o['label'] ?? $o['value'] ?? '')];
+            }
+            return ['value' => (string) $o, 'label' => (string) $o];
+        })
+        ->filter(fn ($o) => $o['value'] !== '' || $o['label'] !== '')
+        ->values();
+
+    $gewaehlt = $eintraege->firstWhere('value', (string) $aktiv);
+    $anzeige  = $gewaehlt['label'] ?? ($aktiv !== '' ? (string) $aktiv : $label);
+    $gesetzt  = (string) $aktiv !== '';
+
+    $knopf = $kompakt
+        ? 'flex w-full items-center gap-1 rounded-[6px] border border-transparent px-2 py-1 text-left text-xs transition-colors hover:border-[color:var(--nx-line-strong)] focus:outline-none focus:border-[color:var(--nx-accent)] '
+            . ($gesetzt ? 'text-[color:var(--nx-text)]' : 'text-[color:var(--nx-faint)]')
+        : 'inline-flex h-9 items-center gap-1.5 rounded-md border bg-[color:var(--nx-surface)] px-3 text-xs transition-colors '
+            . ($gesetzt
+                ? 'border-[color:var(--nx-accent)] font-semibold text-[color:var(--nx-text)]'
+                : 'border-[color:var(--nx-line-strong)] text-[color:var(--nx-muted)] hover:bg-[color:var(--nx-hover)]');
+@endphp
+
+<div x-data="{
+        offen: false,
+        suche: '',
+        passt(text) {
+            if (! this.suche) return true;
+            return text.toLowerCase().includes(this.suche.toLowerCase());
+        },
+        schliessen() { this.offen = false; this.suche = ''; },
+     }"
+     x-on:keydown.escape.window="schliessen()"
+     x-on:click.outside="schliessen()"
+     class="relative">
+
+    <button type="button" x-on:click="offen = ! offen" class="{{ $knopf }}" @if($stil) style="{{ $stil }}" @endif>
+        <span class="{{ $kompakt ? 'flex-1 truncate' : 'max-w-[12rem] truncate' }}">{{ $anzeige }}</span>
+        @if ($gesetzt && $leerbar && ! $kompakt)
+            {{-- Das X nimmt nur diese Auswahl zurueck, ohne das Panel zu oeffnen --}}
+            <span role="button" tabindex="0" title="Auswahl aufheben"
+                  x-on:click.stop="$wire.set('{{ $model }}', '')"
+                  class="-mr-1 ml-0.5 rounded p-0.5 text-[color:var(--nx-muted)] hover:bg-[color:var(--nx-hover)] hover:text-[color:var(--nx-text)]">
+                @svg('heroicon-o-x-mark', 'w-3.5 h-3.5')
+            </span>
+        @else
+            @svg('heroicon-o-chevron-down', 'w-3.5 h-3.5 shrink-0 text-[color:var(--nx-faint)]')
+        @endif
+    </button>
+
+    <div x-show="offen" x-cloak x-transition.opacity.duration.100ms
+         class="absolute left-0 z-30 mt-1 {{ $breite }} overflow-hidden rounded-[8px] border border-[color:var(--nx-line)] bg-[color:var(--nx-surface)] shadow-[var(--nx-shadow-pop)]">
+
+        @if ($suchbar)
+            <div class="border-b border-[color:var(--nx-line)] p-2">
+                <input type="text" x-model="suche" placeholder="Suchen …"
+                       class="h-8 w-full rounded-md border border-[color:var(--nx-line-strong)] bg-[color:var(--nx-surface)] px-2.5 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+            </div>
+        @endif
+
+        <div class="max-h-64 overflow-y-auto py-1">
+            @if ($leerbar)
+                <button type="button" x-on:click="$wire.set('{{ $model }}', ''); schliessen()"
+                    class="flex w-full items-center px-3 py-1.5 text-left text-xs transition-colors hover:bg-[color:var(--nx-hover)]
+                           {{ ! $gesetzt ? 'font-semibold text-[color:var(--nx-text)]' : 'text-[color:var(--nx-muted)]' }}">
+                    {{ $label }}
+                </button>
+            @endif
+
+            @foreach ($eintraege as $e)
+                <button type="button"
+                    x-show="passt(@js($e['label']))"
+                    x-on:click="{{ $aktion ? '$wire.' . $aktion . '(' : '$wire.set(\'' . $model . '\', ' }}@js($e['value'])); schliessen()"
+                    class="flex w-full items-center px-3 py-1.5 text-left text-xs transition-colors hover:bg-[color:var(--nx-hover)]
+                           {{ (string) $aktiv === $e['value'] ? 'font-semibold text-[color:var(--nx-text)]' : 'text-[color:var(--nx-text)]' }}">
+                    <span class="truncate">{{ $e['label'] }}</span>
+                </button>
+            @endforeach
+
+            @if ($eintraege->isEmpty())
+                <p class="m-0 px-3 py-2 text-xs text-[color:var(--nx-muted)]">Nichts zur Auswahl.</p>
+            @endif
+        </div>
+    </div>
+</div>

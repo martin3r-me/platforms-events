@@ -118,14 +118,14 @@
                              tippen, waehlen. Native <select> brachten je eigene
                              Hoehe und eigenen Pfeil mit und standen nie auf
                              derselben Linie wie das Suchfeld daneben. --}}
-                        @include('events::partials.filter-auswahl', [
+                        @include('events::partials.auswahl', [
                             'model'   => 'statusFilter',
                             'label'   => 'Alle Status',
                             'options' => $statusOptions,
                             'aktiv'   => $statusFilter,
                         ])
 
-                        @include('events::partials.filter-auswahl', [
+                        @include('events::partials.auswahl', [
                             'model'   => 'responsibleFilter',
                             'label'   => 'Alle Verantwortlichen',
                             'options' => $filterOptions['responsibles'] ?? [],
@@ -133,14 +133,14 @@
                             'suchbar' => true,
                         ])
 
-                        @include('events::partials.filter-auswahl', [
+                        @include('events::partials.auswahl', [
                             'model'   => 'eventTypeFilter',
                             'label'   => 'Alle Typen',
                             'options' => $filterOptions['eventTypes'] ?? [],
                             'aktiv'   => $eventTypeFilter,
                         ])
 
-                        @include('events::partials.filter-auswahl', [
+                        @include('events::partials.auswahl', [
                             'model'   => 'locationFilter',
                             'label'   => 'Alle Locations',
                             'options' => $filterOptions['locations'] ?? [],
@@ -874,12 +874,14 @@
                     </div>
                     <div>
                         <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Status</label>
-                        <select wire:model="status"
-                                class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
-                            @foreach($statusOptions as $s)
-                                <option value="{{ $s }}">{{ $s }}</option>
-                            @endforeach
-                        </select>
+                        @include('events::partials.auswahl', [
+                            'model'   => 'status',
+                            'label'   => 'Status wählen',
+                            'options' => $statusOptions,
+                            'aktiv'   => $status ?? '',
+                            'leerbar' => false,
+                            'breite'  => 'w-44',
+                        ])
                     </div>
                 </section>
 
@@ -902,13 +904,13 @@
                         </div>
                         <div>
                             <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Potenzial</label>
-                            <select wire:model="potential"
-                                    class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
-                                <option value="">— offen —</option>
-                                @foreach(\Platform\Events\Tools\CreateEventTool::POTENTIAL_OPTIONS as $opt)
-                                    <option value="{{ $opt }}">{{ $opt }}</option>
-                                @endforeach
-                            </select>
+                            @include('events::partials.auswahl', [
+                                'model'   => 'potential',
+                                'label'   => '— offen —',
+                                'options' => \Platform\Events\Tools\CreateEventTool::POTENTIAL_OPTIONS,
+                                'aktiv'   => $potential ?? '',
+                                'breite'  => 'w-44',
+                            ])
                         </div>
                     </div>
                     <div class="grid grid-cols-[160px_1fr] gap-3">

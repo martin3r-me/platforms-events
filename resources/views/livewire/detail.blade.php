@@ -8,6 +8,18 @@
         $currentStatus = $event->status ?: 'Option';
         $statusStil    = \Platform\Events\Support\StatusFarbe::pille($currentStatus);
 
+        // Die Tage der Veranstaltung als Wert/Beschriftung - einmal gebaut, in
+        // beiden Tabellen (Raeume, Ablauf) und ihren Eingabezeilen benutzt.
+        // Ohne Jahr: innerhalb einer Veranstaltung ist es bekannt und kostet nur Breite.
+        $tagOptionen = $days
+            ->map(fn ($d) => $d->datum ? [
+                'value' => $d->datum->format('Y-m-d'),
+                'label' => $d->datum->format('d.m.') . ($d->day_of_week ? ' ' . $d->day_of_week : ''),
+            ] : null)
+            ->filter()
+            ->values()
+            ->all();
+
         $tabs = [
             'basis'        => ['label' => 'Basis',             'icon' => 'heroicon-o-identification'],
             'details'      => ['label' => 'Details',           'icon' => 'heroicon-o-document-text'],
@@ -281,12 +293,16 @@
                 @endif
             </button>
             <div class="flex items-center gap-2">
-                <select wire:change="setStatus($event.target.value); $event.target.blur()"
-                        class="border border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-0.5 text-[0.72rem] font-semibold bg-[color:var(--nx-surface)] cursor-pointer focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]" style="{{ $statusStil }}">
-                    @foreach($statusOptions as $s)
-                        <option value="{{ $s }}" @if($currentStatus === $s) selected @endif>{{ $s }}</option>
-                    @endforeach
-                </select>
+                @include('events::partials.auswahl', [
+                    'model'   => 'event.status',
+                    'aktion'  => 'setStatus',
+                    'label'   => 'Status',
+                    'options' => $statusOptions,
+                    'aktiv'   => $currentStatus,
+                    'leerbar' => false,
+                    'stil'    => $statusStil,
+                    'breite'  => 'w-44',
+                ])
             </div>
             @php
                 $persMin = 0; $persMax = 0; $persAny = false;
@@ -749,20 +765,14 @@
                                                 $currentBookingDate = $inlineBookings[$b->uuid]['datum'] ?? null;
                                                 $knownDates = $days->pluck('datum')->map(fn($d) => $d?->format('Y-m-d'))->filter()->all();
                                             @endphp
-                                            <select wire:model.blur="inlineBookings.{{ $b->uuid }}.datum"
-                                                    class="w-full border border-transparent hover:border-[color:var(--nx-line-strong)] focus:border-[color:var(--nx-accent)] rounded px-2 py-1 text-[0.68rem] font-mono bg-transparent focus:bg-white {{ $days->isEmpty() ? 'opacity-60' : '' }}"
-                                                    @disabled($days->isEmpty())>
-                                                <option value="">— Tag wählen —</option>
-                                                @foreach($days as $d)
-                                                    @php $val = $d->datum?->format('Y-m-d'); @endphp
-                                                    @if($val)
-                                                        <option value="{{ $val }}">{{ $d->datum->format('d.m.') }}@if($d->day_of_week) {{ $d->day_of_week }}@endif</option>
-                                                    @endif
-                                                @endforeach
-                                                @if($currentBookingDate && !in_array($currentBookingDate, $knownDates, true))
-                                                    <option value="{{ $currentBookingDate }}">{{ \Carbon\Carbon::parse($currentBookingDate)->format('d.m.Y') }} (kein Event-Tag)</option>
-                                                @endif
-                                            </select>
+                                            @include('events::partials.auswahl', [
+                                                'model'   => 'inlineBookings.' . $b->uuid . '.datum',
+                                                'label'   => $days->isEmpty() ? '— erst Termine anlegen —' : '— Tag wählen —',
+                                                'options' => $tagOptionen,
+                                                'aktiv'   => $currentBookingDate ?? '',
+                                                'kompakt' => true,
+                                                'breite'  => 'w-48',
+                                            ])
                                         </td>
                                         <td class="px-2 py-1.5">
                                             @include('events::partials.time-input', ['model' => 'inlineBookings.'.$b->uuid.'.start_time', 'placeholder' => '—', 'class' => 'w-full border border-transparent hover:border-[color:var(--nx-line-strong)] focus:border-[color:var(--nx-accent)] rounded px-2 py-1 text-xs font-mono bg-transparent focus:bg-white'])
@@ -793,15 +803,19 @@
                                                 'fallback'          => $settings['bestuhlung'] ?? [],
                                                 'placeholder'       => '—',
                                                 'class'             => 'w-full border border-transparent hover:border-[color:var(--nx-line-strong)] focus:border-[color:var(--nx-accent)] rounded px-2 py-1 text-xs bg-transparent focus:bg-white',
+                                                'kompakt'           => true,
                                             ])
                                         </td>
                                         <td class="px-2 py-1.5">
-                                            <select wire:model.blur="inlineBookings.{{ $b->uuid }}.optionsrang"
-                                                    class="w-full border border-transparent hover:border-[color:var(--nx-line-strong)] focus:border-[color:var(--nx-accent)] rounded px-2 py-1 text-xs bg-transparent focus:bg-white font-semibold">
-                                                @foreach($bookingRangs as $r)
-                                                    <option value="{{ $r }}">{{ $r }}</option>
-                                                @endforeach
-                                            </select>
+                                            @include('events::partials.auswahl', [
+                                                'model'   => 'inlineBookings.' . $b->uuid . '.optionsrang',
+                                                'label'   => 'Rang',
+                                                'options' => $bookingRangs,
+                                                'aktiv'   => $inlineBookings[$b->uuid]['optionsrang'] ?? '',
+                                                'kompakt' => true,
+                                                'leerbar' => false,
+                                                'breite'  => 'w-44',
+                                            ])
                                             @if(!empty($inlineBookings[$b->uuid]['option_until']))
                                                 @php
                                                     $ouDate = $inlineBookings[$b->uuid]['option_until'];
@@ -844,21 +858,30 @@
                         <div class="flex flex-wrap items-start gap-2">
                             <div class="w-[8px] shrink-0"></div>
                             <div class="w-[140px] shrink-0">
-                                <select wire:model.live="newBookingInline.datum"
-                                        :disabled="@js($newBookingInline['taeglich'] ?? false) || {{ $days->isEmpty() ? 'true' : 'false' }}"
-                                        class="w-full border border-[color:var(--nx-line)] rounded-md px-2 py-1.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[color:var(--nx-accent)] disabled:opacity-50">
-                                    <option value="">{{ $days->isEmpty() ? '— erst Termine anlegen —' : '— Tag wählen —' }}</option>
-                                    @foreach($days as $d)
-                                        @php $val = $d->datum?->format('Y-m-d'); @endphp
-                                        @if($val)
-                                            <option value="{{ $val }}">{{ $d->datum->format('d.m.') }}@if($d->day_of_week) {{ $d->day_of_week }}@endif</option>
-                                        @endif
-                                    @endforeach
-                                </select>
-                                <label class="flex items-center gap-1.5 mt-1 cursor-pointer select-none">
-                                    <input wire:model.live="newBookingInline.taeglich" type="checkbox" class="w-3 h-3 accent-[var(--nx-accent)]">
-                                    <span class="text-[0.6rem] text-[color:var(--nx-muted)]">täglich</span>
-                                </label>
+                                @include('events::partials.auswahl', [
+                                    'model'   => 'newBookingInline.datum',
+                                    'label'   => $days->isEmpty() ? '— erst Termine anlegen —' : '— Tag wählen —',
+                                    'options' => $tagOptionen,
+                                    'aktiv'   => $newBookingInline['datum'] ?? '',
+                                    'breite'  => 'w-48',
+                                ])
+                                {{-- Chip statt loser Checkbox: Sie stand als einziges
+                                     Element unter der Zeile und sah aus, als haette sie
+                                     jemand vergessen. Als Schalter in Knopfform steht
+                                     sie IN der Zeile und zeigt ihren Zustand selbst. --}}
+                                <button type="button" wire:click="$toggle('newBookingInline.taeglich')"
+                                    class="mt-1 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.65rem] font-medium transition-colors
+                                        {{ ($newBookingInline['taeglich'] ?? false)
+                                            ? 'border-[color:var(--nx-accent)] bg-[color:var(--nx-accent-soft)] text-[color:var(--nx-text)]'
+                                            : 'border-[color:var(--nx-line-strong)] bg-[color:var(--nx-surface)] text-[color:var(--nx-muted)] hover:bg-[color:var(--nx-hover)]' }}"
+                                    title="Belegt jeden Tag der Veranstaltung">
+                                    @if ($newBookingInline['taeglich'] ?? false)
+                                        @svg('heroicon-o-check-circle', 'w-3.5 h-3.5')
+                                    @else
+                                        @svg('heroicon-o-arrow-path-rounded-square', 'w-3.5 h-3.5')
+                                    @endif
+                                    <span>täglich</span>
+                                </button>
                             </div>
                             <div class="w-[70px] shrink-0" wire:key="bk-beginn-{{ $newBookingInline['datum'] ?: 'none' }}">
                                 @include('events::partials.time-input', ['model' => 'newBookingInline.start_time', 'modifier' => 'defer', 'placeholder' => 'Beginn', 'class' => 'w-full border border-[color:var(--nx-line)] rounded-md px-2 py-1.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[color:var(--nx-accent)]'])
@@ -891,12 +914,14 @@
                                 ])
                             </div>
                             <div class="w-[120px] shrink-0">
-                                <select wire:model.defer="newBookingInline.optionsrang"
-                                        class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
-                                    @foreach($bookingRangs as $r)
-                                        <option value="{{ $r }}">{{ $r }}</option>
-                                    @endforeach
-                                </select>
+                                @include('events::partials.auswahl', [
+                                    'model'   => 'newBookingInline.optionsrang',
+                                    'label'   => 'Optionsrang',
+                                    'options' => $bookingRangs,
+                                    'aktiv'   => $newBookingInline['optionsrang'] ?? '',
+                                    'leerbar' => false,
+                                    'breite'  => 'w-44',
+                                ])
                             </div>
                             <div class="min-w-[110px] flex-1">
                                 <input wire:model.defer="newBookingInline.absprache" type="text" placeholder="Absprache"
@@ -905,7 +930,7 @@
                             </div>
                             <div class="shrink-0">
                                 <x-nx-button variant="primary" wire:click="addInlineBooking">
-                                    @svg('heroicon-o-plus', 'w-3.5 h-3.5 inline') Add
+                                    @svg('heroicon-o-plus', 'w-3.5 h-3.5 inline') Hinzufügen
                                 </x-nx-button>
                             </div>
                         </div>
@@ -972,20 +997,14 @@
                                                 $currentScheduleDate = $inlineSchedule[$item->uuid]['datum'] ?? null;
                                                 $knownScheduleDates = $days->pluck('datum')->map(fn($d) => $d?->format('Y-m-d'))->filter()->all();
                                             @endphp
-                                            <select wire:model.blur="inlineSchedule.{{ $item->uuid }}.datum"
-                                                    class="w-full border border-transparent hover:border-[color:var(--nx-line-strong)] focus:border-[color:var(--nx-accent)] rounded px-2 py-1 text-[0.68rem] font-mono bg-transparent focus:bg-white {{ $days->isEmpty() ? 'opacity-60' : '' }}"
-                                                    @disabled($days->isEmpty())>
-                                                <option value="">— Tag wählen —</option>
-                                                @foreach($days as $d)
-                                                    @php $val = $d->datum?->format('Y-m-d'); @endphp
-                                                    @if($val)
-                                                        <option value="{{ $val }}">{{ $d->datum->format('d.m.') }}@if($d->day_of_week) {{ $d->day_of_week }}@endif</option>
-                                                    @endif
-                                                @endforeach
-                                                @if($currentScheduleDate && !in_array($currentScheduleDate, $knownScheduleDates, true))
-                                                    <option value="{{ $currentScheduleDate }}">{{ \Carbon\Carbon::parse($currentScheduleDate)->format('d.m.Y') }} (kein Event-Tag)</option>
-                                                @endif
-                                            </select>
+                                            @include('events::partials.auswahl', [
+                                                'model'   => 'inlineSchedule.' . $item->uuid . '.datum',
+                                                'label'   => $days->isEmpty() ? '— erst Termine anlegen —' : '— Tag wählen —',
+                                                'options' => $tagOptionen,
+                                                'aktiv'   => $currentScheduleDate ?? '',
+                                                'kompakt' => true,
+                                                'breite'  => 'w-48',
+                                            ])
                                         </td>
                                         <td class="px-2 py-1.5">
                                             @include('events::partials.time-input', ['model' => 'inlineSchedule.'.$item->uuid.'.start_time', 'placeholder' => '—', 'class' => 'w-full border border-transparent hover:border-[color:var(--nx-line-strong)] focus:border-[color:var(--nx-accent)] rounded px-2 py-1 text-xs font-mono bg-transparent focus:bg-white'])
@@ -1041,17 +1060,13 @@
                         <div class="flex flex-wrap items-center gap-2">
                             <div class="w-[8px] shrink-0"></div>
                             <div class="w-[140px] shrink-0">
-                                <select wire:model.defer="newScheduleInline.datum"
-                                        class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1.5 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)] {{ $days->isEmpty() ? 'opacity-60' : '' }}"
-                                        @disabled($days->isEmpty())>
-                                    <option value="">{{ $days->isEmpty() ? '— erst Termine anlegen —' : '— Tag wählen —' }}</option>
-                                    @foreach($days as $d)
-                                        @php $val = $d->datum?->format('Y-m-d'); @endphp
-                                        @if($val)
-                                            <option value="{{ $val }}">{{ $d->datum->format('d.m.') }}@if($d->day_of_week) {{ $d->day_of_week }}@endif</option>
-                                        @endif
-                                    @endforeach
-                                </select>
+                                @include('events::partials.auswahl', [
+                                    'model'   => 'newScheduleInline.datum',
+                                    'label'   => $days->isEmpty() ? '— erst Termine anlegen —' : '— Tag wählen —',
+                                    'options' => $tagOptionen,
+                                    'aktiv'   => $newScheduleInline['datum'] ?? '',
+                                    'breite'  => 'w-48',
+                                ])
                             </div>
                             <div class="w-[70px] shrink-0">
                                 @include('events::partials.time-input', ['model' => 'newScheduleInline.start_time', 'modifier' => 'defer', 'placeholder' => 'Von', 'class' => 'w-full border border-[color:var(--nx-line)] rounded-md px-2 py-1.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[color:var(--nx-accent)]'])
@@ -1088,7 +1103,7 @@
                             </div>
                             <div class="shrink-0">
                                 <x-nx-button variant="primary" wire:click="addInlineSchedule">
-                                    @svg('heroicon-o-plus', 'w-3.5 h-3.5 inline') Add
+                                    @svg('heroicon-o-plus', 'w-3.5 h-3.5 inline') Hinzufügen
                                 </x-nx-button>
                             </div>
                         </div>

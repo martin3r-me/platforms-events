@@ -35,12 +35,17 @@
 @endphp
 
 @if(!empty($options))
-    <select {{ $wireModel }}="{{ $model }}" class="{{ $class }}">
-        <option value="">{{ $placeholder }}</option>
-        @foreach($options as $val => $text)
-            <option value="{{ $val }}">{{ $text }}</option>
-        @endforeach
-    </select>
+    {{-- Dasselbe Auswahl-Panel wie ueberall sonst statt eines nativen
+         <select>: Das oeffnet das Fenster des Betriebssystems und sieht
+         mitten in der Tabelle fremd aus. --}}
+    @include('events::partials.auswahl', [
+        'model'   => $model,
+        'label'   => $placeholder,
+        'options' => collect($options)->map(fn ($text, $val) => ['value' => (string) $val, 'label' => $text])->values()->all(),
+        'aktiv'   => $cur,
+        'kompakt' => $kompakt ?? false,
+        'breite'  => 'w-56',
+    ])
 @else
     <input {{ $wireModel }}="{{ $model }}" type="text" placeholder="Reihen / Bankett / …"
            class="{{ $class }}">
