@@ -46,7 +46,7 @@
             <span class="h-4 w-1 shrink-0 rounded-full bg-[color:var(--nx-accent)]"></span>
             <div class="min-w-0">
                 <h3 class="m-0 text-[0.82rem] font-bold leading-tight text-[color:var(--nx-text)]">Ablaufplan</h3>
-                <div class="mt-0.5 text-[0.65rem] text-[color:var(--nx-muted)]">
+                <div class="mt-0.5 text-xs text-[color:var(--nx-muted)]">
                     {{ $schedule->count() }} {{ $schedule->count() === 1 ? 'Programmpunkt' : 'Programmpunkte' }}
                 </div>
             </div>
@@ -72,7 +72,7 @@
                 <div class="flex items-center gap-2 border-b border-[color:var(--nx-line)] bg-[color:var(--nx-bg)] px-4 py-1.5">
                     @svg('heroicon-o-calendar-days', 'w-3.5 h-3.5 text-[color:var(--nx-faint)]')
                     <span class="text-xs font-semibold text-[color:var(--nx-muted)]">{{ $tagText($iso ?: null) }}</span>
-                    <span class="ml-auto text-[0.65rem] text-[color:var(--nx-faint)]">{{ $eintraege->count() }}</span>
+                    <span class="ml-auto text-xs text-[color:var(--nx-faint)]">{{ $eintraege->count() }}</span>
                 </div>
 
                 @foreach ($eintraege as $item)
@@ -230,8 +230,8 @@
                 </x-nx-button>
             </div>
 
-            <p class="m-0 mt-2 text-[0.6rem] text-[color:var(--nx-muted)]">Enter im Programmpunkt-Feld oder Knopf zum Hinzufügen.</p>
-            <p class="m-0 mt-1 flex items-center gap-1.5 text-[0.6rem] text-[color:var(--nx-muted)]">
+            <p class="m-0 mt-2 text-xs text-[color:var(--nx-muted)]">Enter im Programmpunkt-Feld oder Knopf zum Hinzufügen.</p>
+            <p class="m-0 mt-1 flex items-center gap-1.5 text-xs text-[color:var(--nx-muted)]">
                 @svg('heroicon-o-information-circle', 'w-3.5 h-3.5 shrink-0 text-[color:var(--nx-info)]')
                 <span>Zur Auswahl stehen nur Räume, die im Tab <strong class="font-semibold text-[color:var(--nx-text)]">Räume</strong> für diese Veranstaltung angelegt sind.</span>
             </p>

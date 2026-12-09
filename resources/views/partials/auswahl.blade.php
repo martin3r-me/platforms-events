@@ -49,7 +49,7 @@
     $knopf = $kompakt
         ? 'flex w-full items-center gap-1 rounded-[6px] border border-transparent px-2.5 py-1.5 text-left text-sm transition-colors hover:border-[color:var(--nx-line-strong)] focus:outline-none focus:border-[color:var(--nx-accent)] '
             . ($gesetzt ? 'text-[color:var(--nx-text)]' : 'text-[color:var(--nx-faint)]')
-        : 'inline-flex h-9 items-center gap-1.5 rounded-md border bg-[color:var(--nx-surface)] px-3 text-xs transition-colors '
+        : 'inline-flex h-9 items-center gap-1.5 rounded-md border bg-[color:var(--nx-surface)] px-3 text-sm transition-colors '
             . ($gesetzt
                 ? 'border-[color:var(--nx-accent)] font-semibold text-[color:var(--nx-text)]'
                 : 'border-[color:var(--nx-line-strong)] text-[color:var(--nx-muted)] hover:bg-[color:var(--nx-hover)]');
@@ -102,14 +102,14 @@
         @if ($suchbar)
             <div class="border-b border-[color:var(--nx-line)] p-2">
                 <input type="text" x-model="suche" placeholder="Suchen …"
-                       class="h-8 w-full rounded-md border border-[color:var(--nx-line-strong)] bg-[color:var(--nx-surface)] px-2.5 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                       class="h-8 w-full rounded-md border border-[color:var(--nx-line-strong)] bg-[color:var(--nx-surface)] px-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
             </div>
         @endif
 
         <div class="max-h-64 overflow-y-auto py-1">
             @if ($leerbar)
                 <button type="button" x-on:click="$wire.set('{{ $model }}', ''); schliessen()"
-                    class="flex w-full items-center px-3 py-1.5 text-left text-xs transition-colors hover:bg-[color:var(--nx-hover)]
+                    class="flex w-full items-center px-3 py-1.5 text-left text-sm transition-colors hover:bg-[color:var(--nx-hover)]
                            {{ ! $gesetzt ? 'font-semibold text-[color:var(--nx-text)]' : 'text-[color:var(--nx-muted)]' }}">
                     {{ $label }}
                 </button>
@@ -119,14 +119,14 @@
                 <button type="button"
                     x-show="passt(@js($e['label']))"
                     x-on:click="{{ $aktion ? '$wire.' . $aktion . '(' : '$wire.set(\'' . $model . '\', ' }}@js($e['value'])); schliessen()"
-                    class="flex w-full items-center px-3 py-1.5 text-left text-xs transition-colors hover:bg-[color:var(--nx-hover)]
+                    class="flex w-full items-center px-3 py-1.5 text-left text-sm transition-colors hover:bg-[color:var(--nx-hover)]
                            {{ (string) $aktiv === $e['value'] ? 'font-semibold text-[color:var(--nx-text)]' : 'text-[color:var(--nx-text)]' }}">
                     <span class="truncate">{{ $e['label'] }}</span>
                 </button>
             @endforeach
 
             @if ($eintraege->isEmpty())
-                <p class="m-0 px-3 py-2 text-xs text-[color:var(--nx-muted)]">Nichts zur Auswahl.</p>
+                <p class="m-0 px-3 py-2 text-sm text-[color:var(--nx-muted)]">Nichts zur Auswahl.</p>
             @endif
         </div>
     </div>

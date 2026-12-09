@@ -22,7 +22,7 @@
                    class="flex-1 border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
         @endif
         @if(!$hasCompany)
-            <span class="text-[0.55rem] text-[color:var(--nx-muted)] italic" title="Erst Firma auswählen, dann stehen CRM-Kontakte zur Verfügung.">
+            <span class="text-xs text-[color:var(--nx-muted)] italic" title="Erst Firma auswählen, dann stehen CRM-Kontakte zur Verfügung.">
                 @svg('heroicon-o-information-circle', 'w-3 h-3 inline')
             </span>
         @endif
@@ -77,9 +77,9 @@
                     class="flex-1 flex items-center gap-1.5 min-w-0 text-left bg-transparent border-0 cursor-pointer">
                 @svg('heroicon-o-user', 'w-3 h-3 text-[color:var(--nx-faint)] flex-shrink-0')
                 @if($currentLabel)
-                    <span class="truncate text-[0.7rem] font-medium text-[color:var(--nx-text)]">{{ $currentLabel }}</span>
+                    <span class="truncate text-sm font-medium text-[color:var(--nx-text)]">{{ $currentLabel }}</span>
                 @else
-                    <span class="text-[0.7rem] text-[color:var(--nx-faint)]">{{ $placeholder }}</span>
+                    <span class="text-sm text-[color:var(--nx-faint)]">{{ $placeholder }}</span>
                 @endif
             </button>
             @if($currentUrl && $currentLabel)
@@ -116,8 +116,8 @@
                         @svg('heroicon-o-magnifying-glass', 'w-3 h-3 text-[color:var(--nx-faint)] flex-shrink-0')
                         <input type="text" x-model="search" id="crm-contact-search-{{ $slot }}"
                                placeholder="Kontakt suchen …"
-                               class="flex-1 bg-transparent border-0 outline-none text-[0.7rem] placeholder:text-[color:var(--nx-faint)]">
-                        <span class="text-[0.55rem] text-[color:var(--nx-faint)] font-mono" x-text="filtered.length + '/' + contacts.length"></span>
+                               class="flex-1 bg-transparent border-0 outline-none text-sm placeholder:text-[color:var(--nx-faint)]">
+                        <span class="text-xs text-[color:var(--nx-faint)] font-mono" x-text="filtered.length + '/' + contacts.length"></span>
                     </div>
                 </div>
 
@@ -127,16 +127,16 @@
                                 @click="$wire.pickCrmContact('{{ $slot }}', c.id, c.name); open = false"
                                 :class="c.id === {{ $currentId ? (int) $currentId : 0 }} ? 'bg-[rgba(25,113,194,.12)]' : ''"
                                 class="w-full flex items-center gap-2 px-2.5 py-1.5 text-left hover:bg-[color:var(--nx-hover)] transition">
-                            <div class="w-5 h-5 rounded-full bg-[color:var(--nx-line)] text-[color:var(--nx-muted)] flex items-center justify-center flex-shrink-0 text-[0.55rem] font-bold"
+                            <div class="w-5 h-5 rounded-full bg-[color:var(--nx-line)] text-[color:var(--nx-muted)] flex items-center justify-center flex-shrink-0 text-xs font-bold"
                                  x-text="(c.name || '?').split(' ').map(p => p[0]).join('').slice(0,2).toUpperCase()"></div>
                             <div class="flex-1 min-w-0">
                                 <div class="flex items-center gap-1">
-                                    <span class="text-[0.7rem] font-medium text-[color:var(--nx-text)] truncate" x-text="c.name"></span>
+                                    <span class="text-sm font-medium text-[color:var(--nx-text)] truncate" x-text="c.name"></span>
                                     <template x-if="c.is_primary">
-                                        <span class="text-[0.52rem] font-bold px-1 py-0 rounded-full bg-[rgba(232,89,12,.12)] text-[color:var(--nx-warning)]">primär</span>
+                                        <span class="text-xs font-bold px-1 py-0 rounded-full bg-[rgba(232,89,12,.12)] text-[color:var(--nx-warning)]">primär</span>
                                     </template>
                                 </div>
-                                <p class="text-[0.55rem] text-[color:var(--nx-faint)] truncate">
+                                <p class="text-xs text-[color:var(--nx-faint)] truncate">
                                     <span x-show="c.position" x-text="c.position"></span>
                                     <template x-if="c.position && c.email">
                                         <span class="mx-1">·</span>
@@ -150,7 +150,7 @@
                         </button>
                     </template>
                     <div x-show="filtered.length === 0" class="px-3 py-3 text-center">
-                        <p class="text-[0.65rem] text-[color:var(--nx-faint)] m-0" x-text="search ? 'Keine Treffer' : 'Keine Kontakte bei dieser Firma'"></p>
+                        <p class="text-xs text-[color:var(--nx-faint)] m-0" x-text="search ? 'Keine Treffer' : 'Keine Kontakte bei dieser Firma'"></p>
                     </div>
                 </div>
             </div>

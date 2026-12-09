@@ -48,7 +48,7 @@
                 <x-nx-card flush class="p-2 space-y-3">
                     {{-- Veranstalter --}}
                     <div class="space-y-0.5">
-                        <p class="px-1.5 text-[0.7rem] font-semibold text-[color:var(--nx-muted)]">Veranstalter</p>
+                        <p class="px-1.5 text-sm font-semibold text-[color:var(--nx-muted)]">Veranstalter</p>
                         <x-nx-property-row icon="heroicon-o-building-office-2" label="Unternehmen">
                             @php $s = ($crmSlots ?? [])['organizer'] ?? []; @endphp
                             @include('events::partials.crm-company-picker', [
@@ -86,7 +86,7 @@
 
                     {{-- Besteller --}}
                     <div class="space-y-0.5 border-t border-[color:var(--nx-line)] pt-2.5">
-                        <p class="px-1.5 text-[0.7rem] font-semibold text-[color:var(--nx-muted)]">Besteller</p>
+                        <p class="px-1.5 text-sm font-semibold text-[color:var(--nx-muted)]">Besteller</p>
                         <x-nx-property-row icon="heroicon-o-building-office-2" label="Unternehmen">
                             @php $s = ($crmSlots ?? [])['orderer'] ?? []; @endphp
                             @include('events::partials.crm-company-picker', [
@@ -112,7 +112,7 @@
 
                     {{-- Rechnung --}}
                     <div class="space-y-0.5 border-t border-[color:var(--nx-line)] pt-2.5">
-                        <p class="px-1.5 text-[0.7rem] font-semibold text-[color:var(--nx-muted)]">Rechnung</p>
+                        <p class="px-1.5 text-sm font-semibold text-[color:var(--nx-muted)]">Rechnung</p>
                         <x-nx-property-row icon="heroicon-o-building-office-2" label="Rechnung an">
                             @php $s = ($crmSlots ?? [])['invoice'] ?? []; @endphp
                             @include('events::partials.crm-company-picker', [
@@ -250,7 +250,7 @@
                             <div wire:click="openDayEdit('{{ $day->uuid }}')"
                                  class="group flex items-start gap-2.5 px-2.5 py-2 cursor-pointer transition-colors hover:bg-[color:var(--nx-hover)]">
                                 <div class="flex flex-col items-center rounded-[6px] bg-[color:var(--nx-bg)] px-1.5 py-0.5 min-w-[36px] border-l-2" style="border-color: {{ $day->color }}">
-                                    <span class="text-[0.5rem] font-bold uppercase text-[color:var(--nx-faint)] leading-none">{{ $day->day_of_week ?: '—' }}</span>
+                                    <span class="text-xs font-bold uppercase text-[color:var(--nx-faint)] leading-none">{{ $day->day_of_week ?: '—' }}</span>
                                     <span class="text-xs font-bold text-[color:var(--nx-text)] leading-tight">{{ $day->datum?->format('d.m') ?: '—' }}</span>
                                 </div>
                                 <div class="flex-1 min-w-0 space-y-0.5">
@@ -263,7 +263,7 @@
                                         </button>
                                     </div>
                                     @if($day->start_time || $day->end_time)
-                                        <div class="flex items-center gap-1 text-[0.65rem] font-mono text-[color:var(--nx-muted)]">
+                                        <div class="flex items-center gap-1 text-xs font-mono text-[color:var(--nx-muted)]">
                                             @svg('heroicon-o-clock', 'w-3 h-3')
                                             {{ $day->start_time ?: '00:00' }}–{{ $day->end_time ?: '00:00' }}
                                         </div>
@@ -380,7 +380,7 @@
                         <div class="flex items-center gap-1 mt-1 flex-wrap">
                             @foreach(['heute' => now()->toDateString(), '+1W' => now()->addDays(7)->toDateString(), '+2W' => now()->addDays(14)->toDateString(), '+1M' => now()->addMonth()->toDateString()] as $lbl => $date)
                                 <button type="button" wire:click="$set('event.follow_up_date', '{{ $date }}')"
-                                        class="text-[0.65rem] px-1.5 py-0.5 rounded-[6px] border border-[color:var(--nx-line-strong)] bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] text-[color:var(--nx-muted)] transition">{{ $lbl }}</button>
+                                        class="text-xs px-1.5 py-0.5 rounded-[6px] border border-[color:var(--nx-line-strong)] bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] text-[color:var(--nx-muted)] transition">{{ $lbl }}</button>
                             @endforeach
                         </div>
                     </div>
