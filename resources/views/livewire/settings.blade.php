@@ -1,6 +1,6 @@
 <x-ui-page>
     <x-slot name="navbar">
-        <x-ui-page-navbar title="Event-Einstellungen" icon="heroicon-o-cog-6-tooth" />
+        <x-ui-page-navbar title="Einstellungen" icon="heroicon-o-cog-6-tooth" />
     </x-slot>
 
     @php
@@ -24,21 +24,28 @@
         ];
     @endphp
 
-    {{-- Einstellungs-Navigation als zweite Sidebar (vertikal) --}}
+    {{-- Zweite Sidebar mit den Kategorien - dieselbe Form wie die
+         Einstellungs-Navigation in PausePlus: gleiche Gruppenueberschrift,
+         gleiche Zeilenhoehe, gleicher aktiver Zustand (Flaeche statt Akzent-
+         Schrift). Der Wechsel setzt nur $activeTab, die Komponente bleibt
+         stehen - sonst waeren nicht gespeicherte Eingaben weg. --}}
     <x-slot name="sidebar">
         <x-ui-page-sidebar title="Einstellungen" width="w-fit min-w-[200px] max-w-[280px]" :defaultOpen="true" side="left">
-            <nav class="p-2 space-y-0.5 text-xs">
-                @foreach($tabs as $key => $meta)
-                    <button wire:click="$set('activeTab', '{{ $key }}')" type="button"
-                            class="w-full flex items-center gap-2 px-3 py-2 rounded-md transition text-left
-                                   {{ $activeTab === $key
-                                      ? 'bg-[color:var(--nx-accent-soft)] text-[color:var(--nx-accent)] font-semibold'
-                                      : 'text-[color:var(--nx-text)] hover:bg-[color:var(--nx-hover)]' }}">
-                        @svg($meta['icon'], 'w-4 h-4 flex-shrink-0')
-                        <span class="flex-1 whitespace-nowrap">{{ $meta['label'] }}</span>
-                    </button>
-                @endforeach
-            </nav>
+            <div class="flex flex-col gap-4 p-3">
+                <div class="flex flex-col gap-1">
+                    <span class="px-1 pb-1 text-xs font-medium tracking-wide text-[color:var(--nx-faint)]">Einstellungen</span>
+                    @foreach($tabs as $key => $meta)
+                        <button wire:click="$set('activeTab', '{{ $key }}')" type="button"
+                                class="flex w-full items-center gap-3 rounded-md p-2 text-left text-sm font-medium transition-colors
+                                       {{ $activeTab === $key
+                                          ? 'bg-[color:var(--nx-active)] font-semibold text-[color:var(--nx-text)]'
+                                          : 'text-[color:var(--nx-text)] hover:bg-[color:var(--nx-hover)]' }}">
+                            @svg($meta['icon'], 'w-4 h-4 shrink-0 text-[color:var(--nx-muted)]')
+                            <span>{{ $meta['label'] }}</span>
+                        </button>
+                    @endforeach
+                </div>
+            </div>
         </x-ui-page-sidebar>
     </x-slot>
 
@@ -46,6 +53,7 @@
         <x-ui-page-actionbar :breadcrumbs="[
             ['label' => 'Events', 'route' => 'events.dashboard', 'icon' => 'calendar-days'],
             ['label' => 'Einstellungen'],
+            ['label' => $tabs[$activeTab]['label'] ?? 'Einstellungen'],
         ]" />
     </x-slot>
 
