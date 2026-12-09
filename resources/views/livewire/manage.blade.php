@@ -66,20 +66,14 @@
 
             {{-- Stats (nur in der Listen-Ansicht; im Kalender uebernehmen die Tages-Zellen die Visualisierung) --}}
             @if($viewMode === 'list')
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div class="bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-lg p-4">
-                    <p class="text-2xl font-bold text-[color:var(--nx-text)]">{{ $stats['total'] }}</p>
-                    <p class="text-[0.65rem] text-[color:var(--nx-muted)] uppercase tracking-wider font-semibold">Veranstaltungen</p>
-                </div>
-                <div class="bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-lg p-4">
-                    <p class="text-2xl font-bold text-[color:var(--nx-info)]">{{ $stats['upcoming'] }}</p>
-                    <p class="text-[0.65rem] text-[color:var(--nx-muted)] uppercase tracking-wider font-semibold">Bevorstehend</p>
-                </div>
-                <div class="bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-lg p-4">
-                    <p class="text-2xl font-bold text-[color:var(--nx-faint)]">{{ $stats['past'] }}</p>
-                    <p class="text-[0.65rem] text-[color:var(--nx-muted)] uppercase tracking-wider font-semibold">Vergangen</p>
-                </div>
-            </div>
+            <x-nx-stat-grid cols="3">
+                <x-nx-stat label="Veranstaltungen" :value="(string) $stats['total']"
+                    icon="heroicon-o-calendar-days" accent="var(--nx-accent)" />
+                <x-nx-stat label="Bevorstehend" :value="(string) $stats['upcoming']"
+                    icon="heroicon-o-clock" accent="var(--nx-info)" />
+                <x-nx-stat label="Vergangen" :value="(string) $stats['past']"
+                    icon="heroicon-o-archive-box" accent="var(--nx-muted)" />
+            </x-nx-stat-grid>
             @endif
 
             {{-- Filter-Panel: gilt fuer Liste UND Kalender. Period-Tabs nur in der Liste
@@ -91,13 +85,19 @@
                         <span class="text-[0.65rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] w-20 flex-shrink-0">
                             Zeitraum
                         </span>
-                        <x-ui-segmented-toggle
-                            model="period"
-                            :current="$period"
-                            :options="$periodOptions"
-                            size="sm"
-                            activeVariant="secondary"
-                        />
+                        {{-- Dieselbe Schnellwahl wie die Zeitraum-Leiste in PausePlus und
+                             im Webshop. Das Vendor-Pendant x-ui-segmented-toggle traegt
+                             Glas-Optik und die mandantenabhaengige Primaerfarbe - beides
+                             gibt es im Modul sonst nirgends mehr. --}}
+                        <div class="flex flex-wrap items-center gap-1 rounded-[8px] border border-[color:var(--nx-line)] bg-[color:var(--nx-bg)] p-1">
+                            @foreach ($periodOptions as $opt)
+                                <button type="button" wire:click="$set('period','{{ $opt['value'] }}')"
+                                    class="inline-flex h-7 items-center rounded-[6px] px-3 text-xs font-medium transition-colors
+                                        {{ $period === $opt['value'] ? 'bg-[color:var(--nx-surface)] font-semibold text-[color:var(--nx-text)]' : 'bg-transparent text-[color:var(--nx-muted)] hover:text-[color:var(--nx-text)]' }}">
+                                    {{ $opt['label'] }}
+                                </button>
+                            @endforeach
+                        </div>
                     </div>
                     @endif
 

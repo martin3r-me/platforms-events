@@ -6,7 +6,7 @@
     $inMn = 'w-full border border-[color:var(--nx-line)] rounded-md px-2 py-1 text-[0.7rem] font-mono focus:outline-none focus:ring-2 focus:ring-[color:var(--nx-accent)]';
 @endphp
 
-<x-ui-kanban-card :title="$title" :sortable-id="$card->id" :href="null">
+<x-nx-kanban-card :title="$title" :sortable-id="$card->id" :href="null">
     @switch($card->panel_key)
 
         @case('termine')
@@ -502,4 +502,4 @@
         @default
             <div class="p-2 text-xs text-[color:var(--nx-muted)] italic">Panel: {{ $card->panel_key }}</div>
     @endswitch
-</x-ui-kanban-card>
+</x-nx-kanban-card>
