@@ -705,15 +705,19 @@
                             <h3 class="text-[0.82rem] font-bold text-[color:var(--nx-text)] m-0 leading-tight">Räume</h3>
                             <div class="text-[0.65rem] text-[color:var(--nx-muted)] mt-0.5">{{ $bookings->count() }} Buchung(en)</div>
                         </div>
-                        <a href="{{ route('events.function-sheet.pdf', ['event' => $event->slug]) }}" target="_blank" rel="noopener"
-                           class="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[color:var(--nx-line)] rounded-md bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] text-[0.68rem] font-bold text-[color:var(--nx-text)] no-underline"
-                           title="Function Sheet (Tagesregie) als PDF — Räume, Ablauf und Absprachen pro Tag">
+                        {{-- Derselbe Baustein wie der Knopf daneben: vorher ein
+                             handgebautes <a> mit eigener Hoehe, eigenem Rahmen und
+                             fetterer Schrift. --}}
+                        <x-nx-button :href="route('events.function-sheet.pdf', ['event' => $event->slug])"
+                            target="_blank" rel="noopener"
+                            title="Function Sheet (Tagesregie) als PDF — Räume, Ablauf und Absprachen pro Tag">
                             @svg('heroicon-o-document-arrow-down', 'w-3.5 h-3.5')
-                            Function Sheet
-                        </a>
+                            <span>Function Sheet</span>
+                        </x-nx-button>
                         @if($days->isNotEmpty())
-                            <x-nx-button variant="secondary" wire:click="openBulkBooking">
-                                @svg('heroicon-o-calendar-days', 'w-3.5 h-3.5 inline') Alle Termine übernehmen
+                            <x-nx-button wire:click="openBulkBooking">
+                                @svg('heroicon-o-calendar-days', 'w-3.5 h-3.5')
+                                <span>Alle Termine übernehmen</span>
                             </x-nx-button>
                         @endif
                     </div>
@@ -775,14 +779,14 @@
                                             ])
                                         </td>
                                         <td class="px-2 py-1.5">
-                                            @include('events::partials.time-input', ['model' => 'inlineBookings.'.$b->uuid.'.start_time', 'placeholder' => '—', 'class' => 'w-full border border-transparent hover:border-[color:var(--nx-line-strong)] focus:border-[color:var(--nx-accent)] rounded px-2 py-1 text-xs font-mono bg-transparent focus:bg-white'])
+                                            @include('events::partials.time-input', ['model' => 'inlineBookings.'.$b->uuid.'.start_time', 'placeholder' => '—', 'class' => 'w-full border border-transparent hover:border-[color:var(--nx-line-strong)] focus:border-[color:var(--nx-accent)] rounded px-2.5 py-1.5 text-sm font-mono bg-transparent focus:bg-white'])
                                         </td>
                                         <td class="px-2 py-1.5">
-                                            @include('events::partials.time-input', ['model' => 'inlineBookings.'.$b->uuid.'.end_time', 'placeholder' => '—', 'class' => 'w-full border border-transparent hover:border-[color:var(--nx-line-strong)] focus:border-[color:var(--nx-accent)] rounded px-2 py-1 text-xs font-mono bg-transparent focus:bg-white'])
+                                            @include('events::partials.time-input', ['model' => 'inlineBookings.'.$b->uuid.'.end_time', 'placeholder' => '—', 'class' => 'w-full border border-transparent hover:border-[color:var(--nx-line-strong)] focus:border-[color:var(--nx-accent)] rounded px-2.5 py-1.5 text-sm font-mono bg-transparent focus:bg-white'])
                                         </td>
                                         <td class="px-2 py-1.5">
                                             <input wire:model.blur="inlineBookings.{{ $b->uuid }}.pers" type="text" placeholder="—"
-                                                   class="w-full border border-transparent hover:border-[color:var(--nx-line-strong)] focus:border-[color:var(--nx-accent)] rounded px-2 py-1 text-xs font-mono bg-transparent focus:bg-white text-center">
+                                                   class="w-full border border-transparent hover:border-[color:var(--nx-line-strong)] focus:border-[color:var(--nx-accent)] rounded px-2.5 py-1.5 text-sm font-mono bg-transparent focus:bg-white text-center">
                                         </td>
                                         <td class="px-2 py-1.5">
                                             @include('events::partials.location-picker', [
@@ -802,7 +806,7 @@
                                                 'seatingByLocation' => $seatingByLocation,
                                                 'fallback'          => $settings['bestuhlung'] ?? [],
                                                 'placeholder'       => '—',
-                                                'class'             => 'w-full border border-transparent hover:border-[color:var(--nx-line-strong)] focus:border-[color:var(--nx-accent)] rounded px-2 py-1 text-xs bg-transparent focus:bg-white',
+                                                'class'             => 'w-full border border-transparent hover:border-[color:var(--nx-line-strong)] focus:border-[color:var(--nx-accent)] rounded px-2.5 py-1.5 text-sm bg-transparent focus:bg-white',
                                                 'kompakt'           => true,
                                             ])
                                         </td>
@@ -833,10 +837,12 @@
                                                  davon immer nur den Anfang. Das Feld waechst mit
                                                  seinem Inhalt, die Zeile wird hoeher - die Spalten
                                                  bleiben stehen. --}}
-                                            <textarea wire:model.blur="inlineBookings.{{ $b->uuid }}.absprache" rows="1" placeholder="Absprache…"
-                                                   x-data x-init="$el.style.height='auto'; $el.style.height=$el.scrollHeight+'px'"
-                                                   x-on:input="$el.style.height='auto'; $el.style.height=$el.scrollHeight+'px'"
-                                                   class="w-full resize-none overflow-hidden border border-transparent hover:border-[color:var(--nx-line-strong)] focus:border-[color:var(--nx-accent)] rounded px-2 py-1 text-xs leading-snug bg-transparent focus:bg-white italic"></textarea>
+                                            @include('events::partials.textfeld', [
+                                                'model'       => 'inlineBookings.' . $b->uuid . '.absprache',
+                                                'wert'        => $inlineBookings[$b->uuid]['absprache'] ?? '',
+                                                'platzhalter' => 'Absprache…',
+                                                'klasse'      => 'border border-transparent hover:border-[color:var(--nx-line-strong)] focus:border-[color:var(--nx-accent)] rounded px-2.5 py-1.5 text-sm leading-snug bg-transparent focus:bg-white italic',
+                                            ])
                                         </td>
                                         <td class="px-2 py-1.5 text-right">
                                             <button x-on:click="await $confirm(`Buchung löschen?`) && $wire.deleteBooking('{{ $b->uuid }}')"
@@ -950,6 +956,14 @@
                             <h3 class="text-[0.82rem] font-bold text-[color:var(--nx-text)] m-0 leading-tight">Ablaufplan</h3>
                             <div class="text-[0.65rem] text-[color:var(--nx-muted)] mt-0.5">{{ $schedule->count() }} Eintrag/Einträge</div>
                         </div>
+                        {{-- Das Blatt, das aus dem Haus geht: Eckdaten plus Ablauf,
+                             ohne Raumbuchungen und interne Notizen. --}}
+                        <x-nx-button class="ml-auto" :href="route('events.ablaufplan.pdf', ['event' => $event->slug])"
+                            target="_blank" rel="noopener"
+                            title="Ablaufplan als PDF — Eckdaten der Veranstaltung und der Ablauf je Tag">
+                            @svg('heroicon-o-document-arrow-down', 'w-3.5 h-3.5')
+                            <span>Ablaufplan (PDF)</span>
+                        </x-nx-button>
                     </div>
 
                     <x-events::bulk-actionbar
@@ -1007,14 +1021,14 @@
                                             ])
                                         </td>
                                         <td class="px-2 py-1.5">
-                                            @include('events::partials.time-input', ['model' => 'inlineSchedule.'.$item->uuid.'.start_time', 'placeholder' => '—', 'class' => 'w-full border border-transparent hover:border-[color:var(--nx-line-strong)] focus:border-[color:var(--nx-accent)] rounded px-2 py-1 text-xs font-mono bg-transparent focus:bg-white'])
+                                            @include('events::partials.time-input', ['model' => 'inlineSchedule.'.$item->uuid.'.start_time', 'placeholder' => '—', 'class' => 'w-full border border-transparent hover:border-[color:var(--nx-line-strong)] focus:border-[color:var(--nx-accent)] rounded px-2.5 py-1.5 text-sm font-mono bg-transparent focus:bg-white'])
                                         </td>
                                         <td class="px-2 py-1.5">
-                                            @include('events::partials.time-input', ['model' => 'inlineSchedule.'.$item->uuid.'.end_time', 'placeholder' => '—', 'class' => 'w-full border border-transparent hover:border-[color:var(--nx-line-strong)] focus:border-[color:var(--nx-accent)] rounded px-2 py-1 text-xs font-mono bg-transparent focus:bg-white'])
+                                            @include('events::partials.time-input', ['model' => 'inlineSchedule.'.$item->uuid.'.end_time', 'placeholder' => '—', 'class' => 'w-full border border-transparent hover:border-[color:var(--nx-line-strong)] focus:border-[color:var(--nx-accent)] rounded px-2.5 py-1.5 text-sm font-mono bg-transparent focus:bg-white'])
                                         </td>
                                         <td class="px-2 py-1.5">
                                             <input wire:model.blur="inlineSchedule.{{ $item->uuid }}.beschreibung" type="text" placeholder="Beschreibung…" list="schedule-desc-options"
-                                                   class="w-full border border-transparent hover:border-[color:var(--nx-line-strong)] focus:border-[color:var(--nx-accent)] rounded px-2 py-1 text-xs font-semibold text-[color:var(--nx-text)] bg-transparent focus:bg-white">
+                                                   class="w-full border border-transparent hover:border-[color:var(--nx-line-strong)] focus:border-[color:var(--nx-accent)] rounded px-2.5 py-1.5 text-sm font-semibold text-[color:var(--nx-text)] bg-transparent focus:bg-white">
                                         </td>
                                         <td class="px-2 py-1.5">
                                             @php
@@ -1036,10 +1050,12 @@
                                         </td>
                                         <td class="px-2 py-1.5">
                                             {{-- wie im Raeume-Tab: waechst mit dem Text --}}
-                                            <textarea wire:model.blur="inlineSchedule.{{ $item->uuid }}.bemerkung" rows="1" placeholder="Bemerkung…"
-                                                   x-data x-init="$el.style.height='auto'; $el.style.height=$el.scrollHeight+'px'"
-                                                   x-on:input="$el.style.height='auto'; $el.style.height=$el.scrollHeight+'px'"
-                                                   class="w-full resize-none overflow-hidden border border-transparent hover:border-[color:var(--nx-line-strong)] focus:border-[color:var(--nx-accent)] rounded px-2 py-1 text-xs leading-snug italic text-[color:var(--nx-muted)] bg-transparent focus:bg-white"></textarea>
+                                            @include('events::partials.textfeld', [
+                                                'model'       => 'inlineSchedule.' . $item->uuid . '.bemerkung',
+                                                'wert'        => $inlineSchedule[$item->uuid]['bemerkung'] ?? '',
+                                                'platzhalter' => 'Bemerkung…',
+                                                'klasse'      => 'border border-transparent hover:border-[color:var(--nx-line-strong)] focus:border-[color:var(--nx-accent)] rounded px-2.5 py-1.5 text-sm leading-snug bg-transparent focus:bg-white italic text-[color:var(--nx-muted)]',
+                                            ])
                                         </td>
                                         <td class="px-2 py-1.5 text-right">
                                             <button x-on:click="await $confirm(`Eintrag löschen?`) && $wire.deleteSchedule('{{ $item->uuid }}')"

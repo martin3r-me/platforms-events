@@ -47,7 +47,7 @@
     $gesetzt  = (string) $aktiv !== '';
 
     $knopf = $kompakt
-        ? 'flex w-full items-center gap-1 rounded-[6px] border border-transparent px-2 py-1 text-left text-xs transition-colors hover:border-[color:var(--nx-line-strong)] focus:outline-none focus:border-[color:var(--nx-accent)] '
+        ? 'flex w-full items-center gap-1 rounded-[6px] border border-transparent px-2.5 py-1.5 text-left text-sm transition-colors hover:border-[color:var(--nx-line-strong)] focus:outline-none focus:border-[color:var(--nx-accent)] '
             . ($gesetzt ? 'text-[color:var(--nx-text)]' : 'text-[color:var(--nx-faint)]')
         : 'inline-flex h-9 items-center gap-1.5 rounded-md border bg-[color:var(--nx-surface)] px-3 text-xs transition-colors '
             . ($gesetzt
