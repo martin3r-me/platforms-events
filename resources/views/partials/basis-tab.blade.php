@@ -21,14 +21,14 @@
             {{-- Eckdaten --}}
             <x-nx-section icon="heroicon-o-identification" title="Eckdaten">
                 <x-nx-card flush class="p-2 space-y-0.5">
-                    <x-events::prop-row icon="heroicon-o-sparkles" label="Veranstaltung">
+                    <x-nx-property-row icon="heroicon-o-sparkles" label="Veranstaltung">
                         <input wire:model.blur="event.name" type="text" placeholder="Name der Veranstaltung"
                                class="{{ $nxIn }} font-medium">
-                    </x-events::prop-row>
-                    <x-events::prop-row icon="heroicon-o-rectangle-group" label="Anlassgruppe">
+                    </x-nx-property-row>
+                    <x-nx-property-row icon="heroicon-o-rectangle-group" label="Anlassgruppe">
                         <input wire:model.blur="event.group" type="text" placeholder="z. B. Messe" class="{{ $nxIn }}">
-                    </x-events::prop-row>
-                    <x-events::prop-row icon="heroicon-o-tag" label="Anlass">
+                    </x-nx-property-row>
+                    <x-nx-property-row icon="heroicon-o-tag" label="Anlass">
                         <input wire:model.blur="event.event_type" type="text" list="event-type-options"
                                placeholder="{{ !empty($settings['event_types']) ? 'Freitext oder Auswahl…' : '' }}"
                                class="{{ $nxIn }}">
@@ -37,7 +37,7 @@
                                 @foreach($settings['event_types'] as $t)<option value="{{ $t }}">@endforeach
                             </datalist>
                         @endif
-                    </x-events::prop-row>
+                    </x-nx-property-row>
                 </x-nx-card>
             </x-nx-section>
 
@@ -47,7 +47,7 @@
                     {{-- Veranstalter --}}
                     <div class="space-y-0.5">
                         <p class="px-1.5 text-[0.7rem] font-semibold text-[color:var(--nx-muted)]">Veranstalter</p>
-                        <x-events::prop-row icon="heroicon-o-building-office-2" label="Unternehmen">
+                        <x-nx-property-row icon="heroicon-o-building-office-2" label="Unternehmen">
                             @php $s = ($crmSlots ?? [])['organizer'] ?? []; @endphp
                             @include('events::partials.crm-company-picker', [
                                 'slot' => 'organizer', 'available' => $crmCompanyAvailable ?? false,
@@ -55,8 +55,8 @@
                                 'url' => $s['url'] ?? null, 'currentId' => $s['currentId'] ?? null,
                                 'fallbackField' => 'customer', 'placeholder' => '— CRM-Firma wählen —',
                             ])
-                        </x-events::prop-row>
-                        <x-events::prop-row icon="heroicon-o-user" label="Ansprechpartner">
+                        </x-nx-property-row>
+                        <x-nx-property-row icon="heroicon-o-user" label="Ansprechpartner">
                             @php $c = ($crmContactSlots ?? [])['organizer'] ?? []; @endphp
                             <div wire:key="crm-contact-organizer-{{ md5(json_encode($c['contacts'] ?? [])) }}">
                                 @include('events::partials.crm-contact-picker', [
@@ -67,8 +67,8 @@
                                     'fallbackField' => 'organizer_contact', 'placeholder' => '— Kontakt wählen —',
                                 ])
                             </div>
-                        </x-events::prop-row>
-                        <x-events::prop-row icon="heroicon-o-user" label="Asp. vor Ort">
+                        </x-nx-property-row>
+                        <x-nx-property-row icon="heroicon-o-user" label="Asp. vor Ort">
                             @php $c = ($crmContactSlots ?? [])['organizer_onsite'] ?? []; @endphp
                             <div wire:key="crm-contact-organizer-onsite-{{ md5(json_encode($c['contacts'] ?? [])) }}">
                                 @include('events::partials.crm-contact-picker', [
@@ -79,13 +79,13 @@
                                     'fallbackField' => 'organizer_contact_onsite', 'placeholder' => '— Kontakt wählen —',
                                 ])
                             </div>
-                        </x-events::prop-row>
+                        </x-nx-property-row>
                     </div>
 
                     {{-- Besteller --}}
                     <div class="space-y-0.5 border-t border-[color:var(--nx-line)] pt-2.5">
                         <p class="px-1.5 text-[0.7rem] font-semibold text-[color:var(--nx-muted)]">Besteller</p>
-                        <x-events::prop-row icon="heroicon-o-building-office-2" label="Unternehmen">
+                        <x-nx-property-row icon="heroicon-o-building-office-2" label="Unternehmen">
                             @php $s = ($crmSlots ?? [])['orderer'] ?? []; @endphp
                             @include('events::partials.crm-company-picker', [
                                 'slot' => 'orderer', 'available' => $crmCompanyAvailable ?? false,
@@ -93,8 +93,8 @@
                                 'url' => $s['url'] ?? null, 'currentId' => $s['currentId'] ?? null,
                                 'fallbackField' => 'orderer_company', 'placeholder' => '— CRM-Firma wählen —',
                             ])
-                        </x-events::prop-row>
-                        <x-events::prop-row icon="heroicon-o-user" label="Ansprechpartner">
+                        </x-nx-property-row>
+                        <x-nx-property-row icon="heroicon-o-user" label="Ansprechpartner">
                             @php $c = ($crmContactSlots ?? [])['orderer'] ?? []; @endphp
                             <div wire:key="crm-contact-orderer-{{ md5(json_encode($c['contacts'] ?? [])) }}">
                                 @include('events::partials.crm-contact-picker', [
@@ -105,13 +105,13 @@
                                     'fallbackField' => 'orderer_contact', 'placeholder' => '— Kontakt wählen —',
                                 ])
                             </div>
-                        </x-events::prop-row>
+                        </x-nx-property-row>
                     </div>
 
                     {{-- Rechnung --}}
                     <div class="space-y-0.5 border-t border-[color:var(--nx-line)] pt-2.5">
                         <p class="px-1.5 text-[0.7rem] font-semibold text-[color:var(--nx-muted)]">Rechnung</p>
-                        <x-events::prop-row icon="heroicon-o-building-office-2" label="Rechnung an">
+                        <x-nx-property-row icon="heroicon-o-building-office-2" label="Rechnung an">
                             @php $s = ($crmSlots ?? [])['invoice'] ?? []; @endphp
                             @include('events::partials.crm-company-picker', [
                                 'slot' => 'invoice', 'available' => $crmCompanyAvailable ?? false,
@@ -119,8 +119,8 @@
                                 'url' => $s['url'] ?? null, 'currentId' => $s['currentId'] ?? null,
                                 'fallbackField' => 'invoice_to', 'placeholder' => '— CRM-Firma wählen —',
                             ])
-                        </x-events::prop-row>
-                        <x-events::prop-row icon="heroicon-o-user" label="Ansprechpartner">
+                        </x-nx-property-row>
+                        <x-nx-property-row icon="heroicon-o-user" label="Ansprechpartner">
                             @php $c = ($crmContactSlots ?? [])['invoice'] ?? []; @endphp
                             <div wire:key="crm-contact-invoice-{{ md5(json_encode($c['contacts'] ?? [])) }}">
                                 @include('events::partials.crm-contact-picker', [
@@ -131,15 +131,15 @@
                                     'fallbackField' => 'invoice_contact', 'placeholder' => '— Kontakt wählen —',
                                 ])
                             </div>
-                        </x-events::prop-row>
-                        <x-events::prop-row icon="heroicon-o-calendar-days" label="Rechnungsdatum">
+                        </x-nx-property-row>
+                        <x-nx-property-row icon="heroicon-o-calendar-days" label="Rechnungsdatum">
                             <select wire:model.live="event.invoice_date_type" class="{{ $nxIn }}">
                                 <option value="">— wählen —</option>
                                 @foreach($days as $d)
                                     <option value="{{ $d->datum?->format('Y-m-d') }}">{{ $d->datum?->format('d.m.Y') }}@if($d->day_of_week) ({{ $d->day_of_week }})@endif</option>
                                 @endforeach
                             </select>
-                        </x-events::prop-row>
+                        </x-nx-property-row>
                     </div>
                 </x-nx-card>
             </x-nx-section>
@@ -147,19 +147,19 @@
             {{-- Zuständigkeit --}}
             <x-nx-section icon="heroicon-o-user-circle" title="Zuständigkeit">
                 <x-nx-card flush class="p-2 space-y-0.5">
-                    <x-events::prop-row icon="heroicon-o-user" label="Verantwortlich">
+                    <x-nx-property-row icon="heroicon-o-user" label="Verantwortlich">
                         @include('events::partials.user-picker', [
                             'field' => 'event.responsible', 'users' => $teamUsers,
                             'current' => $event->responsible, 'placeholder' => '— Teammitglied wählen —',
                         ])
-                    </x-events::prop-row>
-                    <x-events::prop-row icon="heroicon-o-map-pin" label="Vor Ort">
+                    </x-nx-property-row>
+                    <x-nx-property-row icon="heroicon-o-map-pin" label="Vor Ort">
                         @include('events::partials.user-picker', [
                             'field' => 'event.responsible_onsite', 'users' => $teamUsers,
                             'current' => $event->responsible_onsite, 'placeholder' => '— Teammitglied wählen —',
                         ])
-                    </x-events::prop-row>
-                    <x-events::prop-row icon="heroicon-o-banknotes" label="Kostenstelle">
+                    </x-nx-property-row>
+                    <x-nx-property-row icon="heroicon-o-banknotes" label="Kostenstelle">
                         @if(!empty($settings['cost_centers']))
                             <select wire:model.blur="event.cost_center" class="{{ $nxInMn }}">
                                 <option value="">— wählen —</option>
@@ -168,12 +168,12 @@
                         @else
                             <input wire:model.blur="event.cost_center" type="text" class="{{ $nxInMn }}">
                         @endif
-                    </x-events::prop-row>
-                    <x-events::prop-row icon="heroicon-o-hashtag" label="Kostenträger">
+                    </x-nx-property-row>
+                    <x-nx-property-row icon="heroicon-o-hashtag" label="Kostenträger">
                         <input wire:model.blur="event.cost_carrier" type="text" placeholder="{{ $event->event_number }}" class="{{ $nxInMn }}">
-                    </x-events::prop-row>
+                    </x-nx-property-row>
                     @if(!empty($orderNumber))
-                        <x-events::prop-row icon="heroicon-o-identification" label="Ordernummer">
+                        <x-nx-property-row icon="heroicon-o-identification" label="Ordernummer">
                             <div class="flex items-center gap-1.5" x-data="{ copied: false }">
                                 <span class="flex-1 font-mono text-xs font-medium text-[color:var(--nx-text)] truncate">{{ $orderNumber }}</span>
                                 <button type="button"
@@ -184,7 +184,7 @@
                                     <template x-if="copied">@svg('heroicon-o-check', 'w-3.5 h-3.5 text-[color:var(--nx-success)]')</template>
                                 </button>
                             </div>
-                        </x-events::prop-row>
+                        </x-nx-property-row>
                     @endif
                 </x-nx-card>
             </x-nx-section>
@@ -192,13 +192,13 @@
             {{-- Lieferung --}}
             <x-nx-section icon="heroicon-o-truck" title="Lieferung an">
                 <x-nx-card flush class="p-2 space-y-0.5">
-                    <x-events::prop-row icon="heroicon-o-building-storefront" label="Eigene Location">
+                    <x-nx-property-row icon="heroicon-o-building-storefront" label="Eigene Location">
                         @include('events::partials.location-picker', [
                             'model' => 'event.delivery_location_id', 'locations' => $locations,
                             'current' => $event->delivery_location_id, 'placeholder' => '— Location wählen —',
                         ])
-                    </x-events::prop-row>
-                    <x-events::prop-row icon="heroicon-o-building-office-2" label="Externe Adr. (CRM)">
+                    </x-nx-property-row>
+                    <x-nx-property-row icon="heroicon-o-building-office-2" label="Externe Adr. (CRM)">
                         @php $sa = ($crmSlots ?? [])['delivery_address'] ?? []; @endphp
                         @include('events::partials.crm-company-picker', [
                             'slot' => 'delivery_address', 'available' => $crmCompanyAvailable ?? false,
@@ -206,11 +206,11 @@
                             'url' => $sa['url'] ?? null, 'currentId' => $sa['currentId'] ?? null,
                             'fallbackField' => 'delivery_address', 'placeholder' => '— CRM-Firma wählen —',
                         ])
-                    </x-events::prop-row>
-                    <x-events::prop-row icon="heroicon-o-chat-bubble-bottom-center-text" label="Bemerkung">
+                    </x-nx-property-row>
+                    <x-nx-property-row icon="heroicon-o-chat-bubble-bottom-center-text" label="Bemerkung">
                         <input wire:model.blur="event.delivery_note" type="text"
                                placeholder="z. B. Haupteingang, Anlieferung über Hof…" class="{{ $nxIn }}">
-                    </x-events::prop-row>
+                    </x-nx-property-row>
                 </x-nx-card>
             </x-nx-section>
 
@@ -276,15 +276,15 @@
             {{-- Eingang --}}
             <x-nx-section icon="heroicon-o-inbox-arrow-down" title="Eingang">
                 <x-nx-card flush class="p-2 space-y-0.5">
-                    <x-events::prop-row icon="heroicon-o-calendar" label="Eingangsdatum">
+                    <x-nx-property-row icon="heroicon-o-calendar" label="Eingangsdatum">
                         <div class="flex items-center gap-2">
                             <input wire:model.live="event.inquiry_date" type="date" class="{{ $nxInMn }} flex-1">
                             <div class="w-20 shrink-0">
                                 @include('events::partials.time-input', ['model' => 'event.inquiry_time', 'placeholder' => '10:00', 'class' => $nxInMn.' text-center'])
                             </div>
                         </div>
-                    </x-events::prop-row>
-                    <x-events::prop-row icon="heroicon-o-arrow-right-circle" label="Bestellt über">
+                    </x-nx-property-row>
+                    <x-nx-property-row icon="heroicon-o-arrow-right-circle" label="Bestellt über">
                         @php
                             $currentVia = match (mb_strtolower(trim((string) ($event->orderer_via ?? '')))) {
                                 'mail', 'e-mail', 'email', 'mails', 'mailing' => 'Mail',
@@ -301,7 +301,7 @@
                                 </button>
                             @endforeach
                         </div>
-                    </x-events::prop-row>
+                    </x-nx-property-row>
                     @php $pct = (int) preg_replace('/[^0-9]/', '', (string) ($event->potential ?? '')); @endphp
                     <div class="px-1.5 py-1" x-data="{
                             pct: {{ $pct }},
@@ -337,14 +337,14 @@
                         <input wire:model.live="event.forwarded" type="checkbox" class="w-3.5 h-3.5 mt-0.5 accent-[color:var(--nx-accent)] cursor-pointer shrink-0">
                         <span class="text-xs font-medium text-[color:var(--nx-text)]">Bearbeitung nach Weiterleitung</span>
                     </label>
-                    <x-events::prop-row icon="heroicon-o-calendar" label="Eingangsdatum">
+                    <x-nx-property-row icon="heroicon-o-calendar" label="Eingangsdatum">
                         <div class="flex items-center gap-2">
                             <input wire:model.live="event.forwarding_date" type="date" class="{{ $nxInMn }} flex-1">
                             <div class="w-20 shrink-0">
                                 @include('events::partials.time-input', ['model' => 'event.forwarding_time', 'placeholder' => '14:30', 'class' => $nxInMn.' text-center'])
                             </div>
                         </div>
-                    </x-events::prop-row>
+                    </x-nx-property-row>
                 </x-nx-card>
             </x-nx-section>
 
