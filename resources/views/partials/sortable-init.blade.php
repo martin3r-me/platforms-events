@@ -6,11 +6,11 @@
 <style>
 .events-sortable-ghost {
     opacity: 0.35 !important;
-    background: #f3f4f6 !important;
+    background: var(--nx-bg) !important;
 }
 .events-sortable-fallback {
     opacity: 0.95 !important;
-    background: #ffffff !important;
+    background: var(--nx-surface) !important;
     box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
     outline: 1px solid rgba(0, 0, 0, 0.08);
     pointer-events: none;

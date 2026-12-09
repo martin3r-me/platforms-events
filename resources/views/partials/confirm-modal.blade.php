@@ -27,7 +27,7 @@
 
     <div class="absolute inset-0 bg-[rgba(15,23,42,0.6)]" @click="cancel()"></div>
 
-    <div class="relative z-[120] w-full max-w-md bg-[color:var(--nx-surface)] rounded-[10px] shadow-[0_10px_40px_rgba(0,0,0,0.2)] p-5"
+    <div class="relative z-[120] w-full max-w-md bg-[color:var(--nx-surface)] rounded-[10px] shadow-[var(--nx-shadow-pop)] p-5"
          x-transition:enter="transition ease-out duration-200"
          x-transition:enter-start="opacity-0 scale-95"
          x-transition:enter-end="opacity-100 scale-100"

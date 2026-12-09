@@ -58,9 +58,9 @@ class SettingsService
                 ['name' => 'In Pauschale','hide_unit_price' => true,  'hide_total_price' => true],
             ],
             self::KEY_POSITION_BAUSTEINE => [
-                ['name' => 'Headline',     'bg' => '#d1fae5', 'text' => '#065f46', 'show_in_quote' => true],
-                ['name' => 'Trenntext',    'bg' => '#f8fafc', 'text' => '#64748b', 'show_in_quote' => true],
-                ['name' => 'Speisentexte', 'bg' => '#fffbeb', 'text' => '#92400e', 'show_in_quote' => true],
+                ['name' => 'Headline',     'bg' => '#edf5f0', 'text' => '#4f9d69', 'show_in_quote' => true],
+                ['name' => 'Trenntext',    'bg' => '#f4f3ee', 'text' => '#787774', 'show_in_quote' => true],
+                ['name' => 'Speisentexte', 'bg' => '#faf2ea', 'text' => '#cb7b2e', 'show_in_quote' => true],
             ],
         ];
     }
@@ -198,8 +198,8 @@ class SettingsService
             if ($name === '') continue;
             $out[] = [
                 'name'          => $name,
-                'bg'            => (string) ($entry['bg']   ?? '#f8fafc'),
-                'text'          => (string) ($entry['text'] ?? '#64748b'),
+                'bg'            => (string) ($entry['bg']   ?? '#f4f3ee'),
+                'text'          => (string) ($entry['text'] ?? '#787774'),
                 'show_in_quote' => array_key_exists('show_in_quote', $entry)
                     ? (bool) $entry['show_in_quote']
                     : true,

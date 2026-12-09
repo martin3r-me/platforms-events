@@ -4,16 +4,6 @@
     </x-slot>
 
     @php
-        $statusColor = [
-            'Vertrag'       => ['bg' => 'bg-green-100',  'text' => 'text-green-700'],
-            'Definitiv'     => ['bg' => 'bg-green-50',   'text' => 'text-green-700'],
-            'Option'        => ['bg' => 'bg-yellow-50',  'text' => 'text-yellow-800'],
-            'Abgeschlossen' => ['bg' => 'bg-slate-100',  'text' => 'text-slate-600'],
-            'Storno'        => ['bg' => 'bg-red-50',     'text' => 'text-red-700'],
-            'Warteliste'    => ['bg' => 'bg-orange-50',  'text' => 'text-orange-700'],
-            'Tendenz'       => ['bg' => 'bg-purple-50',  'text' => 'text-purple-700'],
-        ];
-
         $periodOptions = [
             ['value' => 'week',  'label' => 'Woche'],
             ['value' => 'month', 'label' => 'Monat'],
@@ -24,36 +14,36 @@
 
     <x-slot name="actionbar">
         <x-ui-page-actionbar :breadcrumbs="[
-            ['label' => 'Events', 'route' => 'events.dashboard'],
+            ['label' => 'Events', 'route' => 'events.dashboard', 'icon' => 'calendar-days'],
             ['label' => 'Veranstaltungen'],
         ]">
             <div class="flex items-center gap-2">
                 {{-- View-Toggle: Liste / Kalender --}}
-                <div class="inline-flex items-center bg-slate-100 border border-slate-200 rounded-md p-0.5 gap-0.5">
+                <div class="inline-flex items-center bg-[color:var(--nx-bg)] border border-[color:var(--nx-line)] rounded-md p-0.5 gap-0.5">
                     <button type="button" wire:click="setViewMode('list')"
                             class="flex items-center gap-1.5 px-2.5 py-1 rounded text-[0.68rem] font-semibold transition
                                    {{ $viewMode === 'list'
-                                       ? 'bg-white text-[var(--ui-secondary)] shadow-sm'
-                                       : 'text-slate-500 hover:text-[var(--ui-secondary)]' }}">
+                                       ? 'bg-[color:var(--nx-surface)] text-[color:var(--nx-text)] shadow-sm'
+                                       : 'text-[color:var(--nx-muted)] hover:text-[color:var(--nx-text)]' }}">
                         @svg('heroicon-o-list-bullet', 'w-3.5 h-3.5')
                         Liste
                     </button>
                     <button type="button" wire:click="setViewMode('calendar')"
                             class="flex items-center gap-1.5 px-2.5 py-1 rounded text-[0.68rem] font-semibold transition
                                    {{ $viewMode === 'calendar'
-                                       ? 'bg-white text-[var(--ui-secondary)] shadow-sm'
-                                       : 'text-slate-500 hover:text-[var(--ui-secondary)]' }}">
+                                       ? 'bg-[color:var(--nx-surface)] text-[color:var(--nx-text)] shadow-sm'
+                                       : 'text-[color:var(--nx-muted)] hover:text-[color:var(--nx-text)]' }}">
                         @svg('heroicon-o-calendar-days', 'w-3.5 h-3.5')
                         Kalender
                     </button>
                 </div>
 
-                <x-ui-button variant="primary" size="sm" wire:click="openCreate">
+                <x-nx-button variant="primary" wire:click="openCreate">
                     <span class="flex items-center gap-2">
                         @svg('heroicon-o-plus', 'w-4 h-4')
                         Neue Veranstaltung
                     </span>
-                </x-ui-button>
+                </x-nx-button>
             </div>
         </x-ui-page-actionbar>
     </x-slot>
@@ -62,13 +52,13 @@
 
         <div class="space-y-6">
             @if(session('eventCreatedStatus'))
-                <div class="px-4 py-2.5 rounded-md bg-emerald-50 border border-emerald-200 text-[0.72rem] text-emerald-800 flex items-center gap-2">
+                <div class="px-4 py-2.5 rounded-md bg-[rgba(47,158,68,.12)] border border-[rgba(47,158,68,.3)] text-[0.72rem] text-[color:var(--nx-success)] flex items-center gap-2">
                     @svg('heroicon-o-paper-airplane', 'w-4 h-4')
                     {{ session('eventCreatedStatus') }}
                 </div>
             @endif
             @if(session('eventCreatedError'))
-                <div class="px-4 py-2.5 rounded-md bg-amber-50 border border-amber-200 text-[0.72rem] text-amber-800 flex items-center gap-2">
+                <div class="px-4 py-2.5 rounded-md bg-[rgba(232,89,12,.12)] border border-[rgba(232,89,12,0.30)] text-[0.72rem] text-[color:var(--nx-warning)] flex items-center gap-2">
                     @svg('heroicon-o-exclamation-triangle', 'w-4 h-4')
                     {{ session('eventCreatedError') }}
                 </div>
@@ -77,28 +67,28 @@
             {{-- Stats (nur in der Listen-Ansicht; im Kalender uebernehmen die Tages-Zellen die Visualisierung) --}}
             @if($viewMode === 'list')
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div class="bg-white border border-[var(--ui-border)] rounded-lg p-4">
-                    <p class="text-2xl font-bold text-[var(--ui-secondary)]">{{ $stats['total'] }}</p>
-                    <p class="text-[0.65rem] text-[var(--ui-muted)] uppercase tracking-wider font-semibold">Veranstaltungen</p>
+                <div class="bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-lg p-4">
+                    <p class="text-2xl font-bold text-[color:var(--nx-text)]">{{ $stats['total'] }}</p>
+                    <p class="text-[0.65rem] text-[color:var(--nx-muted)] uppercase tracking-wider font-semibold">Veranstaltungen</p>
                 </div>
-                <div class="bg-white border border-[var(--ui-border)] rounded-lg p-4">
-                    <p class="text-2xl font-bold text-blue-600">{{ $stats['upcoming'] }}</p>
-                    <p class="text-[0.65rem] text-[var(--ui-muted)] uppercase tracking-wider font-semibold">Bevorstehend</p>
+                <div class="bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-lg p-4">
+                    <p class="text-2xl font-bold text-[color:var(--nx-info)]">{{ $stats['upcoming'] }}</p>
+                    <p class="text-[0.65rem] text-[color:var(--nx-muted)] uppercase tracking-wider font-semibold">Bevorstehend</p>
                 </div>
-                <div class="bg-white border border-[var(--ui-border)] rounded-lg p-4">
-                    <p class="text-2xl font-bold text-slate-400">{{ $stats['past'] }}</p>
-                    <p class="text-[0.65rem] text-[var(--ui-muted)] uppercase tracking-wider font-semibold">Vergangen</p>
+                <div class="bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-lg p-4">
+                    <p class="text-2xl font-bold text-[color:var(--nx-faint)]">{{ $stats['past'] }}</p>
+                    <p class="text-[0.65rem] text-[color:var(--nx-muted)] uppercase tracking-wider font-semibold">Vergangen</p>
                 </div>
             </div>
             @endif
 
             {{-- Filter-Panel: gilt fuer Liste UND Kalender. Period-Tabs nur in der Liste
                  (im Kalender navigiert die JS-Komponente eigenstaendig). --}}
-            <x-ui-panel>
+            <x-nx-panel>
                 <div class="flex flex-col gap-4">
                     @if($viewMode === 'list')
                     <div class="flex items-center gap-3 flex-wrap">
-                        <span class="text-[0.65rem] font-bold uppercase tracking-wider text-[var(--ui-muted)] w-20 flex-shrink-0">
+                        <span class="text-[0.65rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] w-20 flex-shrink-0">
                             Zeitraum
                         </span>
                         <x-ui-segmented-toggle
@@ -111,21 +101,21 @@
                     </div>
                     @endif
 
-                    <div class="flex items-center gap-3 flex-wrap {{ $viewMode === 'list' ? 'border-t border-[var(--ui-border)]/40 pt-4' : '' }}">
-                        <span class="text-[0.65rem] font-bold uppercase tracking-wider text-[var(--ui-muted)] w-20 flex-shrink-0">
+                    <div class="flex items-center gap-3 flex-wrap {{ $viewMode === 'list' ? 'border-t border-[color:var(--nx-line)] pt-4' : '' }}">
+                        <span class="text-[0.65rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] w-20 flex-shrink-0">
                             Suche
                         </span>
                         <div class="flex-1 min-w-[200px] relative">
                             <input wire:model.live.debounce.400ms="search"
                                    type="text"
                                    placeholder="Name, Kunde oder VA-Nummer …"
-                                   class="w-full border border-[var(--ui-border)] rounded-md pl-9 pr-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--ui-primary)]/30">
-                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ui-muted)]">
+                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md pl-9 pr-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[color:var(--nx-muted)]">
                                 @svg('heroicon-o-magnifying-glass', 'w-4 h-4')
                             </span>
                         </div>
                         <select wire:model.live="statusFilter"
-                                class="border border-[var(--ui-border)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--ui-primary)]/30">
+                                class="border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                             <option value="">Alle Status</option>
                             @foreach($statusOptions as $s)
                                 <option value="{{ $s }}">{{ $s }}</option>
@@ -133,7 +123,7 @@
                         </select>
 
                         <select wire:model.live="responsibleFilter"
-                                class="border border-[var(--ui-border)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--ui-primary)]/30"
+                                class="border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]"
                                 title="Verantwortlicher">
                             <option value="">Alle Verantwortlichen</option>
                             @foreach(($filterOptions['responsibles'] ?? []) as $r)
@@ -142,7 +132,7 @@
                         </select>
 
                         <select wire:model.live="eventTypeFilter"
-                                class="border border-[var(--ui-border)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--ui-primary)]/30"
+                                class="border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]"
                                 title="Event-Typ">
                             <option value="">Alle Typen</option>
                             @foreach(($filterOptions['eventTypes'] ?? []) as $t)
@@ -151,7 +141,7 @@
                         </select>
 
                         <select wire:model.live="locationFilter"
-                                class="border border-[var(--ui-border)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--ui-primary)]/30"
+                                class="border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]"
                                 title="Location">
                             <option value="">Alle Locations</option>
                             @foreach(($filterOptions['locations'] ?? []) as $l)
@@ -163,8 +153,8 @@
                         <button type="button" wire:click="toggleHighlightsOnly"
                                 class="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border text-[0.7rem] font-semibold transition
                                        {{ $highlightsOnly
-                                           ? 'bg-amber-50 border-amber-300 text-amber-700 hover:bg-amber-100'
-                                           : 'bg-white border-[var(--ui-border)] text-slate-500 hover:border-amber-200 hover:text-amber-600' }}"
+                                           ? 'bg-[rgba(232,89,12,.12)] border-[rgba(232,89,12,0.30)] text-[color:var(--nx-warning)] hover:bg-[color:var(--nx-hover)]'
+                                           : 'bg-[color:var(--nx-surface)] border-[color:var(--nx-line)] text-[color:var(--nx-muted)] hover:border-[color:var(--nx-line-strong)] hover:text-[color:var(--nx-warning)]' }}"
                                 title="Nur Highlights anzeigen">
                             @if($highlightsOnly)
                                 @svg('heroicon-s-star', 'w-3.5 h-3.5')
@@ -176,7 +166,7 @@
 
                         @if($search !== '' || $statusFilter !== '' || $responsibleFilter !== '' || $eventTypeFilter !== '' || $locationFilter !== '' || $highlightsOnly || $dateFrom !== '' || $dateTo !== '')
                             <button type="button" wire:click="clearCalendarFilters"
-                                    class="inline-flex items-center gap-1 px-2.5 py-2 rounded-md border border-slate-200 bg-white text-[0.65rem] font-semibold text-slate-500 hover:bg-slate-50"
+                                    class="inline-flex items-center gap-1 px-2.5 py-2 rounded-md border border-[color:var(--nx-line)] bg-[color:var(--nx-surface)] text-[0.65rem] font-semibold text-[color:var(--nx-muted)] hover:bg-[color:var(--nx-hover)]"
                                     title="Filter zuruecksetzen">
                                 @svg('heroicon-o-x-mark', 'w-3.5 h-3.5')
                                 Reset
@@ -184,66 +174,47 @@
                         @endif
                     </div>
                 </div>
-            </x-ui-panel>
+            </x-nx-panel>
 
             @if($viewMode === 'list')
 
             {{-- Card-Liste --}}
             @php
-                $statusDotMap = [
-                    'Vertrag'       => 'bg-green-500',
-                    'Definitiv'     => 'bg-green-400',
-                    'Option'        => 'bg-yellow-400',
-                    'Abgeschlossen' => 'bg-slate-400',
-                    'Storno'        => 'bg-red-500',
-                    'Warteliste'    => 'bg-orange-400',
-                    'Tendenz'       => 'bg-purple-400',
-                ];
-                $statusBorderMap = [
-                    'Vertrag'       => 'border-l-green-500',
-                    'Definitiv'     => 'border-l-green-400',
-                    'Option'        => 'border-l-yellow-400',
-                    'Abgeschlossen' => 'border-l-slate-400',
-                    'Storno'        => 'border-l-red-500',
-                    'Warteliste'    => 'border-l-orange-400',
-                    'Tendenz'       => 'border-l-purple-400',
-                ];
                 $monthShort = ['', 'Jan', 'Feb', 'Mrz', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
                 $colorClass = [
-                    'red'    => ['bg' => '#fee2e2', 'fg' => '#dc2626', 'dot' => '#ef4444'],
-                    'yellow' => ['bg' => '#fef3c7', 'fg' => '#b45309', 'dot' => '#f59e0b'],
-                    'green'  => ['bg' => '#dcfce7', 'fg' => '#15803d', 'dot' => '#22c55e'],
-                    'gray'   => ['bg' => '#f1f5f9', 'fg' => '#475569', 'dot' => '#cbd5e1'],
+                    'red'    => ['bg' => 'rgba(224,49,49,.12)', 'fg' => 'var(--nx-danger)', 'dot' => 'var(--nx-danger)'],
+                    'yellow' => ['bg' => 'rgba(232,89,12,.12)', 'fg' => 'var(--nx-warning)', 'dot' => 'var(--nx-warning)'],
+                    'green'  => ['bg' => 'rgba(47,158,68,.12)', 'fg' => 'var(--nx-success)', 'dot' => 'var(--nx-success)'],
+                    'gray'   => ['bg' => 'var(--nx-bg)', 'fg' => 'var(--nx-text)', 'dot' => 'var(--nx-line-strong)'],
                 ];
             @endphp
 
             @if($events->isEmpty())
-                <x-ui-panel>
+                <x-nx-panel>
                     <div class="p-12 text-center">
-                        @svg('heroicon-o-calendar-days', 'w-12 h-12 text-[var(--ui-muted)] mx-auto mb-4')
-                        <p class="text-sm font-semibold text-[var(--ui-secondary)] mb-1">Keine Veranstaltungen gefunden</p>
-                        <p class="text-xs text-[var(--ui-muted)] mb-4">
+                        @svg('heroicon-o-calendar-days', 'w-12 h-12 text-[color:var(--nx-muted)] mx-auto mb-4')
+                        <p class="text-sm font-semibold text-[color:var(--nx-text)] mb-1">Keine Veranstaltungen gefunden</p>
+                        <p class="text-xs text-[color:var(--nx-muted)] mb-4">
                             @if($search || $statusFilter)
                                 Für die aktuellen Filter gibt es keine Treffer.
                             @else
                                 Lege die erste Veranstaltung an.
                             @endif
                         </p>
-                        <x-ui-button variant="primary" size="sm" wire:click="openCreate">
+                        <x-nx-button variant="primary" wire:click="openCreate">
                             <span class="flex items-center gap-2">
                                 @svg('heroicon-o-plus', 'w-4 h-4')
                                 Neue Veranstaltung
                             </span>
-                        </x-ui-button>
+                        </x-nx-button>
                     </div>
-                </x-ui-panel>
+                </x-nx-panel>
             @else
                 <div class="space-y-2">
                     @foreach($events as $event)
                         @php
-                            $sc           = $statusColor[$event->status] ?? ['bg' => 'bg-slate-100', 'text' => 'text-slate-600'];
-                            $sBorder      = $statusBorderMap[$event->status] ?? 'border-l-slate-300';
-                            $sDot         = $statusDotMap[$event->status] ?? 'bg-slate-400';
+                            $sFarbe       = \Platform\Events\Support\StatusFarbe::kraeftig($event->status);
+                            $sPille       = \Platform\Events\Support\StatusFarbe::pille($event->status);
                             $mrData       = is_array($event->mr_data) ? $event->mr_data : [];
 
                             // MR-Progress
@@ -275,19 +246,19 @@
                             }
                         @endphp
 
-                        <div x-data="{ open: false }" class="bg-white border border-[var(--ui-border)] border-l-4 {{ $sBorder }} rounded-lg overflow-hidden hover:shadow-sm transition">
+                        <div x-data="{ open: false }" class="bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] border-l-4 rounded-lg overflow-hidden hover:bg-[color:var(--nx-hover)] transition" style="border-left-color: {{ $sFarbe }}">
                             <div class="flex items-stretch">
                                 {{-- Datum-Block --}}
                                 <a href="{{ route('events.show', ['slug' => $event->slug]) }}" wire:navigate
-                                   class="flex flex-col items-center justify-center px-5 py-3 bg-slate-50/50 min-w-[96px] text-center hover:bg-slate-50 no-underline">
+                                   class="flex flex-col items-center justify-center px-5 py-3 bg-[color:var(--nx-bg)] min-w-[96px] text-center hover:bg-[color:var(--nx-hover)] no-underline">
                                     @if($dateDay)
-                                        <span class="text-[1.5rem] font-bold text-[var(--ui-secondary)] leading-none">{{ $dateDay }}</span>
-                                        <span class="text-[0.6rem] font-semibold text-[var(--ui-muted)] mt-0.5 uppercase tracking-wider">{{ $dateMonth }} {{ $dateYear }}</span>
+                                        <span class="text-[1.5rem] font-bold text-[color:var(--nx-text)] leading-none">{{ $dateDay }}</span>
+                                        <span class="text-[0.6rem] font-semibold text-[color:var(--nx-muted)] mt-0.5 uppercase tracking-wider">{{ $dateMonth }} {{ $dateYear }}</span>
                                         @if($endLabel)
-                                            <span class="text-[0.6rem] text-[var(--ui-muted)] mt-0.5 whitespace-nowrap">→ {{ $endLabel }}</span>
+                                            <span class="text-[0.6rem] text-[color:var(--nx-muted)] mt-0.5 whitespace-nowrap">→ {{ $endLabel }}</span>
                                         @endif
                                     @else
-                                        <span class="text-[0.65rem] text-[var(--ui-muted)] italic">kein Datum</span>
+                                        <span class="text-[0.65rem] text-[color:var(--nx-muted)] italic">kein Datum</span>
                                     @endif
                                 </a>
 
@@ -295,17 +266,17 @@
                                 <div class="flex-1 min-w-0 px-4 py-3 flex flex-col justify-center gap-0.5">
                                     <div class="flex items-center gap-2 flex-wrap">
                                         <a href="{{ route('events.show', ['slug' => $event->slug]) }}" wire:navigate
-                                           class="text-[0.6rem] font-mono font-bold text-[var(--ui-muted)] hover:text-[var(--ui-primary)] no-underline">
+                                           class="text-[0.6rem] font-mono font-bold text-[color:var(--nx-muted)] hover:text-[color:var(--nx-text)] no-underline">
                                             {{ $event->event_number }}
                                         </a>
                                         @if($event->event_type)
-                                            <span class="text-[0.55rem] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">{{ $event->event_type }}</span>
+                                            <span class="text-[0.55rem] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[color:var(--nx-bg)] text-[color:var(--nx-muted)]">{{ $event->event_type }}</span>
                                         @endif
                                     </div>
                                     <a href="{{ route('events.show', ['slug' => $event->slug]) }}" wire:navigate
-                                       class="text-sm font-bold text-[var(--ui-secondary)] hover:text-[var(--ui-primary)] no-underline truncate flex items-center gap-1.5">
+                                       class="text-sm font-bold text-[color:var(--nx-text)] hover:text-[color:var(--nx-text)] no-underline truncate flex items-center gap-1.5">
                                         @if($event->is_highlight)
-                                            <span class="text-amber-500 flex-shrink-0" title="Highlight – besonders sehenswert">
+                                            <span class="text-[color:var(--nx-warning)] flex-shrink-0" title="Highlight – besonders sehenswert">
                                                 @svg('heroicon-s-star', 'w-3.5 h-3.5')
                                             </span>
                                         @endif
@@ -327,7 +298,7 @@
                                                 : number_format($paxMin, 0, ',', '.') . '–' . number_format($paxMax, 0, ',', '.') . ' Pers.';
                                         }
                                     @endphp
-                                    <div class="flex items-center gap-3 text-[0.65rem] text-[var(--ui-muted)] flex-wrap">
+                                    <div class="flex items-center gap-3 text-[0.65rem] text-[color:var(--nx-muted)] flex-wrap">
                                         @if($customerLabel)
                                             <span class="flex items-center gap-1">
                                                 @svg('heroicon-o-user', 'w-3 h-3')
@@ -353,37 +324,37 @@
                                 {{-- MR-Progress + Potential (kompakt) --}}
                                 @php
                                     $potentialPct = (int) preg_replace('/[^0-9]/', '', (string) ($event->potential ?? ''));
-                                    if ($potentialPct >= 90)      { $potBar = 'bg-green-600';   $potText = 'text-green-700'; }
-                                    elseif ($potentialPct >= 70)  { $potBar = 'bg-green-500';   $potText = 'text-green-600'; }
-                                    elseif ($potentialPct >= 50)  { $potBar = 'bg-amber-500';   $potText = 'text-amber-700'; }
-                                    elseif ($potentialPct >= 30)  { $potBar = 'bg-orange-500';  $potText = 'text-orange-700';}
-                                    elseif ($potentialPct >= 10)  { $potBar = 'bg-red-500';     $potText = 'text-red-600';  }
-                                    else                          { $potBar = 'bg-slate-300';   $potText = 'text-slate-400'; }
+                                    if ($potentialPct >= 90)      { $potBar = 'bg-[color:var(--nx-success)]';   $potText = 'text-[color:var(--nx-success)]'; }
+                                    elseif ($potentialPct >= 70)  { $potBar = 'bg-[color:var(--nx-success)]';   $potText = 'text-[color:var(--nx-success)]'; }
+                                    elseif ($potentialPct >= 50)  { $potBar = 'bg-[color:var(--nx-warning)]';   $potText = 'text-[color:var(--nx-warning)]'; }
+                                    elseif ($potentialPct >= 30)  { $potBar = 'bg-[color:var(--nx-warning)]';  $potText = 'text-[color:var(--nx-warning)]';}
+                                    elseif ($potentialPct >= 10)  { $potBar = 'bg-[color:var(--nx-danger)]';     $potText = 'text-[color:var(--nx-danger)]';  }
+                                    else                          { $potBar = 'bg-[color:var(--nx-line)]';   $potText = 'text-[color:var(--nx-faint)]'; }
                                     $revenue = $revenueByEvent[$event->id] ?? null;
                                 @endphp
                                 @if($mrTotal > 0 || $potentialPct > 0)
                                     <div class="hidden md:flex flex-col gap-1 px-4 py-3 flex-shrink-0 min-w-[140px]">
                                         @if($mrTotal > 0)
                                             <div class="flex items-center gap-2">
-                                                <div class="w-16 h-1 bg-slate-200 rounded-full overflow-hidden">
-                                                    <div class="h-full bg-green-500 transition-all" style="width: {{ $mrTotal > 0 ? ($mrDone / $mrTotal) * 100 : 0 }}%"></div>
+                                                <div class="w-16 h-1 bg-[color:var(--nx-line)] rounded-full overflow-hidden">
+                                                    <div class="h-full bg-[color:var(--nx-success)] transition-all" style="width: {{ $mrTotal > 0 ? ($mrDone / $mrTotal) * 100 : 0 }}%"></div>
                                                 </div>
-                                                <span class="text-[0.6rem] font-mono text-[var(--ui-muted)] whitespace-nowrap">
+                                                <span class="text-[0.6rem] font-mono text-[color:var(--nx-muted)] whitespace-nowrap">
                                                     {{ $mrDone }}/{{ $mrTotal }}
                                                     @if($mrOpen > 0)
-                                                        <span class="text-red-500 font-semibold">· {{ $mrOpen }} offen</span>
+                                                        <span class="text-[color:var(--nx-danger)] font-semibold">· {{ $mrOpen }} offen</span>
                                                     @endif
                                                 </span>
                                             </div>
                                         @endif
                                         @if($potentialPct > 0)
                                             <div class="flex items-center gap-2">
-                                                <div class="w-16 h-1 bg-slate-200 rounded-full overflow-hidden">
+                                                <div class="w-16 h-1 bg-[color:var(--nx-line)] rounded-full overflow-hidden">
                                                     <div class="h-full {{ $potBar }} transition-all" style="width: {{ $potentialPct }}%"></div>
                                                 </div>
                                                 <span class="text-[0.6rem] font-mono whitespace-nowrap {{ $potText }}">
                                                     {{ $potentialPct }}%
-                                                    <span class="text-[var(--ui-muted)] uppercase tracking-wider ml-0.5">Potential</span>
+                                                    <span class="text-[color:var(--nx-muted)] uppercase tracking-wider ml-0.5">Potential</span>
                                                 </span>
                                             </div>
                                         @endif
@@ -393,7 +364,7 @@
                                 {{-- Umsatz --}}
                                 @if($revenue !== null && $revenue > 0)
                                     <div class="hidden md:flex items-center px-3 py-3 flex-shrink-0">
-                                        <span class="text-[0.78rem] font-bold font-mono text-green-700 whitespace-nowrap" title="Umsatz aus Angebots-Vorgaengen">
+                                        <span class="text-[0.78rem] font-bold font-mono text-[color:var(--nx-success)] whitespace-nowrap" title="Umsatz aus Angebots-Vorgaengen">
                                             {{ number_format($revenue, 2, ',', '.') }} €
                                         </span>
                                     </div>
@@ -401,16 +372,16 @@
 
                                 {{-- Status + Datum + Expand --}}
                                 <div class="flex items-center gap-3 px-4 py-3 flex-shrink-0">
-                                    <span class="text-[0.62rem] font-bold px-2 py-0.5 rounded-full whitespace-nowrap {{ $sc['bg'] }} {{ $sc['text'] }}">
+                                    <span class="text-[0.62rem] font-bold px-2 py-0.5 rounded-full whitespace-nowrap" style="{{ $sPille }}">
                                         {{ $event->status ?: 'Option' }}
                                     </span>
                                     @if($event->status_changed_at)
-                                        <span class="hidden lg:inline text-[0.58rem] font-mono text-slate-400">{{ $event->status_changed_at->format('d.m.Y') }}</span>
+                                        <span class="hidden lg:inline text-[0.58rem] font-mono text-[color:var(--nx-faint)]">{{ $event->status_changed_at->format('d.m.Y') }}</span>
                                     @endif
                                     @if($mrTotal > 0)
                                         <button type="button" @click="open = !open"
-                                                class="w-7 h-7 flex items-center justify-center rounded border border-[var(--ui-border)] text-[var(--ui-muted)] hover:border-[var(--ui-primary)] hover:text-[var(--ui-primary)] transition"
-                                                :class="open ? 'bg-[var(--ui-primary)]/10 text-[var(--ui-primary)] border-[var(--ui-primary)]' : ''">
+                                                class="w-7 h-7 flex items-center justify-center rounded border border-[color:var(--nx-line)] text-[color:var(--nx-muted)] hover:border-[color:var(--nx-accent)] hover:text-[color:var(--nx-text)] transition"
+                                                :class="open ? 'bg-[color:var(--nx-accent-soft)] text-[color:var(--nx-accent)] border-[color:var(--nx-accent)]' : ''">
                                             <svg class="w-3.5 h-3.5 transition-transform" :class="open ? 'rotate-180' : ''"
                                                  fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
@@ -419,7 +390,7 @@
                                     @endif
                                     <button type="button"
                                             x-on:click="await $confirm(`Veranstaltung {{ $event->name }} wirklich löschen?`) && $wire.delete('{{ $event->uuid }}')"
-                                            class="w-7 h-7 flex items-center justify-center rounded border border-red-200 bg-red-50 hover:bg-red-100 text-red-500 transition">
+                                            class="w-7 h-7 flex items-center justify-center rounded border border-[rgba(224,49,49,.3)] bg-[rgba(224,49,49,.12)] hover:bg-[rgba(224,49,49,.08)] text-[color:var(--nx-danger)] transition">
                                         @svg('heroicon-o-trash', 'w-3.5 h-3.5')
                                     </button>
                                 </div>
@@ -427,7 +398,7 @@
 
                             {{-- MR-Kachel-Grid (expandable) --}}
                             @if($mrTotal > 0)
-                                <div x-show="open" x-cloak class="border-t border-[var(--ui-border)]/60 bg-slate-50/50 px-4 py-3">
+                                <div x-show="open" x-cloak class="border-t border-[color:var(--nx-line)] bg-[color:var(--nx-bg)] px-4 py-3">
                                     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2">
                                         @foreach($mrFields as $f)
                                             @php
@@ -441,8 +412,8 @@
                                                 }
                                                 $cc = $colorClass[$color] ?? $colorClass['gray'];
                                             @endphp
-                                            <div class="bg-white border rounded-md px-2.5 py-1.5" style="border-color: {{ $cc['dot'] }}40;">
-                                                <p class="text-[0.55rem] text-[var(--ui-muted)] m-0 mb-0.5 truncate" title="{{ $f->label }}">{{ $f->label }}</p>
+                                            <div class="bg-[color:var(--nx-surface)] border rounded-md px-2.5 py-1.5" style="border-color: {{ $cc['dot'] }}40;">
+                                                <p class="text-[0.55rem] text-[color:var(--nx-muted)] m-0 mb-0.5 truncate" title="{{ $f->label }}">{{ $f->label }}</p>
                                                 <span class="text-[0.55rem] font-semibold px-1.5 py-0.5 rounded-full"
                                                       style="background: {{ $cc['bg'] }}; color: {{ $cc['fg'] }};">{{ $val }}</span>
                                             </div>
@@ -465,18 +436,9 @@
             @if($viewMode === 'calendar')
                 {{-- ===== KALENDER-VIEW ===== --}}
                 @php
-                    // Status-Farben fuer Calendar-Eintrage. Werte spiegeln $statusColor in
-                    // CSS-Hex, damit Alpine sie direkt nutzen kann (Tailwind-Klassen sind
-                    // dynamisch nicht zur Compile-Time bekannt).
-                    $statusColorsJs = [
-                        'Vertrag'       => ['bg' => '#dcfce7', 'color' => '#065f46', 'bar' => '#16a34a'],
-                        'Definitiv'     => ['bg' => '#f0fdf4', 'color' => '#15803d', 'bar' => '#22c55e'],
-                        'Option'        => ['bg' => '#fefce8', 'color' => '#854d0e', 'bar' => '#eab308'],
-                        'Abgeschlossen' => ['bg' => '#f1f5f9', 'color' => '#475569', 'bar' => '#94a3b8'],
-                        'Storno'        => ['bg' => '#fef2f2', 'color' => '#b91c1c', 'bar' => '#ef4444'],
-                        'Warteliste'    => ['bg' => '#fff7ed', 'color' => '#c2410c', 'bar' => '#f97316'],
-                        'Tendenz'       => ['bg' => '#faf5ff', 'color' => '#7c3aed', 'bar' => '#a855f7'],
-                    ];
+                    // Dieselben Status-Farben wie in der Liste - der Kalender faerbt
+                    // seine Eintraege in Alpine und braucht dafuer Werte, keine Klassen.
+                    $statusColorsJs = \Platform\Events\Support\StatusFarbe::fuerJs();
                     $calendarViews = [
                         'month'  => 'Monat',
                         'week'   => 'Woche',
@@ -498,63 +460,63 @@
                             @js($colorMode),
                             @js($calendarView)
                         )"
-                     class="bg-white border border-[var(--ui-border)] rounded-lg overflow-hidden">
+                     class="bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-lg overflow-hidden">
 
                     @if(session('eventMoved'))
-                        <div class="px-4 py-2 bg-blue-50 border-b border-blue-200 text-[0.7rem] text-blue-800 flex items-center gap-2">
+                        <div class="px-4 py-2 bg-[rgba(25,113,194,.12)] border-b border-[rgba(25,113,194,.25)] text-[0.7rem] text-[color:var(--nx-info)] flex items-center gap-2">
                             @svg('heroicon-o-information-circle', 'w-3.5 h-3.5')
                             {{ session('eventMoved') }}
                         </div>
                     @endif
 
                     {{-- Header: Navigation + View-Toggle + Color-Mode + iCal --}}
-                    <div class="flex items-center justify-between px-4 py-3 border-b border-[var(--ui-border)] flex-wrap gap-3">
+                    <div class="flex items-center justify-between px-4 py-3 border-b border-[color:var(--nx-line)] flex-wrap gap-3">
                         <div class="flex items-center gap-2">
                             <button type="button" @click="navPrev()"
-                                    class="w-7 h-7 border border-slate-200 rounded-md bg-white hover:bg-slate-50 flex items-center justify-center text-slate-500"
+                                    class="w-7 h-7 border border-[color:var(--nx-line)] rounded-md bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] flex items-center justify-center text-[color:var(--nx-muted)]"
                                     title="Zurueck">
                                 @svg('heroicon-o-chevron-left', 'w-3.5 h-3.5')
                             </button>
-                            <span class="text-sm font-bold text-[var(--ui-secondary)] min-w-[200px] text-center"
+                            <span class="text-sm font-bold text-[color:var(--nx-text)] min-w-[200px] text-center"
                                   x-text="headerLabel"></span>
                             <button type="button" @click="navNext()"
-                                    class="w-7 h-7 border border-slate-200 rounded-md bg-white hover:bg-slate-50 flex items-center justify-center text-slate-500"
+                                    class="w-7 h-7 border border-[color:var(--nx-line)] rounded-md bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] flex items-center justify-center text-[color:var(--nx-muted)]"
                                     title="Vor">
                                 @svg('heroicon-o-chevron-right', 'w-3.5 h-3.5')
                             </button>
                             <button type="button" @click="goToday()"
-                                    class="px-3 py-1 border border-slate-200 rounded-md bg-white hover:bg-slate-50 text-[0.65rem] font-semibold text-slate-600">
+                                    class="px-3 py-1 border border-[color:var(--nx-line)] rounded-md bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] text-[0.65rem] font-semibold text-[color:var(--nx-muted)]">
                                 Heute
                             </button>
                         </div>
 
                         <div class="flex items-center gap-3 flex-wrap">
                             {{-- View-Toggle: Monat / Woche / Tag / Agenda --}}
-                            <div class="inline-flex items-center bg-slate-100 border border-slate-200 rounded-md p-0.5 gap-0.5">
+                            <div class="inline-flex items-center bg-[color:var(--nx-bg)] border border-[color:var(--nx-line)] rounded-md p-0.5 gap-0.5">
                                 @foreach($calendarViews as $key => $label)
                                     <button type="button"
                                             wire:click="setCalendarView('{{ $key }}')"
                                             @click="view = @js($key)"
                                             class="px-2.5 py-1 rounded text-[0.65rem] font-semibold transition
                                                    {{ $calendarView === $key
-                                                       ? 'bg-white text-[var(--ui-secondary)] shadow-sm'
-                                                       : 'text-slate-500 hover:text-[var(--ui-secondary)]' }}">
+                                                       ? 'bg-[color:var(--nx-surface)] text-[color:var(--nx-text)] shadow-sm'
+                                                       : 'text-[color:var(--nx-muted)] hover:text-[color:var(--nx-text)]' }}">
                                         {{ $label }}
                                     </button>
                                 @endforeach
                             </div>
 
                             {{-- Color-Mode-Toggle --}}
-                            <div class="inline-flex items-center gap-1 text-[0.6rem] text-[var(--ui-muted)]">
+                            <div class="inline-flex items-center gap-1 text-[0.6rem] text-[color:var(--nx-muted)]">
                                 <span class="uppercase tracking-wider font-bold">Farbe</span>
-                                <div class="inline-flex items-center bg-slate-100 border border-slate-200 rounded-md p-0.5 gap-0.5">
+                                <div class="inline-flex items-center bg-[color:var(--nx-bg)] border border-[color:var(--nx-line)] rounded-md p-0.5 gap-0.5">
                                     <button type="button"
                                             wire:click="setColorMode('status')"
                                             @click="colorMode = 'status'"
                                             class="px-2 py-0.5 rounded text-[0.6rem] font-semibold transition
                                                    {{ $colorMode === 'status'
-                                                       ? 'bg-white text-[var(--ui-secondary)] shadow-sm'
-                                                       : 'text-slate-500 hover:text-[var(--ui-secondary)]' }}">
+                                                       ? 'bg-[color:var(--nx-surface)] text-[color:var(--nx-text)] shadow-sm'
+                                                       : 'text-[color:var(--nx-muted)] hover:text-[color:var(--nx-text)]' }}">
                                         Status
                                     </button>
                                     <button type="button"
@@ -562,17 +524,17 @@
                                             @click="colorMode = 'type'"
                                             class="px-2 py-0.5 rounded text-[0.6rem] font-semibold transition
                                                    {{ $colorMode === 'type'
-                                                       ? 'bg-white text-[var(--ui-secondary)] shadow-sm'
-                                                       : 'text-slate-500 hover:text-[var(--ui-secondary)]' }}">
+                                                       ? 'bg-[color:var(--nx-surface)] text-[color:var(--nx-text)] shadow-sm'
+                                                       : 'text-[color:var(--nx-muted)] hover:text-[color:var(--nx-text)]' }}">
                                         Typ
                                     </button>
                                 </div>
                             </div>
 
-                            <span class="text-[0.6rem] text-[var(--ui-muted)]">{{ count($calendarEvents) }} Veranstaltung{{ count($calendarEvents) === 1 ? '' : 'en' }}</span>
+                            <span class="text-[0.6rem] text-[color:var(--nx-muted)]">{{ count($calendarEvents) }} Veranstaltung{{ count($calendarEvents) === 1 ? '' : 'en' }}</span>
 
                             <a href="{{ $icalUrl }}"
-                               class="inline-flex items-center gap-1 px-2.5 py-1 border border-slate-200 rounded-md bg-white hover:bg-slate-50 text-[0.62rem] font-semibold text-slate-600 no-underline"
+                               class="inline-flex items-center gap-1 px-2.5 py-1 border border-[color:var(--nx-line)] rounded-md bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] text-[0.62rem] font-semibold text-[color:var(--nx-muted)] no-underline"
                                title="Als iCal/ICS-Datei herunterladen">
                                 @svg('heroicon-o-arrow-down-tray', 'w-3.5 h-3.5')
                                 iCal
@@ -582,25 +544,25 @@
 
                     {{-- =================== MONATS-ANSICHT =================== --}}
                     <div x-show="view === 'month'">
-                        <div class="grid grid-cols-7 border-b border-[var(--ui-border)] bg-slate-50">
+                        <div class="grid grid-cols-7 border-b border-[color:var(--nx-line)] bg-[color:var(--nx-bg)]">
                             <template x-for="d in ['Mo','Di','Mi','Do','Fr','Sa','So']" :key="d">
-                                <div class="px-2 py-1.5 text-center text-[0.6rem] font-bold uppercase tracking-wider text-[var(--ui-muted)]"
+                                <div class="px-2 py-1.5 text-center text-[0.6rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)]"
                                      x-text="d"></div>
                             </template>
                         </div>
                         <div class="grid grid-cols-7">
                             <template x-for="(cell, idx) in monthCells" :key="idx">
-                                <div class="min-h-[96px] px-1.5 py-1 border-b border-r border-slate-100"
-                                     :class="cell.isToday ? 'bg-blue-50/40' : (cell.isCurrentMonth ? 'bg-white' : 'bg-slate-50/40')"
+                                <div class="min-h-[96px] px-1.5 py-1 border-b border-r border-[color:var(--nx-line)]"
+                                     :class="cell.isToday ? 'bg-[rgba(25,113,194,.12)]/40' : (cell.isCurrentMonth ? 'bg-[color:var(--nx-surface)]' : 'bg-[color:var(--nx-bg)]')"
                                      @dragover.prevent="dragOverDay = cell.date"
                                      @dragleave="dragOverDay = null"
                                      @drop.prevent="onDropEvent($event, cell.date)"
-                                     :style="dragOverDay === cell.date ? 'outline: 2px dashed #3b82f6; outline-offset: -2px;' : ''">
+                                     :style="dragOverDay === cell.date ? 'outline: 2px dashed var(--nx-info); outline-offset: -2px;' : ''">
                                     <div class="flex items-center justify-between mb-1">
                                         <span class="text-[0.65rem]"
                                               :class="cell.isToday
-                                                  ? 'font-bold text-blue-600'
-                                                  : (cell.isCurrentMonth ? 'font-medium text-slate-700' : 'text-slate-300')"
+                                                  ? 'font-bold text-[color:var(--nx-info)]'
+                                                  : (cell.isCurrentMonth ? 'font-medium text-[color:var(--nx-text)]' : 'text-[color:var(--nx-faint)]')"
                                               x-text="cell.day"></span>
                                     </div>
                                     <div class="flex flex-col gap-0.5">
@@ -623,24 +585,24 @@
 
                     {{-- =================== WOCHEN-ANSICHT =================== --}}
                     <div x-show="view === 'week'">
-                        <div class="grid grid-cols-7 border-b border-[var(--ui-border)] bg-slate-50">
+                        <div class="grid grid-cols-7 border-b border-[color:var(--nx-line)] bg-[color:var(--nx-bg)]">
                             <template x-for="cell in weekCells" :key="cell.date">
-                                <div class="px-2 py-1.5 text-center text-[0.6rem] font-bold uppercase tracking-wider text-[var(--ui-muted)]">
+                                <div class="px-2 py-1.5 text-center text-[0.6rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)]">
                                     <div x-text="cell.dow"></div>
                                     <div class="text-[0.7rem] mt-0.5"
-                                         :class="cell.isToday ? 'text-blue-600' : 'text-slate-700'"
+                                         :class="cell.isToday ? 'text-[color:var(--nx-info)]' : 'text-[color:var(--nx-text)]'"
                                          x-text="cell.day"></div>
                                 </div>
                             </template>
                         </div>
                         <div class="grid grid-cols-7">
                             <template x-for="cell in weekCells" :key="cell.date">
-                                <div class="min-h-[260px] px-1.5 py-2 border-b border-r border-slate-100"
-                                     :class="cell.isToday ? 'bg-blue-50/40' : 'bg-white'"
+                                <div class="min-h-[260px] px-1.5 py-2 border-b border-r border-[color:var(--nx-line)]"
+                                     :class="cell.isToday ? 'bg-[rgba(25,113,194,.12)]/40' : 'bg-[color:var(--nx-surface)]'"
                                      @dragover.prevent="dragOverDay = cell.date"
                                      @dragleave="dragOverDay = null"
                                      @drop.prevent="onDropEvent($event, cell.date)"
-                                     :style="dragOverDay === cell.date ? 'outline: 2px dashed #3b82f6; outline-offset: -2px;' : ''">
+                                     :style="dragOverDay === cell.date ? 'outline: 2px dashed var(--nx-info); outline-offset: -2px;' : ''">
                                     <div class="flex flex-col gap-1">
                                         <template x-for="ev in cell.events" :key="ev.id + '-' + cell.date">
                                             <div draggable="true"
@@ -658,7 +620,7 @@
                                                 <div x-show="ev.customer" x-text="ev.customer" class="text-[0.55rem] opacity-75 truncate"></div>
                                             </div>
                                         </template>
-                                        <div x-show="cell.events.length === 0" class="text-[0.55rem] text-slate-300 text-center pt-4">—</div>
+                                        <div x-show="cell.events.length === 0" class="text-[0.55rem] text-[color:var(--nx-faint)] text-center pt-4">—</div>
                                     </div>
                                 </div>
                             </template>
@@ -668,7 +630,7 @@
                     {{-- =================== TAGES-ANSICHT =================== --}}
                     <div x-show="view === 'day'" class="p-4">
                         <template x-if="dayEvents.length === 0">
-                            <div class="text-center py-12 text-[var(--ui-muted)] text-sm">
+                            <div class="text-center py-12 text-[color:var(--nx-muted)] text-sm">
                                 Keine Veranstaltungen an diesem Tag.
                             </div>
                         </template>
@@ -677,11 +639,11 @@
                                 <a :href="ev.url"
                                    wire:navigate
                                    class="block p-3 rounded-md border-l-[4px] no-underline transition hover:shadow-sm"
-                                   :style="eventStyle(ev) + '; border-color: #e2e8f0; border-width: 1px; border-left-width: 4px;'"
+                                   :style="eventStyle(ev) + '; border-color: var(--nx-line); border-width: 1px; border-left-width: 4px;'"
                                    :title="eventTooltip(ev)">
                                     <div class="flex items-center justify-between gap-3 flex-wrap">
                                         <div class="flex items-center gap-2">
-                                            <span x-show="ev.is_highlight" class="text-amber-500">⭐</span>
+                                            <span x-show="ev.is_highlight" class="text-[color:var(--nx-warning)]">⭐</span>
                                             <span class="font-mono text-[0.65rem] opacity-75" x-text="ev.event_number"></span>
                                             <span class="text-[0.85rem] font-bold" x-text="ev.name"></span>
                                         </div>
@@ -697,21 +659,21 @@
                     </div>
 
                     {{-- =================== AGENDA-ANSICHT =================== --}}
-                    <div x-show="view === 'agenda'" class="divide-y divide-slate-100">
+                    <div x-show="view === 'agenda'" class="divide-y divide-[color:var(--nx-line)]">
                         <template x-if="agendaGroups.length === 0">
-                            <div class="text-center py-12 text-[var(--ui-muted)] text-sm">
+                            <div class="text-center py-12 text-[color:var(--nx-muted)] text-sm">
                                 Keine Veranstaltungen im aktuellen Filter-Bereich.
                             </div>
                         </template>
                         <template x-for="grp in agendaGroups" :key="grp.date">
                             <div class="px-4 py-3">
-                                <div class="text-[0.62rem] font-bold uppercase tracking-wider text-[var(--ui-muted)] mb-2"
+                                <div class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] mb-2"
                                      x-text="grp.label"></div>
                                 <div class="flex flex-col gap-1">
                                     <template x-for="ev in grp.events" :key="ev.id + '-' + grp.date">
                                         <a :href="ev.url"
                                            wire:navigate
-                                           class="flex items-center gap-3 px-3 py-2 rounded-md border-l-[3px] no-underline transition hover:bg-slate-50"
+                                           class="flex items-center gap-3 px-3 py-2 rounded-md border-l-[3px] no-underline transition hover:bg-[color:var(--nx-hover)]"
                                            :style="eventStyle(ev)"
                                            :title="eventTooltip(ev)">
                                             <span x-show="ev.is_highlight">⭐</span>
@@ -738,10 +700,10 @@
                          x-transition:leave-end="opacity-0"
                          @keydown.window.escape="cancelMove()">
                         {{-- Overlay --}}
-                        <div class="absolute inset-0 backdrop-blur-md bg-black/50" @click="cancelMove()"></div>
+                        <div class="absolute inset-0 bg-[rgba(15,15,15,.32)]" @click="cancelMove()"></div>
 
                         {{-- Modal-Karte --}}
-                        <div class="relative z-[101] w-full max-w-md bg-white rounded-xl shadow-2xl border border-slate-200/60 overflow-hidden"
+                        <div class="relative z-[101] w-full max-w-md bg-[color:var(--nx-surface)] rounded-xl shadow-[var(--nx-shadow-pop)] border border-[color:var(--nx-line)] overflow-hidden"
                              x-transition:enter="transition ease-out duration-200"
                              x-transition:enter-start="opacity-0 scale-95"
                              x-transition:enter-end="opacity-100 scale-100"
@@ -749,16 +711,16 @@
                              x-transition:leave-start="opacity-100 scale-100"
                              x-transition:leave-end="opacity-0 scale-95">
                             {{-- Header --}}
-                            <div class="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-                                <div class="w-9 h-9 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0">
+                            <div class="px-5 py-4 border-b border-[color:var(--nx-line)] flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-lg bg-[rgba(25,113,194,.12)] text-[color:var(--nx-info)] flex items-center justify-center flex-shrink-0">
                                     @svg('heroicon-o-arrows-up-down', 'w-5 h-5')
                                 </div>
                                 <div class="flex-1 min-w-0">
-                                    <h3 class="text-[0.9rem] font-bold text-slate-800 m-0 truncate">Veranstaltung verschieben</h3>
-                                    <p class="text-[0.65rem] text-slate-500 m-0 truncate" x-text="pendingMove?.eventName + (pendingMove?.customer ? ' · ' + pendingMove?.customer : '')"></p>
+                                    <h3 class="text-[0.9rem] font-bold text-[color:var(--nx-text)] m-0 truncate">Veranstaltung verschieben</h3>
+                                    <p class="text-[0.65rem] text-[color:var(--nx-muted)] m-0 truncate" x-text="pendingMove?.eventName + (pendingMove?.customer ? ' · ' + pendingMove?.customer : '')"></p>
                                 </div>
                                 <button @click="cancelMove()" type="button"
-                                        class="text-slate-400 hover:text-slate-700 p-1 -mr-1"
+                                        class="text-[color:var(--nx-faint)] hover:text-[color:var(--nx-text)] p-1 -mr-1"
                                         aria-label="Schliessen">
                                     @svg('heroicon-o-x-mark', 'w-4 h-4')
                                 </button>
@@ -767,25 +729,25 @@
                             {{-- Body: Vorher/Nachher --}}
                             <div class="px-5 py-4">
                                 <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-                                    <div class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
-                                        <div class="text-[0.55rem] font-bold uppercase tracking-wider text-slate-400">Bisher</div>
-                                        <div class="text-[0.78rem] font-semibold text-slate-700 mt-0.5" x-text="formatDateDE(pendingMove?.oldDate)"></div>
+                                    <div class="rounded-lg border border-[color:var(--nx-line)] bg-[color:var(--nx-bg)] px-3 py-2">
+                                        <div class="text-[0.55rem] font-bold uppercase tracking-wider text-[color:var(--nx-faint)]">Bisher</div>
+                                        <div class="text-[0.78rem] font-semibold text-[color:var(--nx-text)] mt-0.5" x-text="formatDateDE(pendingMove?.oldDate)"></div>
                                     </div>
-                                    <div class="text-slate-300">
+                                    <div class="text-[color:var(--nx-faint)]">
                                         @svg('heroicon-o-arrow-right', 'w-4 h-4')
                                     </div>
-                                    <div class="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2">
-                                        <div class="text-[0.55rem] font-bold uppercase tracking-wider text-blue-500">Neu</div>
-                                        <div class="text-[0.78rem] font-semibold text-blue-800 mt-0.5" x-text="formatDateDE(pendingMove?.newDate)"></div>
+                                    <div class="rounded-lg border border-[rgba(25,113,194,.25)] bg-[rgba(25,113,194,.12)] px-3 py-2">
+                                        <div class="text-[0.55rem] font-bold uppercase tracking-wider text-[color:var(--nx-info)]">Neu</div>
+                                        <div class="text-[0.78rem] font-semibold text-[color:var(--nx-info)] mt-0.5" x-text="formatDateDE(pendingMove?.newDate)"></div>
                                     </div>
                                 </div>
 
                                 <div class="mt-3 flex items-center justify-center">
-                                    <span class="text-[0.62rem] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700"
+                                    <span class="text-[0.62rem] font-semibold px-2 py-0.5 rounded-full bg-[rgba(25,113,194,.12)] text-[color:var(--nx-info)]"
                                           x-text="(pendingMove?.offsetDays > 0 ? '+' : '') + pendingMove?.offsetDays + ' Tag' + (Math.abs(pendingMove?.offsetDays) === 1 ? '' : 'e')"></span>
                                 </div>
 
-                                <div class="mt-4 rounded-md bg-amber-50 border border-amber-200 px-3 py-2 text-[0.65rem] text-amber-800 flex items-start gap-2">
+                                <div class="mt-4 rounded-md bg-[rgba(232,89,12,.12)] border border-[rgba(232,89,12,0.30)] px-3 py-2 text-[0.65rem] text-[color:var(--nx-warning)] flex items-start gap-2">
                                     @svg('heroicon-o-information-circle', 'w-3.5 h-3.5 flex-shrink-0 mt-0.5')
                                     <div>
                                         Alle <span class="font-semibold">Event-Tage</span>, <span class="font-semibold">Raumbuchungen</span> und
@@ -796,13 +758,13 @@
                             </div>
 
                             {{-- Footer --}}
-                            <div class="px-5 py-3 border-t border-slate-100 bg-slate-50/50 flex items-center justify-end gap-2">
+                            <div class="px-5 py-3 border-t border-[color:var(--nx-line)] bg-[color:var(--nx-bg)] flex items-center justify-end gap-2">
                                 <button type="button" @click="cancelMove()"
-                                        class="px-3 py-1.5 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-[0.7rem] font-semibold text-slate-600 transition">
+                                        class="px-3 py-1.5 rounded-md border border-[color:var(--nx-line)] bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] text-[0.7rem] font-semibold text-[color:var(--nx-muted)] transition">
                                     Abbrechen
                                 </button>
                                 <button type="button" @click="confirmMove()"
-                                        class="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-[0.7rem] font-semibold text-white transition shadow-sm flex items-center gap-1.5">
+                                        class="px-3 py-1.5 rounded-md bg-[color:var(--nx-accent)] hover:bg-[color:var(--nx-accent-hover)] text-[0.7rem] font-semibold text-[color:var(--nx-on-accent)] transition shadow-sm flex items-center gap-1.5">
                                     @svg('heroicon-o-check', 'w-3.5 h-3.5')
                                     Verschieben
                                 </button>
@@ -814,7 +776,7 @@
         </div>
 
         {{-- Create-Modal: strukturierte Erstkontakt-Erfassung (Lastenheft 2.3.1) --}}
-        <x-ui-modal wire:model="showCreateModal" size="lg" :hideFooter="true">
+        <x-nx-modal wire:model="showCreateModal" size="lg" :hideFooter="true">
             <x-slot name="header">Neue Veranstaltung — Erstkontakt</x-slot>
 
             <form wire:submit.prevent="create" class="space-y-5">
@@ -822,17 +784,17 @@
                 {{-- ===== Sektion 1: Basis ===== --}}
                 <section class="space-y-3">
                     <div class="flex items-center gap-2">
-                        <span class="w-1 h-4 bg-blue-600 rounded-sm"></span>
-                        <h3 class="text-[0.7rem] font-bold uppercase tracking-wider text-[var(--ui-secondary)] m-0">Basis</h3>
+                        <span class="w-1 h-4 bg-[color:var(--nx-accent)] rounded-sm"></span>
+                        <h3 class="text-xs font-semibold text-[color:var(--nx-muted)] m-0">Basis</h3>
                     </div>
                     <div>
-                        <label class="text-[0.65rem] font-semibold text-[var(--ui-muted)] block mb-1">Name der Veranstaltung *</label>
+                        <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Name der Veranstaltung *</label>
                         <input wire:model="name" type="text" placeholder="z.B. Sommer-Gala 2026"
-                               class="w-full border border-[var(--ui-border)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--ui-primary)]/30">
-                        @error('name') <p class="mt-1 text-[0.62rem] text-red-600">{{ $message }}</p> @enderror
+                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                        @error('name') <p class="mt-1 text-[0.62rem] text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
                     </div>
                     <div>
-                        <label class="text-[0.65rem] font-semibold text-[var(--ui-muted)] block mb-1">Kunde</label>
+                        <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Kunde</label>
                         @php $sc = $crmSlots['customer'] ?? []; @endphp
                         @include('events::partials.crm-company-picker', [
                             'slot'          => 'customer',
@@ -848,45 +810,45 @@
                 </section>
 
                 {{-- ===== Sektion 2: Zeitraum & Gäste ===== --}}
-                <section class="space-y-3 border-t border-[var(--ui-border)] pt-4">
+                <section class="space-y-3 border-t border-[color:var(--nx-line)] pt-4">
                     <div class="flex items-center gap-2">
-                        <span class="w-1 h-4 bg-emerald-600 rounded-sm"></span>
-                        <h3 class="text-[0.7rem] font-bold uppercase tracking-wider text-[var(--ui-secondary)] m-0">Zeitraum & Gäste</h3>
+                        <span class="w-1 h-4 bg-[color:var(--nx-success)] rounded-sm"></span>
+                        <h3 class="text-xs font-semibold text-[color:var(--nx-muted)] m-0">Zeitraum & Gäste</h3>
                     </div>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="text-[0.65rem] font-semibold text-[var(--ui-muted)] block mb-1">Wunschdatum (Start) *</label>
+                            <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Wunschdatum (Start) *</label>
                             <input wire:model.blur="start_date" type="date"
-                                   class="w-full border border-[var(--ui-border)] rounded-md px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[var(--ui-primary)]/30">
-                            @error('start_date') <p class="mt-1 text-[0.62rem] text-red-600">{{ $message }}</p> @enderror
+                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                            @error('start_date') <p class="mt-1 text-[0.62rem] text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
                         </div>
                         <div>
-                            <label class="text-[0.65rem] font-semibold text-[var(--ui-muted)] block mb-1">Ende</label>
+                            <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Ende</label>
                             <input wire:model="end_date" type="date"
-                                   class="w-full border border-[var(--ui-border)] rounded-md px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[var(--ui-primary)]/30">
-                            @error('end_date') <p class="mt-1 text-[0.62rem] text-red-600">{{ $message }}</p> @enderror
+                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                            @error('end_date') <p class="mt-1 text-[0.62rem] text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
                         </div>
                     </div>
                     <div>
-                        <label class="text-[0.65rem] font-semibold text-[var(--ui-muted)] block mb-1">Personenzahl (vorbefüllt für alle Tage)</label>
+                        <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Personenzahl (vorbefüllt für alle Tage)</label>
                         <input wire:model="default_pax" type="text" placeholder="z.B. 120 oder 100 – 150"
-                               class="w-full border border-[var(--ui-border)] rounded-md px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[var(--ui-primary)]/30">
-                        <p class="mt-1 text-[0.58rem] text-[var(--ui-muted)]">Wird auf jeden Event-Tag in „Personen von/bis" übernommen — kann später pro Tag angepasst werden.</p>
+                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                        <p class="mt-1 text-[0.58rem] text-[color:var(--nx-muted)]">Wird auf jeden Event-Tag in „Personen von/bis" übernommen — kann später pro Tag angepasst werden.</p>
                     </div>
                 </section>
 
                 {{-- ===== Sektion 3: Anlass & Zuständigkeit ===== --}}
-                <section class="space-y-3 border-t border-[var(--ui-border)] pt-4">
+                <section class="space-y-3 border-t border-[color:var(--nx-line)] pt-4">
                     <div class="flex items-center gap-2">
-                        <span class="w-1 h-4 bg-violet-600 rounded-sm"></span>
-                        <h3 class="text-[0.7rem] font-bold uppercase tracking-wider text-[var(--ui-secondary)] m-0">Anlass & Zuständigkeit</h3>
+                        <span class="w-1 h-4 bg-[color:var(--nx-accent)] rounded-sm"></span>
+                        <h3 class="text-xs font-semibold text-[color:var(--nx-muted)] m-0">Anlass & Zuständigkeit</h3>
                     </div>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="text-[0.65rem] font-semibold text-[var(--ui-muted)] block mb-1">Anlass-Typ</label>
+                            <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Anlass-Typ</label>
                             <input wire:model="event_type" type="text" list="evt-create-types"
                                    placeholder="z.B. Hochzeit"
-                                   class="w-full border border-[var(--ui-border)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--ui-primary)]/30">
+                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                             <datalist id="evt-create-types">
                                 @foreach(($filterOptions['eventTypes'] ?? []) as $t)
                                     <option value="{{ $t }}"></option>
@@ -894,10 +856,10 @@
                             </datalist>
                         </div>
                         <div>
-                            <label class="text-[0.65rem] font-semibold text-[var(--ui-muted)] block mb-1">Verantwortlich</label>
+                            <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Verantwortlich</label>
                             <input wire:model="responsible" type="text" list="evt-create-resps"
                                    placeholder="Projektleiter"
-                                   class="w-full border border-[var(--ui-border)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--ui-primary)]/30">
+                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                             <datalist id="evt-create-resps">
                                 @foreach(($filterOptions['responsibles'] ?? []) as $r)
                                     <option value="{{ $r }}"></option>
@@ -906,9 +868,9 @@
                         </div>
                     </div>
                     <div>
-                        <label class="text-[0.65rem] font-semibold text-[var(--ui-muted)] block mb-1">Status</label>
+                        <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Status</label>
                         <select wire:model="status"
-                                class="w-full border border-[var(--ui-border)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--ui-primary)]/30">
+                                class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                             @foreach($statusOptions as $s)
                                 <option value="{{ $s }}">{{ $s }}</option>
                             @endforeach
@@ -917,26 +879,26 @@
                 </section>
 
                 {{-- ===== Sektion 4: Eingang & Wiedervorlage ===== --}}
-                <section class="space-y-3 border-t border-[var(--ui-border)] pt-4">
+                <section class="space-y-3 border-t border-[color:var(--nx-line)] pt-4">
                     <div class="flex items-center gap-2">
-                        <span class="w-1 h-4 bg-amber-500 rounded-sm"></span>
-                        <h3 class="text-[0.7rem] font-bold uppercase tracking-wider text-[var(--ui-secondary)] m-0">Eingang & Wiedervorlage</h3>
+                        <span class="w-1 h-4 bg-[color:var(--nx-warning)] rounded-sm"></span>
+                        <h3 class="text-xs font-semibold text-[color:var(--nx-muted)] m-0">Eingang & Wiedervorlage</h3>
                     </div>
                     <div class="grid grid-cols-[1fr_120px_1fr] gap-3">
                         <div>
-                            <label class="text-[0.65rem] font-semibold text-[var(--ui-muted)] block mb-1">Eingangsdatum</label>
+                            <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Eingangsdatum</label>
                             <input wire:model="inquiry_date" type="date"
-                                   class="w-full border border-[var(--ui-border)] rounded-md px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[var(--ui-primary)]/30">
+                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                         </div>
                         <div>
-                            <label class="text-[0.65rem] font-semibold text-[var(--ui-muted)] block mb-1">Uhrzeit</label>
+                            <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Uhrzeit</label>
                             <input wire:model="inquiry_time" type="time"
-                                   class="w-full border border-[var(--ui-border)] rounded-md px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[var(--ui-primary)]/30">
+                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                         </div>
                         <div>
-                            <label class="text-[0.65rem] font-semibold text-[var(--ui-muted)] block mb-1">Potenzial</label>
+                            <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Potenzial</label>
                             <select wire:model="potential"
-                                    class="w-full border border-[var(--ui-border)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--ui-primary)]/30">
+                                    class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                                 <option value="">— offen —</option>
                                 @foreach(\Platform\Events\Tools\CreateEventTool::POTENTIAL_OPTIONS as $opt)
                                     <option value="{{ $opt }}">{{ $opt }}</option>
@@ -946,57 +908,57 @@
                     </div>
                     <div class="grid grid-cols-[160px_1fr] gap-3">
                         <div>
-                            <label class="text-[0.65rem] font-semibold text-[var(--ui-muted)] block mb-1">Wiedervorlage</label>
+                            <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Wiedervorlage</label>
                             <input wire:model="follow_up_date" type="date"
-                                   class="w-full border border-[var(--ui-border)] rounded-md px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[var(--ui-primary)]/30">
+                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                         </div>
                         <div>
-                            <label class="text-[0.65rem] font-semibold text-[var(--ui-muted)] block mb-1">Notiz zum Erstkontakt</label>
+                            <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Notiz zum Erstkontakt</label>
                             <input wire:model="follow_up_note" type="text"
                                    placeholder="z.B. Telefonat mit Frau Müller, Budget ca. 8 k€, möchte Buffet"
-                                   class="w-full border border-[var(--ui-border)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--ui-primary)]/30">
+                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                         </div>
                     </div>
                 </section>
 
                 {{-- ===== Sektion 5: Erstinfo automatisch versenden ===== --}}
-                <section class="space-y-3 border-t border-[var(--ui-border)] pt-4">
+                <section class="space-y-3 border-t border-[color:var(--nx-line)] pt-4">
                     <div class="flex items-center gap-2">
-                        <span class="w-1 h-4 bg-sky-600 rounded-sm"></span>
-                        <h3 class="text-[0.7rem] font-bold uppercase tracking-wider text-[var(--ui-secondary)] m-0">Erstinfo-Versand</h3>
+                        <span class="w-1 h-4 bg-[color:var(--nx-accent)] rounded-sm"></span>
+                        <h3 class="text-xs font-semibold text-[color:var(--nx-muted)] m-0">Erstinfo-Versand</h3>
                     </div>
                     <label class="flex items-start gap-3 cursor-pointer">
                         <input type="checkbox" wire:model.live="send_initial_info"
-                               class="mt-0.5 h-4 w-4 rounded border-[var(--ui-border)] text-[var(--ui-primary)] focus:ring-[var(--ui-primary)]/30">
+                               class="mt-0.5 h-4 w-4 rounded border-[color:var(--nx-line)] text-[color:var(--nx-accent)] focus:ring-[color:var(--nx-accent)]">
                         <span class="flex-1">
-                            <span class="block text-xs font-semibold text-[var(--ui-secondary)]">Erstinfo direkt nach Anlage versenden</span>
-                            <span class="block mt-0.5 text-[0.62rem] text-[var(--ui-muted)]">
+                            <span class="block text-xs font-semibold text-[color:var(--nx-text)]">Erstinfo direkt nach Anlage versenden</span>
+                            <span class="block mt-0.5 text-[0.62rem] text-[color:var(--nx-muted)]">
                                 Schickt automatisch eine personalisierte Info-Mail an den Interessenten — basierend auf der in den Einstellungen hinterlegten Dokumentvorlage. Voraussetzung: Vorlage und Email-Channel sind im Settings-Tab „Angebots-Optionen" gepflegt.
                             </span>
                         </span>
                     </label>
                     @if($send_initial_info)
                         <div>
-                            <label class="text-[0.65rem] font-semibold text-[var(--ui-muted)] block mb-1">Empfänger-Mail *</label>
+                            <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Empfänger-Mail *</label>
                             <input wire:model="initial_info_to" type="email"
                                    placeholder="kunde@beispiel.de"
-                                   class="w-full border border-[var(--ui-border)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--ui-primary)]/30">
-                            @error('initial_info_to') <p class="mt-1 text-[0.62rem] text-red-600">{{ $message }}</p> @enderror
+                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                            @error('initial_info_to') <p class="mt-1 text-[0.62rem] text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
                         </div>
                     @endif
                 </section>
 
-                <div class="flex justify-end gap-2 pt-4 border-t border-[var(--ui-border)]">
-                    <x-ui-button type="button" variant="secondary-outline" size="sm" wire:click="closeCreate">
+                <div class="flex justify-end gap-2 pt-4 border-t border-[color:var(--nx-line)]">
+                    <x-nx-button type="button" variant="secondary" wire:click="closeCreate">
                         Abbrechen
-                    </x-ui-button>
-                    <x-ui-button type="submit" variant="primary" size="sm">
+                    </x-nx-button>
+                    <x-nx-button type="submit" variant="primary">
                         <span wire:loading.remove wire:target="create">Veranstaltung anlegen</span>
                         <span wire:loading wire:target="create">Anlegen …</span>
-                    </x-ui-button>
+                    </x-nx-button>
                 </div>
             </form>
-        </x-ui-modal>
+        </x-nx-modal>
     </x-ui-page-container>
 
     {{-- Alpine-Komponente fuer den Kalender. Globale Funktion: einmalige
@@ -1054,9 +1016,9 @@
                         var c = (this.colorMode === 'type')
                             ? (this.typeColors[ev.event_type] || this.statusColors[ev.status] || {})
                             : (this.statusColors[ev.status]    || {});
-                        return 'border-left-color:' + (c.bar   || '#94a3b8')
-                             + '; background:'      + (c.bg    || '#f1f5f9')
-                             + '; color:'           + (c.color || '#475569');
+                        return 'border-left-color:' + (c.bar   || 'var(--nx-faint)')
+                             + '; background:'      + (c.bg    || 'var(--nx-bg)')
+                             + '; color:'           + (c.color || 'var(--nx-text)');
                     },
 
                     eventTooltip(ev) {

@@ -1,10 +1,10 @@
 <div class="space-y-4 max-w-[960px]">
     @php
         $statusMeta = [
-            'draft'    => ['bg' => '#fef3c7', 'color' => '#d97706', 'label' => 'Entwurf'],
-            'sent'     => ['bg' => '#dbeafe', 'color' => '#2563eb', 'label' => 'Versendet'],
-            'signed'   => ['bg' => '#dcfce7', 'color' => '#16a34a', 'label' => 'Unterschrieben'],
-            'rejected' => ['bg' => '#fee2e2', 'color' => '#dc2626', 'label' => 'Abgelehnt'],
+            'draft'    => ['bg' => 'rgba(232,89,12,.12)', 'color' => 'var(--nx-warning)', 'label' => 'Entwurf'],
+            'sent'     => ['bg' => 'rgba(25,113,194,.12)', 'color' => 'var(--nx-info)', 'label' => 'Versendet'],
+            'signed'   => ['bg' => 'rgba(47,158,68,.12)', 'color' => 'var(--nx-success)', 'label' => 'Unterschrieben'],
+            'rejected' => ['bg' => 'rgba(224,49,49,.12)', 'color' => 'var(--nx-danger)', 'label' => 'Abgelehnt'],
         ];
         // Typ-Labels stammen ausschliesslich aus aktiven Dokumentvorlagen.
         $typeLabels = [];
@@ -33,33 +33,33 @@
     {{-- Header --}}
     <div class="flex items-center justify-between mb-4">
         <div class="flex items-center gap-2.5">
-            <div class="w-[3px] h-4 bg-purple-600 rounded-sm"></div>
-            <h2 class="text-[0.9rem] font-bold text-[var(--ui-secondary)]">Verträge</h2>
+            <div class="w-[3px] h-4 bg-[color:var(--nx-accent)] rounded-sm"></div>
+            <h2 class="text-[0.9rem] font-bold text-[color:var(--nx-text)]">Verträge</h2>
         </div>
         <div class="relative" x-data="{ dropOpen: false }">
             <button type="button" @click="dropOpen = !dropOpen"
-                    class="flex items-center gap-1.5 px-3.5 py-1.5 border-0 rounded-md bg-purple-600 hover:bg-purple-700 text-white text-[0.68rem] font-bold cursor-pointer">
+                    class="flex items-center gap-1.5 px-3.5 py-1.5 border-0 rounded-md bg-[color:var(--nx-accent)] hover:bg-[color:var(--nx-accent-hover)] text-[color:var(--nx-on-accent)] text-[0.68rem] font-bold cursor-pointer">
                 @svg('heroicon-o-plus', 'w-3 h-3')
                 Neues Dokument
                 @svg('heroicon-o-chevron-down', 'w-2.5 h-2.5 ml-0.5')
             </button>
             <div x-show="dropOpen" @click.outside="dropOpen = false" x-cloak
-                 class="absolute right-0 top-[calc(100%+4px)] z-[100] bg-white border border-slate-200 rounded-lg p-1 shadow-lg min-w-[260px]">
+                 class="absolute right-0 top-[calc(100%+4px)] z-[100] bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-lg p-1 shadow-[var(--nx-shadow-pop)] min-w-[260px]">
                 @forelse($templates as $tpl)
                     <button type="button" wire:click="createContract('{{ $tpl->slug }}')" @click="dropOpen = false"
-                            class="flex items-center gap-2 w-full px-2.5 py-2 border-0 rounded bg-white hover:bg-slate-50 cursor-pointer text-left text-[0.65rem] text-slate-700 transition">
-                        <div class="w-2 h-2 rounded-full flex-shrink-0" style="background: {{ $tpl->color ?: '#7c3aed' }};"></div>
+                            class="flex items-center gap-2 w-full px-2.5 py-2 border-0 rounded bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] cursor-pointer text-left text-[0.65rem] text-[color:var(--nx-text)] transition">
+                        <div class="w-2 h-2 rounded-full flex-shrink-0" style="background: {{ $tpl->color ?: 'var(--nx-tone-violet)' }};"></div>
                         <div class="flex-1 min-w-0">
                             <div class="font-semibold truncate">{{ $tpl->label }}</div>
                             @if($tpl->description)
-                                <div class="text-[0.55rem] text-slate-400 truncate">{{ $tpl->description }}</div>
+                                <div class="text-[0.55rem] text-[color:var(--nx-faint)] truncate">{{ $tpl->description }}</div>
                             @endif
                         </div>
                     </button>
                 @empty
-                    <div class="px-3 py-3 text-center text-[0.6rem] text-slate-400">
+                    <div class="px-3 py-3 text-center text-[0.6rem] text-[color:var(--nx-faint)]">
                         Noch keine Dokumentvorlagen angelegt.<br>
-                        <a href="{{ route('events.settings') }}?tab=templates" class="text-purple-600 font-semibold no-underline hover:underline">In Einstellungen anlegen</a>
+                        <a href="{{ route('events.settings') }}?tab=templates" class="text-[color:var(--nx-accent)] font-semibold no-underline hover:underline">In Einstellungen anlegen</a>
                     </div>
                 @endforelse
             </div>
@@ -67,9 +67,9 @@
     </div>
 
     @if($contracts->isEmpty())
-        <div class="bg-white border border-[var(--ui-border)] rounded-xl p-10 text-center">
-            @svg('heroicon-o-document-text', 'w-10 h-10 text-slate-300 mx-auto mb-3')
-            <p class="text-[0.72rem] text-[var(--ui-muted)] m-0">Noch keine Verträge erstellt.</p>
+        <div class="bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-lg p-10 text-center">
+            @svg('heroicon-o-document-text', 'w-10 h-10 text-[color:var(--nx-faint)] mx-auto mb-3')
+            <p class="text-[0.72rem] text-[color:var(--nx-muted)] m-0">Noch keine Verträge erstellt.</p>
         </div>
     @else
         {{-- Current contract cards per group --}}
@@ -80,21 +80,21 @@
                     $versionHistory = collect($versionGroups[$rootId])->reject(fn($x) => $x->id === $ct->id)->sortBy('version')->values();
                 @endphp
                 <div>
-                    <div class="bg-white border border-[var(--ui-border)] rounded-xl px-4 py-3.5"
+                    <div class="bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-lg px-4 py-3.5"
                          x-data="{ historyOpen: false }">
                         <div class="flex items-center gap-3 flex-wrap">
                             <span class="text-[0.58rem] font-bold px-2 py-0.5 rounded-full whitespace-nowrap"
                                   style="background: {{ $s['bg'] }}; color: {{ $s['color'] }};">{{ $s['label'] }}</span>
-                            <span class="text-[0.56rem] font-bold px-1.5 py-0.5 rounded-full bg-purple-50 text-purple-600 border border-purple-200 flex-shrink-0">v{{ $ct->version ?? 1 }}</span>
+                            <span class="text-[0.56rem] font-bold px-1.5 py-0.5 rounded-full bg-[color:var(--nx-accent-soft)] text-[color:var(--nx-accent)] border border-[color:var(--nx-line-strong)] flex-shrink-0">v{{ $ct->version ?? 1 }}</span>
                             @if($ct->is_current === false)
-                                <span class="text-[0.54rem] font-semibold text-[var(--ui-muted)] italic flex-shrink-0">Alte Version</span>
+                                <span class="text-[0.54rem] font-semibold text-[color:var(--nx-muted)] italic flex-shrink-0">Alte Version</span>
                             @endif
 
                             <div class="flex-1 min-w-0">
-                                <p class="text-[0.72rem] font-semibold text-[var(--ui-secondary)] m-0">
+                                <p class="text-[0.72rem] font-semibold text-[color:var(--nx-text)] m-0">
                                     {{ $typeLabels[$ct->type] ?? ($legacyLabels[$ct->type] ?? $ct->type) }} Nr. {{ $event->event_number }}
                                 </p>
-                                <p class="text-[0.62rem] text-[var(--ui-muted)] mt-0.5">
+                                <p class="text-[0.62rem] text-[color:var(--nx-muted)] mt-0.5">
                                     Erstellt am {{ $ct->created_at->format('d.m.Y') }}
                                     @if($ct->sent_at) · Versendet {{ $ct->sent_at->format('d.m.Y') }} @endif
                                 </p>
@@ -103,35 +103,35 @@
                             <div class="flex gap-1.5 flex-wrap">
                                 @if($ct->status === 'draft')
                                     <button wire:click="selectContract({{ $ct->id }}); $wire.openEdit()"
-                                            class="px-2.5 py-1 border border-slate-200 rounded-md bg-white hover:bg-slate-50 text-slate-600 text-[0.62rem] font-semibold cursor-pointer">
+                                            class="px-2.5 py-1 border border-[color:var(--nx-line)] rounded-md bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] text-[color:var(--nx-muted)] text-[0.62rem] font-semibold cursor-pointer">
                                         Editor
                                     </button>
                                 @endif
                                 <a href="{{ route('events.contract.pdf', ['event' => $event->slug, 'contractId' => $ct->id]) }}" target="_blank"
-                                   class="px-2.5 py-1 border border-slate-200 rounded-md bg-white hover:bg-slate-50 text-slate-600 text-[0.62rem] font-semibold no-underline">
+                                   class="px-2.5 py-1 border border-[color:var(--nx-line)] rounded-md bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] text-[color:var(--nx-muted)] text-[0.62rem] font-semibold no-underline">
                                     PDF
                                 </a>
                                 <button type="button"
                                         x-data="{ copied: false }"
                                         @click="navigator.clipboard.writeText('{{ route('events.public.contract', ['token' => $ct->token]) }}'); copied = true; setTimeout(() => copied = false, 1500)"
-                                        :class="copied ? 'bg-green-50 border-green-200 text-green-600' : 'bg-white border-slate-200 text-slate-600'"
-                                        class="px-2.5 py-1 border rounded-md hover:bg-slate-50 text-[0.62rem] font-semibold cursor-pointer">
+                                        :class="copied ? 'bg-[rgba(47,158,68,.12)] border-[rgba(47,158,68,.3)] text-[color:var(--nx-success)]' : 'bg-[color:var(--nx-surface)] border-[color:var(--nx-line)] text-[color:var(--nx-muted)]'"
+                                        class="px-2.5 py-1 border rounded-md hover:bg-[color:var(--nx-hover)] text-[0.62rem] font-semibold cursor-pointer">
                                     <span x-text="copied ? 'Kopiert' : 'Link'"></span>
                                 </button>
                                 @if($ct->status === 'draft')
                                     <button wire:click="selectContract({{ $ct->id }}); $wire.setStatus('sent')"
-                                            class="px-2.5 py-1 border-0 rounded-md bg-purple-600 hover:bg-purple-700 text-white text-[0.62rem] font-bold cursor-pointer">
+                                            class="px-2.5 py-1 border-0 rounded-md bg-[color:var(--nx-accent)] hover:bg-[color:var(--nx-accent-hover)] text-[color:var(--nx-on-accent)] text-[0.62rem] font-bold cursor-pointer">
                                         Versenden
                                     </button>
                                 @endif
                                 @if(in_array($ct->status, ['sent', 'signed', 'rejected']) && $ct->is_current)
                                     <button x-on:click="if (await $confirm(`Neue Version anlegen?`)) { $wire.selectContract({{ $ct->id }}); $wire.newVersion(); }"
-                                            class="px-2.5 py-1 border border-purple-600 rounded-md bg-white hover:bg-purple-50 text-purple-600 text-[0.62rem] font-semibold cursor-pointer">
+                                            class="px-2.5 py-1 border border-[color:var(--nx-line-strong)] rounded-md bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] text-[color:var(--nx-accent)] text-[0.62rem] font-semibold cursor-pointer">
                                         Neue Version
                                     </button>
                                 @endif
                                 <button x-on:click="await $confirm(`Vertrag wirklich löschen?`) && $wire.deleteContract({{ $ct->id }})"
-                                        class="px-2.5 py-1 border border-red-200 rounded-md bg-red-50 hover:bg-red-100 text-red-500 text-[0.62rem] font-semibold cursor-pointer">
+                                        class="px-2.5 py-1 border border-[rgba(224,49,49,.3)] rounded-md bg-[rgba(224,49,49,.12)] hover:bg-[rgba(224,49,49,.08)] text-[color:var(--nx-danger)] text-[0.62rem] font-semibold cursor-pointer">
                                     Löschen
                                 </button>
                             </div>
@@ -141,25 +141,25 @@
                     @if($versionHistory->isNotEmpty())
                         <div class="mt-0.5" x-data="{ historyOpen: false }">
                             <button @click="historyOpen = !historyOpen"
-                                    class="flex items-center gap-1 px-2.5 py-0.5 bg-transparent border-0 cursor-pointer text-[0.58rem] font-semibold text-[var(--ui-muted)] hover:text-slate-500 transition">
+                                    class="flex items-center gap-1 px-2.5 py-0.5 bg-transparent border-0 cursor-pointer text-[0.58rem] font-semibold text-[color:var(--nx-muted)] hover:text-[color:var(--nx-muted)] transition">
                                 <svg class="w-2 h-2 transition-transform" :class="historyOpen ? 'rotate-90' : ''"
                                      fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
                                 </svg>
                                 <span>{{ $versionHistory->count() }} weitere Version{{ $versionHistory->count() > 1 ? 'en' : '' }}</span>
                             </button>
-                            <div x-show="historyOpen" x-cloak class="ml-3.5 border-l-2 border-purple-200 pl-2.5">
+                            <div x-show="historyOpen" x-cloak class="ml-3.5 border-l-2 border-[color:var(--nx-line-strong)] pl-2.5">
                                 @foreach($versionHistory as $hct)
                                     @php $hs = $statusMeta[$hct->status] ?? $statusMeta['draft']; @endphp
-                                    <div class="flex items-center gap-2 py-0.5 text-[0.58rem] text-slate-500">
-                                        <span class="font-bold text-purple-600 bg-purple-50 px-1.5 py-0.5 rounded-full text-[0.52rem]">v{{ $hct->version ?? 1 }}</span>
+                                    <div class="flex items-center gap-2 py-0.5 text-[0.58rem] text-[color:var(--nx-muted)]">
+                                        <span class="font-bold text-[color:var(--nx-accent)] bg-[color:var(--nx-accent-soft)] px-1.5 py-0.5 rounded-full text-[0.52rem]">v{{ $hct->version ?? 1 }}</span>
                                         <span class="font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap text-[0.56rem]"
                                               style="background: {{ $hs['bg'] }}; color: {{ $hs['color'] }};">{{ $hs['label'] }}</span>
                                         <span>{{ $hct->created_at->format('d.m.Y') }}</span>
                                         <a href="{{ route('events.contract.pdf', ['event' => $event->slug, 'contractId' => $hct->id]) }}" target="_blank"
-                                           class="text-purple-600 no-underline font-semibold">PDF</a>
+                                           class="text-[color:var(--nx-accent)] no-underline font-semibold">PDF</a>
                                         <a href="{{ route('events.public.contract', ['token' => $hct->token]) }}" target="_blank"
-                                           class="text-green-700 no-underline font-semibold">Ansehen</a>
+                                           class="text-[color:var(--nx-success)] no-underline font-semibold">Ansehen</a>
                                     </div>
                                 @endforeach
                             </div>
@@ -171,12 +171,12 @@
     @endif
 
     {{-- Editor Modal (kept as Livewire-modal fallback) --}}
-    <x-ui-modal wire:model="showEditModal" size="xl" :hideFooter="true">
+    <x-nx-modal wire:model="showEditModal" size="xl" :hideFooter="true">
         <x-slot name="header">Vertrag bearbeiten</x-slot>
         <form wire:submit.prevent="saveContent" class="space-y-4">
             <div>
-                <label class="text-[0.65rem] font-semibold text-[var(--ui-muted)] block mb-1">Typ</label>
-                <select wire:model="contractType" class="w-full border border-[var(--ui-border)] rounded-md px-3 py-2 text-xs">
+                <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Typ</label>
+                <select wire:model="contractType" class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs">
                     @foreach($typeLabels as $key => $label)
                         <option value="{{ $key }}">{{ $label }}</option>
                     @endforeach
@@ -188,15 +188,15 @@
             </div>
             <div>
                 <div class="flex items-end justify-between mb-1 gap-3 flex-wrap">
-                    <label class="text-[0.65rem] font-semibold text-[var(--ui-muted)]">Inhalt</label>
+                    <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)]">Inhalt</label>
                     {{-- Toggle: Bearbeiten / Vorschau --}}
-                    <div class="inline-flex items-center bg-slate-100 border border-slate-200 rounded-md p-0.5 gap-0.5">
+                    <div class="inline-flex items-center bg-[color:var(--nx-bg)] border border-[color:var(--nx-line)] rounded-md p-0.5 gap-0.5">
                         <button type="button"
                                 wire:click="$set('contractPreviewMode', false)"
                                 class="flex items-center gap-1 px-2.5 py-1 rounded text-[0.62rem] font-semibold transition
                                        {{ ! $contractPreviewMode
-                                           ? 'bg-white text-[var(--ui-secondary)] shadow-sm'
-                                           : 'text-slate-500 hover:text-[var(--ui-secondary)]' }}">
+                                           ? 'bg-[color:var(--nx-surface)] text-[color:var(--nx-text)] shadow-sm'
+                                           : 'text-[color:var(--nx-muted)] hover:text-[color:var(--nx-text)]' }}">
                             @svg('heroicon-o-pencil-square', 'w-3 h-3')
                             Bearbeiten
                         </button>
@@ -204,8 +204,8 @@
                                 wire:click="toggleContractPreview"
                                 class="flex items-center gap-1 px-2.5 py-1 rounded text-[0.62rem] font-semibold transition
                                        {{ $contractPreviewMode
-                                           ? 'bg-white text-[var(--ui-secondary)] shadow-sm'
-                                           : 'text-slate-500 hover:text-[var(--ui-secondary)]' }}"
+                                           ? 'bg-[color:var(--nx-surface)] text-[color:var(--nx-text)] shadow-sm'
+                                           : 'text-[color:var(--nx-muted)] hover:text-[color:var(--nx-text)]' }}"
                                 title="Aktuellen Inhalt mit aufgelösten Platzhaltern ansehen">
                             @svg('heroicon-o-eye', 'w-3 h-3')
                             Vorschau
@@ -222,10 +222,10 @@
                         'height'       => 600,
                         'uniqueId'     => 'tiny-contract',
                     ])
-                    <p class="text-[0.58rem] text-[var(--ui-muted)] mt-2">
+                    <p class="text-[0.58rem] text-[color:var(--nx-muted)] mt-2">
                         Formatierung (fett, zentriert, Bilder, Tabellen) über die Toolbar. Platzhalter wie
-                        <code class="text-purple-600">{EVENT_NUMBER}</code>,
-                        <code class="text-purple-600">{CUSTOMER_COMPANY}</code> etc. werden beim Rendern ersetzt.
+                        <code class="text-[color:var(--nx-accent)]">{EVENT_NUMBER}</code>,
+                        <code class="text-[color:var(--nx-accent)]">{CUSTOMER_COMPANY}</code> etc. werden beim Rendern ersetzt.
                     </p>
                 </div>
 
@@ -233,8 +233,8 @@
                      Zeilenabstand, Abstaende von Absaetzen, Tabellen-Rahmen und Listen-Einzuege
                      dem finalen Output entsprechen. --}}
                 @if($contractPreviewMode)
-                    <div class="border border-[var(--ui-border)] rounded-md bg-white overflow-hidden">
-                        <div class="px-3 py-1.5 bg-emerald-50 border-b border-emerald-200 text-[0.58rem] font-bold uppercase tracking-wider text-emerald-700 flex items-center gap-1.5">
+                    <div class="border border-[color:var(--nx-line)] rounded-md bg-[color:var(--nx-surface)] overflow-hidden">
+                        <div class="px-3 py-1.5 bg-[rgba(47,158,68,.12)] border-b border-[rgba(47,158,68,.3)] text-[0.58rem] font-bold uppercase tracking-wider text-[color:var(--nx-success)] flex items-center gap-1.5">
                             @svg('heroicon-o-eye', 'w-3 h-3')
                             Vorschau — Platzhalter sind mit den aktuellen Event-Daten ersetzt
                         </div>
@@ -250,7 +250,7 @@
                             font-family: 'DejaVu Sans', Arial, sans-serif;
                             font-size: 10pt;
                             line-height: 1.5;
-                            color: #1e293b;
+                            color: var(--nx-text);
                             padding: 24px 32px;
                             background: #fff;
                         }
@@ -268,20 +268,20 @@
                         }
                         .contract-preview-body th,
                         .contract-preview-body td {
-                            border: 1px solid #e2e8f0;
+                            border: 1px solid var(--nx-line);
                             padding: 4px 6px;
                             text-align: left;
                         }
                         .contract-preview-body img { max-width: 100%; }
                         .contract-preview-body figure { margin: 8px 0; }
                         .contract-preview-body code {
-                            background: #f1f5f9;
+                            background: var(--nx-bg);
                             padding: 1px 4px;
                             border-radius: 3px;
                         }
                         .contract-preview-body hr {
                             border: 0;
-                            border-top: 1px solid #e2e8f0;
+                            border-top: 1px solid var(--nx-line);
                             margin: 10px 0;
                         }
                         /* TinyMCE-Alignment 1:1 wie im PDF */
@@ -304,27 +304,27 @@
 
                 <div class="mt-2" x-data="{ open: false }">
                     <button type="button" @click="open = !open"
-                            class="flex items-center gap-1 text-[0.62rem] font-semibold text-purple-600 hover:text-purple-700 border-0 bg-transparent p-0 cursor-pointer">
+                            class="flex items-center gap-1 text-[0.62rem] font-semibold text-[color:var(--nx-accent)] hover:text-[var(--nx-accent)] border-0 bg-transparent p-0 cursor-pointer">
                         <svg class="w-2.5 h-2.5 transition-transform" :class="open ? 'rotate-90' : ''"
                              fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
                         </svg>
                         Verfügbare Platzhalter
                     </button>
-                    <div x-show="open" x-cloak class="grid grid-cols-2 gap-1 mt-2 p-2 bg-slate-50 rounded border border-slate-100">
+                    <div x-show="open" x-cloak class="grid grid-cols-2 gap-1 mt-2 p-2 bg-[color:var(--nx-bg)] rounded border border-[color:var(--nx-line)]">
                         @foreach(\Platform\Events\Services\ContractRenderer::availablePlaceholders() as $key => $desc)
                             <div class="flex items-center gap-1.5 text-[0.6rem]">
-                                <code class="px-1 py-0.5 bg-white border border-slate-200 rounded text-purple-600 font-mono">{{ $key }}</code>
-                                <span class="text-slate-500 truncate">{{ $desc }}</span>
+                                <code class="px-1 py-0.5 bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded text-[color:var(--nx-accent)] font-mono">{{ $key }}</code>
+                                <span class="text-[color:var(--nx-muted)] truncate">{{ $desc }}</span>
                             </div>
                         @endforeach
                     </div>
                 </div>
             </div>
-            <div class="flex justify-end gap-2 pt-4 border-t border-[var(--ui-border)]">
-                <x-ui-button type="button" variant="secondary-outline" size="sm" wire:click="$set('showEditModal', false)">Abbrechen</x-ui-button>
-                <x-ui-button type="submit" variant="primary" size="sm">Speichern</x-ui-button>
+            <div class="flex justify-end gap-2 pt-4 border-t border-[color:var(--nx-line)]">
+                <x-nx-button type="button" variant="secondary" wire:click="$set('showEditModal', false)">Abbrechen</x-nx-button>
+                <x-nx-button type="submit" variant="primary">Speichern</x-nx-button>
             </div>
         </form>
-    </x-ui-modal>
+    </x-nx-modal>
 </div>

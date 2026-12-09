@@ -96,15 +96,18 @@ class Calculation extends Component
             ->orderBy('created_at')
             ->get();
 
+        // Kategorie-Farben aus der nx-Tonpalette (gedaempfte Toene fuer
+        // Kennzeichnung, nicht fuer Status). Als Hex und nicht als CSS-Variable,
+        // weil die Ansicht daraus mit Alpha-Suffix (…55) einen Rahmen baut.
         $colorMap = [
-            'speisen'   => ['label' => 'Speisen',   'color' => '#16a34a', 'bg' => '#f0fdf4'],
-            'getränke'  => ['label' => 'Getränke',  'color' => '#2563eb', 'bg' => '#eff6ff'],
-            'personal'  => ['label' => 'Personal',  'color' => '#7c3aed', 'bg' => '#f5f3ff'],
-            'equipment' => ['label' => 'Equipment', 'color' => '#d97706', 'bg' => '#fffbeb'],
-            'technik'   => ['label' => 'Technik',   'color' => '#0891b2', 'bg' => '#ecfeff'],
-            'sonstiges' => ['label' => 'Sonstiges', 'color' => '#475569', 'bg' => '#f1f5f9'],
+            'speisen'   => ['label' => 'Speisen',   'color' => '#4f9d69', 'bg' => '#edf5f0'],
+            'getränke'  => ['label' => 'Getränke',  'color' => '#4a8dbf', 'bg' => '#edf4f9'],
+            'personal'  => ['label' => 'Personal',  'color' => '#8b6fc0', 'bg' => '#f3f1f9'],
+            'equipment' => ['label' => 'Equipment', 'color' => '#cb7b2e', 'bg' => '#faf2ea'],
+            'technik'   => ['label' => 'Technik',   'color' => '#3d9797', 'bg' => '#ecf5f5'],
+            'sonstiges' => ['label' => 'Sonstiges', 'color' => '#8a8a86', 'bg' => '#f3f3f3'],
         ];
-        $fallbackColors = ['#16a34a', '#2563eb', '#7c3aed', '#d97706', '#0891b2', '#dc2626', '#475569'];
+        $fallbackColors = ['#4f9d69', '#4a8dbf', '#8b6fc0', '#cb7b2e', '#3d9797', '#c15b58', '#8a8a86'];
 
         $typs = collect($quoteItems->pluck('typ'))
             ->merge($orderItems->pluck('typ'))

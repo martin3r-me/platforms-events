@@ -174,7 +174,7 @@ function _tinymceEditorFactory(opts) {
                     convert_urls: false,
                     relative_urls: false,
                     remove_script_host: false,
-                    content_style: 'body { font-family: Arial, sans-serif; font-size: 10pt; line-height: 1.6; color: #1a1a1a; margin: 16px; }',
+                    content_style: 'body { font-family: Arial, sans-serif; font-size: 10pt; line-height: 1.6; color: var(--nx-text); margin: 16px; }',
                     setup: function (editor) {
                         editor.on('init', function () {
                             clearTimeout(bootingId);

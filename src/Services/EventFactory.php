@@ -180,7 +180,7 @@ class EventFactory
                     'datum'       => $datum,
                     'day_of_week' => $weekdays[$dt->dayOfWeek],
                     'day_status'  => $status,
-                    'color'       => '#6366f1',
+                    'color'       => '#6b6fc4',
                     'pers_von'    => $pax,
                     'pers_bis'    => $pax,
                     'sort_order'  => $sort++,

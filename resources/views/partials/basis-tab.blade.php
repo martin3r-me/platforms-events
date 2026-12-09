@@ -305,9 +305,9 @@
                     @php $pct = (int) preg_replace('/[^0-9]/', '', (string) ($event->potential ?? '')); @endphp
                     <div class="px-1.5 py-1" x-data="{
                             pct: {{ $pct }},
-                            bg()   { return this.pct >= 70 ? '#dcfce7' : this.pct >= 50 ? '#fef3c7' : this.pct >= 30 ? '#ffedd5' : this.pct >= 10 ? '#fee2e2' : '#f1f5f9'; },
-                            fill() { return this.pct >= 90 ? '#16a34a' : this.pct >= 70 ? '#22c55e' : this.pct >= 50 ? '#f59e0b' : this.pct >= 30 ? '#f97316' : this.pct >= 10 ? '#ef4444' : '#cbd5e1'; },
-                            txt()  { return this.pct >= 90 ? '#15803d' : this.pct >= 70 ? '#16a34a' : this.pct >= 50 ? '#a16207' : this.pct >= 30 ? '#c2410c' : this.pct >= 10 ? '#dc2626' : '#94a3b8'; }
+                            bg()   { return this.pct >= 70 ? 'rgba(47,158,68,.12)' : this.pct >= 50 ? 'rgba(232,89,12,.12)' : this.pct >= 30 ? 'rgba(232,89,12,.12)' : this.pct >= 10 ? 'rgba(224,49,49,.12)' : 'var(--nx-bg)'; },
+                            fill() { return this.pct >= 90 ? 'var(--nx-success)' : this.pct >= 70 ? 'var(--nx-success)' : this.pct >= 50 ? 'var(--nx-warning)' : this.pct >= 30 ? 'var(--nx-tone-amber)' : this.pct >= 10 ? 'var(--nx-danger)' : 'var(--nx-line-strong)'; },
+                            txt()  { return this.pct >= 90 ? 'var(--nx-success)' : this.pct >= 70 ? 'var(--nx-success)' : this.pct >= 50 ? 'var(--nx-warning)' : this.pct >= 30 ? 'var(--nx-tone-amber)' : this.pct >= 10 ? 'var(--nx-danger)' : 'var(--nx-faint)'; }
                          }">
                         <div class="flex items-center gap-2 mb-1">
                             <span class="text-xs text-[color:var(--nx-muted)] whitespace-nowrap">Potenzialanalyse</span>

@@ -73,20 +73,20 @@
      class="w-full relative">
     @if($compact)
         <button type="button" x-ref="trigger" @click="toggle()"
-                class="w-full flex items-center justify-between gap-1 border border-transparent hover:border-[var(--ui-border)] focus:border-[var(--ui-primary)]/60 rounded px-2 py-1 text-xs bg-transparent focus:bg-white cursor-pointer">
+                class="w-full flex items-center justify-between gap-1 border border-transparent hover:border-[color:var(--nx-line-strong)] focus:border-[color:var(--nx-accent)] rounded px-2 py-1 text-xs bg-transparent focus:bg-white cursor-pointer">
             <span x-show="val" x-text="currentShort" class="truncate font-mono"></span>
-            <span x-show="!val" class="text-slate-400">{{ $placeholder }}</span>
-            <svg class="w-2.5 h-2.5 text-slate-400 transition-transform flex-shrink-0" :class="open ? 'rotate-180' : ''"
+            <span x-show="!val" class="text-[color:var(--nx-faint)]">{{ $placeholder }}</span>
+            <svg class="w-2.5 h-2.5 text-[color:var(--nx-faint)] transition-transform flex-shrink-0" :class="open ? 'rotate-180' : ''"
                  fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
             </svg>
         </button>
     @else
         <button type="button" x-ref="trigger" @click="toggle()"
-                class="w-full flex items-center justify-between gap-1 border border-[var(--ui-border)] rounded-md px-2 py-1.5 text-xs bg-white hover:border-[var(--ui-primary)]/40 cursor-pointer">
+                class="w-full flex items-center justify-between gap-1 border border-[color:var(--nx-line)] rounded-md px-2 py-1.5 text-xs bg-[color:var(--nx-surface)] hover:border-[color:var(--nx-accent)] cursor-pointer">
             <span x-show="val" x-text="currentLabel" class="truncate"></span>
-            <span x-show="!val" class="text-slate-400">{{ $placeholder }}</span>
-            <svg class="w-2.5 h-2.5 text-slate-400 transition-transform flex-shrink-0" :class="open ? 'rotate-180' : ''"
+            <span x-show="!val" class="text-[color:var(--nx-faint)]">{{ $placeholder }}</span>
+            <svg class="w-2.5 h-2.5 text-[color:var(--nx-faint)] transition-transform flex-shrink-0" :class="open ? 'rotate-180' : ''"
                  fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
             </svg>
@@ -100,17 +100,17 @@
              x-transition:enter="transition ease-out duration-100"
              x-transition:enter-start="opacity-0 scale-95"
              x-transition:enter-end="opacity-100 scale-100"
-             class="bg-white border border-[var(--ui-border)] rounded-md shadow-xl overflow-hidden">
-            <div class="p-2 border-b border-slate-100 bg-slate-50">
-                <div class="flex items-center gap-1.5 bg-white border border-slate-200 rounded px-2 py-1">
-                    @svg('heroicon-o-magnifying-glass', 'w-3 h-3 text-slate-400 flex-shrink-0')
+             class="bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-md shadow-[var(--nx-shadow-pop)] overflow-hidden">
+            <div class="p-2 border-b border-[color:var(--nx-line)] bg-[color:var(--nx-bg)]">
+                <div class="flex items-center gap-1.5 bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded px-2 py-1">
+                    @svg('heroicon-o-magnifying-glass', 'w-3 h-3 text-[color:var(--nx-faint)] flex-shrink-0')
                     <input x-ref="searchInput" type="text" x-model="search"
                            placeholder="Raum suchen …"
                            @click.stop
                            @keydown.enter.prevent="filtered.length > 0 && pick(filtered[0].value)"
-                           class="flex-1 bg-transparent border-0 outline-none text-[0.7rem] placeholder:text-slate-400">
+                           class="flex-1 bg-transparent border-0 outline-none text-[0.7rem] placeholder:text-[color:var(--nx-faint)]">
                     <button type="button" x-show="search" @click.stop="search = ''"
-                            class="p-0.5 text-slate-400 hover:text-slate-600">
+                            class="p-0.5 text-[color:var(--nx-faint)] hover:text-[color:var(--nx-muted)]">
                         @svg('heroicon-o-x-mark', 'w-2.5 h-2.5')
                     </button>
                 </div>
@@ -119,17 +119,17 @@
             <div class="max-h-64 overflow-y-auto py-1">
                 <template x-for="r in filtered" :key="r.value">
                     <button type="button" @click="pick(r.value)"
-                            :class="r.value === val ? 'bg-blue-50' : ''"
-                            class="w-full flex items-center gap-2 px-2.5 py-1.5 text-left hover:bg-slate-50 transition">
-                        <span class="text-[0.65rem] font-mono font-bold text-[var(--ui-secondary)] min-w-[40px]" x-text="r.short"></span>
-                        <span class="flex-1 text-[0.65rem] text-slate-500 truncate"
+                            :class="r.value === val ? 'bg-[rgba(25,113,194,.12)]' : ''"
+                            class="w-full flex items-center gap-2 px-2.5 py-1.5 text-left hover:bg-[color:var(--nx-hover)] transition">
+                        <span class="text-[0.65rem] font-mono font-bold text-[color:var(--nx-text)] min-w-[40px]" x-text="r.short"></span>
+                        <span class="flex-1 text-[0.65rem] text-[color:var(--nx-muted)] truncate"
                               x-text="r.label.startsWith(r.short + ' — ') ? r.label.substring(r.short.length + 3) : r.label"></span>
                         <template x-if="r.value === val">
-                            <span class="text-blue-600 flex-shrink-0">@svg('heroicon-o-check', 'w-3 h-3')</span>
+                            <span class="text-[color:var(--nx-info)] flex-shrink-0">@svg('heroicon-o-check', 'w-3 h-3')</span>
                         </template>
                     </button>
                 </template>
-                <div x-show="filtered.length === 0" class="px-3 py-3 text-center text-[0.65rem] text-slate-400">
+                <div x-show="filtered.length === 0" class="px-3 py-3 text-center text-[0.65rem] text-[color:var(--nx-faint)]">
                     <template x-if="search">
                         <span>Keine Treffer für „<span x-text="search"></span>"</span>
                     </template>
@@ -138,7 +138,7 @@
                     </template>
                 </div>
                 <button type="button" @click="clear()" x-show="val"
-                        class="w-full flex items-center gap-1 px-2.5 py-1.5 text-left border-t border-slate-100 text-[0.62rem] text-red-500 hover:bg-red-50">
+                        class="w-full flex items-center gap-1 px-2.5 py-1.5 text-left border-t border-[color:var(--nx-line)] text-[0.62rem] text-[color:var(--nx-danger)] hover:bg-[rgba(224,49,49,.08)]">
                     @svg('heroicon-o-x-mark', 'w-3 h-3')
                     Auswahl löschen
                 </button>

@@ -460,7 +460,7 @@ class Detail extends Component
             'label'          => '',
             'day_type'       => 'Veranstaltungstag',
             'datum'          => $this->event->start_date?->format('Y-m-d') ?? '',
-            'color'          => '#6366f1',
+            'color'          => '#6b6fc4',
             'day_of_week'    => '',
             'start_time'            => '',
             'end_time'            => '',
@@ -482,7 +482,7 @@ class Detail extends Component
             'label'          => $day->label,
             'day_type'       => $day->day_type ?: 'Veranstaltungstag',
             'datum'          => $day->datum?->format('Y-m-d') ?? '',
-            'color'          => $day->color ?: '#6366f1',
+            'color'          => $day->color ?: '#6b6fc4',
             'day_of_week'    => $day->day_of_week ?? '',
             'start_time'            => $day->start_time ?? '',
             'end_time'            => $day->end_time ?? '',
@@ -1439,7 +1439,9 @@ class Detail extends Component
         $orderItems = OrderItem::whereIn('event_day_id', $dayIds)->orderBy('sort_order')->get();
 
         // Farbpalette fuer Tages-Bullets, wenn EventDay keine eigene Farbe hat
-        $dayPalette = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#f97316', '#84cc16', '#ec4899', '#14b8a6'];
+        // Tage bekommen Toene aus der nx-Palette, damit der Kalender nicht
+        // greller ist als der Rest der Plattform.
+        $dayPalette = ['#6b6fc4', '#4f9d69', '#cb7b2e', '#c15b58', '#8b6fc0', '#3d9797', '#4a8dbf', '#c56b9e', '#8a8a86'];
 
         $quoteTree = $days->values()->map(function (EventDay $day, int $idx) use ($quoteItems, $dayPalette) {
             $dayItems = $quoteItems->where('event_day_id', $day->id)->values();

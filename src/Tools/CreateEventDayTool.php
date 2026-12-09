@@ -55,7 +55,7 @@ class CreateEventDayTool implements ToolContract, ToolMetadataContract
                 'pers_von'    => ['type' => 'string'],
                 'pers_bis'    => ['type' => 'string'],
                 'day_status'  => ['type' => 'string', 'description' => 'Option|Definitiv|Vertrag|...'],
-                'color'       => ['type' => 'string', 'description' => 'Hex-Farbe, z.B. #6366f1. Optional (DB-Default greift sonst).'],
+                'color'       => ['type' => 'string', 'description' => 'Hex-Farbe, z.B. #6b6fc4. Optional (DB-Default greift sonst).'],
             ]),
             'required' => ['label', 'datum'],
         ];
@@ -113,7 +113,7 @@ class CreateEventDayTool implements ToolContract, ToolMetadataContract
             if ($hasColor && !preg_match(self::COLOR_REGEX, (string) $arguments['color'])) {
                 $errors[] = $this->validationError(
                     'color',
-                    'color muss Hex-Format haben: #RGB, #RRGGBB oder #RRGGBBAA (z.B. "#6366f1").'
+                    'color muss Hex-Format haben: #RGB, #RRGGBB oder #RRGGBBAA (z.B. "#6b6fc4").'
                 );
             }
 

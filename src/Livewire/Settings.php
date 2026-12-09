@@ -63,7 +63,7 @@ class Settings extends Component
     public string $newScheduleDescription = '';
     public string $newDayType     = '';
     public string $newBeverageMode = '';
-    public array $newBaustein     = ['name' => '', 'bg' => '#f8fafc', 'text' => '#64748b'];
+    public array $newBaustein     = ['name' => '', 'bg' => '#f4f3ee', 'text' => '#787774'];
 
     // ========== Management-Report-Felder ==========
     public bool $mrModal = false;
@@ -105,7 +105,7 @@ class Settings extends Component
         'label'        => '',
         'slug'         => '',
         'description'  => '',
-        'color'        => '#7c3aed',
+        'color'        => '#8b6fc0',
         'html_content' => '',
         'is_active'    => true,
     ];
@@ -290,11 +290,11 @@ class Settings extends Component
         if (trim($this->newBaustein['name']) === '') return;
         $this->bausteine[] = [
             'name'          => trim($this->newBaustein['name']),
-            'bg'            => $this->newBaustein['bg']   ?: '#f8fafc',
-            'text'          => $this->newBaustein['text'] ?: '#64748b',
+            'bg'            => $this->newBaustein['bg']   ?: '#f4f3ee',
+            'text'          => $this->newBaustein['text'] ?: '#787774',
             'show_in_quote' => true,
         ];
-        $this->newBaustein = ['name' => '', 'bg' => '#f8fafc', 'text' => '#64748b'];
+        $this->newBaustein = ['name' => '', 'bg' => '#f4f3ee', 'text' => '#787774'];
         SettingsService::setBausteine($this->teamId(), $this->bausteine);
     }
 
@@ -649,7 +649,7 @@ class Settings extends Component
                 'label'        => $tpl->label,
                 'slug'         => $tpl->slug,
                 'description'  => $tpl->description,
-                'color'        => $tpl->color ?: '#7c3aed',
+                'color'        => $tpl->color ?: '#8b6fc0',
                 'html_content' => $this->ensureHtml($tpl->html_content),
                 'is_active'    => (bool) $tpl->is_active,
             ];
@@ -658,7 +658,7 @@ class Settings extends Component
                 'label'        => '',
                 'slug'         => '',
                 'description'  => '',
-                'color'        => '#7c3aed',
+                'color'        => '#8b6fc0',
                 'html_content' => '',
                 'is_active'    => true,
             ];
@@ -742,7 +742,7 @@ class Settings extends Component
             'label'        => $label,
             'slug'         => $slug,
             'description'  => trim((string) $this->tplForm['description']),
-            'color'        => $this->tplForm['color'] ?: '#7c3aed',
+            'color'        => $this->tplForm['color'] ?: '#8b6fc0',
             'html_content' => $content,
             'is_active'    => (bool) $this->tplForm['is_active'],
         ];

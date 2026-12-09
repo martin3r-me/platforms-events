@@ -36,5 +36,5 @@
         lastIdx = {{ $index }};
     ">
     <span class="absolute inset-y-0 left-0 w-[3px] transition-colors
-                 {{ $isSelected ? 'bg-[var(--ui-primary)]' : 'bg-transparent group-hover:bg-slate-400' }}"></span>
+                 {{ $isSelected ? 'bg-[color:var(--nx-accent)]' : 'bg-transparent group-hover:bg-[color:var(--nx-line-strong)]' }}"></span>
 </td>

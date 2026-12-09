@@ -20,5 +20,5 @@
            const v = $el.value.trim();
            invalid = v !== '' && !/^([01]?\d|2[0-3]):[0-5]\d$/.test(v);
        "
-       :class="invalid ? 'ring-1 ring-red-500 border-red-500 bg-red-50' : ''"
+       :class="invalid ? 'border-[rgba(224,49,49,.3)] bg-[rgba(224,49,49,.12)]' : ''"
        class="{{ $class }}">
