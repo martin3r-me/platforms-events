@@ -36,3 +36,4 @@ Route::get('/va/{event}/bestellung/{orderItemId}/bestellschein/pdf', [OrderFormP
 Route::get('/va/{event}/projekt-function/pdf', [ReportPdfController::class, 'projektFunction'])->name('events.projekt-function.pdf');
 Route::get('/va/{event}/schlussbericht/pdf', [ReportPdfController::class, 'finalReport'])->name('events.final-report.pdf');
 Route::get('/va/{event}/function-sheet/pdf', [ReportPdfController::class, 'functionSheet'])->name('events.function-sheet.pdf');
+Route::get('/va/{event}/ablaufplan/pdf', [ReportPdfController::class, 'ablaufplan'])->name('events.ablaufplan.pdf');

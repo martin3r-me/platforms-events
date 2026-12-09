@@ -69,6 +69,78 @@ class ReportPdfController extends Controller
         return PdfService::render('events::pdf.function-sheet', $data, $filename);
     }
 
+    /**
+     * Ablaufplan: das Blatt, das aus dem Haus geht - Eckdaten der
+     * Veranstaltung und der Ablauf Tag fuer Tag.
+     *
+     * Bewusst weniger als das Function Sheet: keine Raumbuchungen mit
+     * Bestuhlung, keine internen Notizen. Wer der Technik oder dem Kunden
+     * den Ablauf schickt, will genau das schicken und nichts sonst.
+     */
+    public function ablaufplan(Request $request, string $event)
+    {
+        $e = $this->resolveEvent($event);
+
+        $dateKey = fn ($v) => substr((string) $v, 0, 10);
+
+        $scheduleByDate = $e->scheduleItems
+            ->sortBy([['datum', 'asc'], ['sort_order', 'asc'], ['start_time', 'asc']])
+            ->groupBy(fn ($s) => $dateKey($s->datum));
+
+        // Beschriftung je Tag aus den Event-Tagen (Wochentag + Bezeichnung),
+        // damit im PDF "Fr, 11.12.2026 · Aufbautag" steht und nicht nur ein Datum.
+        $tagLabels = [];
+        foreach ($e->days as $d) {
+            if (! $d->datum) {
+                continue;
+            }
+            $teile = [$d->datum->locale('de')->isoFormat('dd, D. MMMM YYYY')];
+            if ($d->label) {
+                $teile[] = $d->label;
+            }
+            $tagLabels[$d->datum->format('Y-m-d')] = implode(' · ', $teile);
+        }
+
+        // Personenzahl und Raeume aus den Tagen bzw. Buchungen zusammenfassen.
+        $von = $e->days->pluck('pers_von')->filter()->map(fn ($v) => (int) $v)->filter();
+        $bis = $e->days->pluck('pers_bis')->filter()->map(fn ($v) => (int) $v)->filter();
+        $paxLabel = null;
+        if ($von->isNotEmpty() || $bis->isNotEmpty()) {
+            $min = $von->min() ?: $bis->min();
+            $max = $bis->max() ?: $von->max();
+            $paxLabel = $min && $max && $min !== $max ? $min . '–' . $max : (string) ($max ?: $min);
+        }
+
+        $raeume = $e->bookings
+            ->map(fn ($b) => trim((string) ($b->location?->kuerzel ?: $b->location?->name ?: $b->raum)))
+            ->filter()
+            ->unique()
+            ->implode(', ');
+
+        $crm = app()->bound(\Platform\Core\Contracts\CrmCompanyResolverInterface::class)
+            ? app(\Platform\Core\Contracts\CrmCompanyResolverInterface::class)
+            : null;
+
+        $data = [
+            'event'          => $e,
+            'scheduleByDate' => $scheduleByDate,
+            'tagLabels'      => $tagLabels,
+            'paxLabel'       => $paxLabel,
+            'raeume'         => $raeume,
+            'customerLabel'  => $e->crm_company_id && $crm ? $crm->displayName($e->crm_company_id) : null,
+            'generated_at'   => now()->format('d.m.Y H:i'),
+            'generated_by'   => Auth::user()?->name ?? '',
+        ];
+
+        $filename = 'Ablaufplan-' . $e->slug . '.pdf';
+
+        if ($request->boolean('preview')) {
+            return PdfService::stream('events::pdf.ablaufplan', $data, $filename);
+        }
+
+        return PdfService::render('events::pdf.ablaufplan', $data, $filename);
+    }
+
     public function finalReport(Request $request, string $event)
     {
         $e = $this->resolveEvent($event);
