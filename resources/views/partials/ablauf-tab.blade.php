@@ -33,9 +33,9 @@
         return $tag?->label ? $text . ' · ' . $tag->label : $text;
     };
 
-    $feld = 'w-full rounded-[6px] border border-transparent bg-transparent px-2 py-1 text-sm transition-colors '
+    $feld = 'w-full rounded-[6px] border border-transparent bg-transparent px-2 py-1 text-xs transition-colors '
           . 'hover:border-[color:var(--nx-line-strong)] focus:border-[color:var(--nx-accent)] focus:bg-white focus:outline-none';
-    $zeitFeld = 'w-full rounded-[6px] border border-transparent bg-transparent px-1.5 py-1 text-center text-sm font-mono transition-colors '
+    $zeitFeld = 'w-full rounded-[6px] border border-transparent bg-transparent px-1.5 py-1 text-center text-xs font-mono transition-colors '
               . 'hover:border-[color:var(--nx-line-strong)] focus:border-[color:var(--nx-accent)] focus:bg-white focus:outline-none';
     $lfd = 0;
 @endphp
@@ -178,14 +178,14 @@
                         <div class="w-[60px]">
                             @include('events::partials.time-input', [
                                 'model' => 'newScheduleInline.start_time', 'modifier' => 'defer', 'placeholder' => 'Von',
-                                'class' => 'h-9 w-full rounded-[6px] border border-[color:var(--nx-line-strong)] bg-[color:var(--nx-surface)] px-1.5 text-center text-sm font-mono focus:border-[color:var(--nx-accent)] focus:outline-none',
+                                'class' => 'h-9 w-full rounded-[6px] border border-[color:var(--nx-line-strong)] bg-[color:var(--nx-surface)] px-1.5 text-center text-xs font-mono focus:border-[color:var(--nx-accent)] focus:outline-none',
                             ])
                         </div>
                         <span class="text-xs text-[color:var(--nx-faint)]">–</span>
                         <div class="w-[60px]">
                             @include('events::partials.time-input', [
                                 'model' => 'newScheduleInline.end_time', 'modifier' => 'defer', 'placeholder' => 'Bis',
-                                'class' => 'h-9 w-full rounded-[6px] border border-[color:var(--nx-line-strong)] bg-[color:var(--nx-surface)] px-1.5 text-center text-sm font-mono focus:border-[color:var(--nx-accent)] focus:outline-none',
+                                'class' => 'h-9 w-full rounded-[6px] border border-[color:var(--nx-line-strong)] bg-[color:var(--nx-surface)] px-1.5 text-center text-xs font-mono focus:border-[color:var(--nx-accent)] focus:outline-none',
                             ])
                         </div>
                     </div>
@@ -201,7 +201,7 @@
                 <div class="min-w-0 flex-1">
                     <input wire:model.defer="newScheduleInline.beschreibung" type="text" placeholder="Programmpunkt …"
                         list="schedule-desc-options" wire:keydown.enter="addInlineSchedule"
-                        class="h-9 w-full rounded-[6px] border border-[color:var(--nx-line-strong)] bg-[color:var(--nx-surface)] px-2.5 text-sm focus:border-[color:var(--nx-accent)] focus:outline-none">
+                        class="h-9 w-full rounded-[6px] border border-[color:var(--nx-line-strong)] bg-[color:var(--nx-surface)] px-2.5 text-xs focus:border-[color:var(--nx-accent)] focus:outline-none">
                     <input wire:model.defer="newScheduleInline.bemerkung" type="text" placeholder="Bemerkung …"
                         class="mt-1 h-9 w-full rounded-[6px] border border-[color:var(--nx-line-strong)] bg-[color:var(--nx-surface)] px-2.5 text-sm italic focus:border-[color:var(--nx-accent)] focus:outline-none">
                     @if (! empty($settings['schedule_descriptions']))

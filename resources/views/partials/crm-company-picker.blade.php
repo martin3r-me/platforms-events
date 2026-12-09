@@ -60,9 +60,9 @@
                     class="flex-1 flex items-center gap-1.5 min-w-0 text-left bg-transparent border-0 cursor-pointer">
                 @svg('heroicon-o-building-office-2', 'w-3 h-3 text-[color:var(--nx-faint)] flex-shrink-0')
                 @if($label)
-                    <span class="truncate text-sm font-medium text-[color:var(--nx-text)]">{{ $label }}</span>
+                    <span class="truncate text-xs font-medium text-[color:var(--nx-text)]">{{ $label }}</span>
                 @else
-                    <span class="text-sm text-[color:var(--nx-faint)]">{{ $placeholder }}</span>
+                    <span class="text-xs text-[color:var(--nx-faint)]">{{ $placeholder }}</span>
                 @endif
             </button>
             @if($url && $label)
@@ -101,7 +101,7 @@
                                wire:model.live.debounce.300ms="crmSearch.{{ $slot }}"
                                placeholder="Firma suchen …"
                                @click.stop
-                               class="flex-1 bg-transparent border-0 outline-none text-sm placeholder:text-[color:var(--nx-faint)]">
+                               class="flex-1 bg-transparent border-0 outline-none text-xs placeholder:text-[color:var(--nx-faint)]">
                         @if(trim(data_get($crmSearch ?? [], $slot, '')) !== '')
                             <button type="button" @click.stop wire:click="$set('crmSearch.{{ $slot }}', '')"
                                     class="p-0.5 text-[color:var(--nx-faint)] hover:text-[color:var(--nx-muted)]">
@@ -118,7 +118,7 @@
                                 @click="open = false"
                                 class="w-full flex items-center gap-2 px-2.5 py-1.5 text-left hover:bg-[color:var(--nx-hover)] transition {{ $currentId === ($opt['value'] ?? null) ? 'bg-[rgba(25,113,194,.12)]' : '' }}">
                             @svg('heroicon-o-building-office-2', 'w-3 h-3 text-[color:var(--nx-faint)] flex-shrink-0')
-                            <span class="flex-1 text-sm text-[color:var(--nx-text)] truncate">{{ $opt['label'] }}</span>
+                            <span class="flex-1 text-xs text-[color:var(--nx-text)] truncate">{{ $opt['label'] }}</span>
                             @if($currentId === ($opt['value'] ?? null))
                                 <span class="text-[color:var(--nx-info)]">@svg('heroicon-o-check', 'w-3 h-3')</span>
                             @endif
@@ -137,7 +137,7 @@
 
                 @if(\Illuminate\Support\Facades\Route::has('crm.companies.index'))
                     <a href="{{ route('crm.companies.index') }}" target="_blank" rel="noopener"
-                       class="flex items-center justify-center gap-1.5 px-3 py-2 border-t border-[color:var(--nx-line)] bg-[color:var(--nx-bg)] hover:bg-[color:var(--nx-hover)] text-sm text-[color:var(--nx-info)] hover:text-[color:var(--nx-info)] transition">
+                       class="flex items-center justify-center gap-1.5 px-3 py-2 border-t border-[color:var(--nx-line)] bg-[color:var(--nx-bg)] hover:bg-[color:var(--nx-hover)] text-xs text-[color:var(--nx-info)] hover:text-[color:var(--nx-info)] transition">
                         @svg('heroicon-o-plus-circle', 'w-3.5 h-3.5')
                         <span>Nicht dabei? Im CRM anlegen</span>
                         @svg('heroicon-o-arrow-top-right-on-square', 'w-3 h-3 opacity-60')

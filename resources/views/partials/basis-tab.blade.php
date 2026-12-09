@@ -10,7 +10,7 @@
 @php
     // Feldgeometrie wie x-nx-input-* size="sm" in PausePlus - die Felder im
     // Basis-Tab sind normale Formularfelder, keine dichten Tabellenzellen.
-    $nxIn = 'w-full rounded-[6px] border border-[color:var(--nx-line-strong)] bg-[color:var(--nx-surface)] px-2.5 py-1.5 text-sm text-[color:var(--nx-text)] transition-colors focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)] focus:border-[color:var(--nx-accent)]';
+    $nxIn = 'w-full rounded-[6px] border border-[color:var(--nx-line-strong)] bg-[color:var(--nx-surface)] px-2.5 py-1.5 text-xs text-[color:var(--nx-text)] transition-colors focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)] focus:border-[color:var(--nx-accent)]';
     $nxInMn = $nxIn . ' font-mono';
 @endphp
 

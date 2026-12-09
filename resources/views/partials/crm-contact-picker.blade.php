@@ -77,9 +77,9 @@
                     class="flex-1 flex items-center gap-1.5 min-w-0 text-left bg-transparent border-0 cursor-pointer">
                 @svg('heroicon-o-user', 'w-3 h-3 text-[color:var(--nx-faint)] flex-shrink-0')
                 @if($currentLabel)
-                    <span class="truncate text-sm font-medium text-[color:var(--nx-text)]">{{ $currentLabel }}</span>
+                    <span class="truncate text-xs font-medium text-[color:var(--nx-text)]">{{ $currentLabel }}</span>
                 @else
-                    <span class="text-sm text-[color:var(--nx-faint)]">{{ $placeholder }}</span>
+                    <span class="text-xs text-[color:var(--nx-faint)]">{{ $placeholder }}</span>
                 @endif
             </button>
             @if($currentUrl && $currentLabel)
@@ -116,7 +116,7 @@
                         @svg('heroicon-o-magnifying-glass', 'w-3 h-3 text-[color:var(--nx-faint)] flex-shrink-0')
                         <input type="text" x-model="search" id="crm-contact-search-{{ $slot }}"
                                placeholder="Kontakt suchen …"
-                               class="flex-1 bg-transparent border-0 outline-none text-sm placeholder:text-[color:var(--nx-faint)]">
+                               class="flex-1 bg-transparent border-0 outline-none text-xs placeholder:text-[color:var(--nx-faint)]">
                         <span class="text-xs text-[color:var(--nx-faint)] font-mono" x-text="filtered.length + '/' + contacts.length"></span>
                     </div>
                 </div>
@@ -131,7 +131,7 @@
                                  x-text="(c.name || '?').split(' ').map(p => p[0]).join('').slice(0,2).toUpperCase()"></div>
                             <div class="flex-1 min-w-0">
                                 <div class="flex items-center gap-1">
-                                    <span class="text-sm font-medium text-[color:var(--nx-text)] truncate" x-text="c.name"></span>
+                                    <span class="text-xs font-medium text-[color:var(--nx-text)] truncate" x-text="c.name"></span>
                                     <template x-if="c.is_primary">
                                         <span class="text-xs font-bold px-1 py-0 rounded-full bg-[rgba(232,89,12,.12)] text-[color:var(--nx-warning)]">primär</span>
                                     </template>
