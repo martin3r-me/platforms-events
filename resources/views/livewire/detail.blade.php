@@ -736,7 +736,7 @@
                                 @foreach($bookings as $b)
                                     @php $isSelected = in_array($b->uuid, $selectedBookingUuids, true); @endphp
                                     <tr data-sortable-uuid="{{ $b->uuid }}"
-                                        class="border-b border-[color:var(--nx-line)] hover:bg-[color:var(--nx-hover)] group {{ $isSelected ? 'bg-[rgba(25,113,194,.12)]/50' : '' }}">
+                                        class="border-b border-[color:var(--nx-line)] hover:bg-[color:var(--nx-hover)] group align-top {{ $isSelected ? 'bg-[rgba(25,113,194,.12)]/50' : '' }}">
                                         <x-events::select-handle
                                             :uuid="$b->uuid"
                                             :index="$loop->index"
@@ -814,8 +814,15 @@
                                             @endif
                                         </td>
                                         <td class="px-2 py-1.5">
-                                            <input wire:model.blur="inlineBookings.{{ $b->uuid }}.absprache" type="text" placeholder="Absprache…"
-                                                   class="w-full border border-transparent hover:border-[color:var(--nx-line-strong)] focus:border-[color:var(--nx-accent)] rounded px-2 py-1 text-xs bg-transparent focus:bg-white italic">
+                                            {{-- Textfeld statt einzeiliger Eingabe: Absprachen sind
+                                                 oft zwei, drei Zeilen lang. In einem <input> sah man
+                                                 davon immer nur den Anfang. Das Feld waechst mit
+                                                 seinem Inhalt, die Zeile wird hoeher - die Spalten
+                                                 bleiben stehen. --}}
+                                            <textarea wire:model.blur="inlineBookings.{{ $b->uuid }}.absprache" rows="1" placeholder="Absprache…"
+                                                   x-data x-init="$el.style.height='auto'; $el.style.height=$el.scrollHeight+'px'"
+                                                   x-on:input="$el.style.height='auto'; $el.style.height=$el.scrollHeight+'px'"
+                                                   class="w-full resize-none overflow-hidden border border-transparent hover:border-[color:var(--nx-line-strong)] focus:border-[color:var(--nx-accent)] rounded px-2 py-1 text-xs leading-snug bg-transparent focus:bg-white italic"></textarea>
                                         </td>
                                         <td class="px-2 py-1.5 text-right">
                                             <button x-on:click="await $confirm(`Buchung löschen?`) && $wire.deleteBooking('{{ $b->uuid }}')"
@@ -952,7 +959,7 @@
                                 @foreach($schedule as $item)
                                     @php $isSelected = in_array($item->uuid, $selectedScheduleUuids, true); @endphp
                                     <tr data-sortable-uuid="{{ $item->uuid }}"
-                                        class="border-b border-[color:var(--nx-line)] hover:bg-[color:var(--nx-hover)] group {{ $isSelected ? 'bg-[rgba(25,113,194,.12)]/50' : '' }}">
+                                        class="border-b border-[color:var(--nx-line)] hover:bg-[color:var(--nx-hover)] group align-top {{ $isSelected ? 'bg-[rgba(25,113,194,.12)]/50' : '' }}">
                                         <x-events::select-handle
                                             :uuid="$item->uuid"
                                             :index="$loop->index"
@@ -1009,8 +1016,11 @@
                                             ])
                                         </td>
                                         <td class="px-2 py-1.5">
-                                            <input wire:model.blur="inlineSchedule.{{ $item->uuid }}.bemerkung" type="text" placeholder="Bemerkung…"
-                                                   class="w-full border border-transparent hover:border-[color:var(--nx-line-strong)] focus:border-[color:var(--nx-accent)] rounded px-2 py-1 text-xs italic text-[color:var(--nx-muted)] bg-transparent focus:bg-white">
+                                            {{-- wie im Raeume-Tab: waechst mit dem Text --}}
+                                            <textarea wire:model.blur="inlineSchedule.{{ $item->uuid }}.bemerkung" rows="1" placeholder="Bemerkung…"
+                                                   x-data x-init="$el.style.height='auto'; $el.style.height=$el.scrollHeight+'px'"
+                                                   x-on:input="$el.style.height='auto'; $el.style.height=$el.scrollHeight+'px'"
+                                                   class="w-full resize-none overflow-hidden border border-transparent hover:border-[color:var(--nx-line-strong)] focus:border-[color:var(--nx-accent)] rounded px-2 py-1 text-xs leading-snug italic text-[color:var(--nx-muted)] bg-transparent focus:bg-white"></textarea>
                                         </td>
                                         <td class="px-2 py-1.5 text-right">
                                             <button x-on:click="await $confirm(`Eintrag löschen?`) && $wire.deleteSchedule('{{ $item->uuid }}')"
