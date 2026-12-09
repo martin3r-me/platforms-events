@@ -594,11 +594,11 @@
                         </div>
                         <div>
                             <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Hintergrund</label>
-                            <input wire:model="newBaustein.bg" type="color" class="w-full h-[34px] border border-[color:var(--nx-line)] rounded-md cursor-pointer">
+                            <input wire:model="newBaustein.bg" type="color" class="w-full h-[34px] border border-[color:var(--nx-line-strong)] rounded-[6px] cursor-pointer">
                         </div>
                         <div>
                             <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Text</label>
-                            <input wire:model="newBaustein.text" type="color" class="w-full h-[34px] border border-[color:var(--nx-line)] rounded-md cursor-pointer">
+                            <input wire:model="newBaustein.text" type="color" class="w-full h-[34px] border border-[color:var(--nx-line-strong)] rounded-[6px] cursor-pointer">
                         </div>
                         <x-nx-button variant="primary" wire:click="addBaustein">
                             @svg('heroicon-o-plus', 'w-3.5 h-3.5 inline') Hinzufügen

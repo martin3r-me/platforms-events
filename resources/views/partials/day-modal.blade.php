@@ -98,7 +98,7 @@
                 <div>
                     <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Farbe</label>
                     <input wire:model="dayForm.color" type="color"
-                           class="w-full h-[34px] border border-[color:var(--nx-line)] rounded-md cursor-pointer">
+                           class="w-full h-[34px] border border-[color:var(--nx-line-strong)] rounded-[6px] cursor-pointer">
                 </div>
             </div>
 
