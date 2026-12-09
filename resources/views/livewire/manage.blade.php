@@ -109,7 +109,7 @@
                             <input wire:model.live.debounce.400ms="search"
                                    type="text"
                                    placeholder="Name, Kunde oder VA-Nummer …"
-                                   class="h-9 w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md pl-9 pr-3 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                                   class="h-9 w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] pl-9 pr-3 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[color:var(--nx-muted)]">
                                 @svg('heroicon-o-magnifying-glass', 'w-4 h-4')
                             </span>
@@ -795,7 +795,7 @@
                     <div>
                         <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Name der Veranstaltung *</label>
                         <input wire:model="name" type="text" placeholder="z.B. Sommer-Gala 2026"
-                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                         @error('name') <p class="mt-1 text-[0.62rem] text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
                     </div>
                     <div>
@@ -824,20 +824,20 @@
                         <div>
                             <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Wunschdatum (Start) *</label>
                             <input wire:model.blur="start_date" type="date"
-                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                             @error('start_date') <p class="mt-1 text-[0.62rem] text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
                         </div>
                         <div>
                             <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Ende</label>
                             <input wire:model="end_date" type="date"
-                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                             @error('end_date') <p class="mt-1 text-[0.62rem] text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
                         </div>
                     </div>
                     <div>
                         <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Personenzahl (vorbefüllt für alle Tage)</label>
                         <input wire:model="default_pax" type="text" placeholder="z.B. 120 oder 100 – 150"
-                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                         <p class="mt-1 text-[0.58rem] text-[color:var(--nx-muted)]">Wird auf jeden Event-Tag in „Personen von/bis" übernommen — kann später pro Tag angepasst werden.</p>
                     </div>
                 </section>
@@ -853,7 +853,7 @@
                             <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Anlass-Typ</label>
                             <input wire:model="event_type" type="text" list="evt-create-types"
                                    placeholder="z.B. Hochzeit"
-                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                             <datalist id="evt-create-types">
                                 @foreach(($filterOptions['eventTypes'] ?? []) as $t)
                                     <option value="{{ $t }}"></option>
@@ -864,7 +864,7 @@
                             <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Verantwortlich</label>
                             <input wire:model="responsible" type="text" list="evt-create-resps"
                                    placeholder="Projektleiter"
-                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                             <datalist id="evt-create-resps">
                                 @foreach(($filterOptions['responsibles'] ?? []) as $r)
                                     <option value="{{ $r }}"></option>
@@ -875,7 +875,7 @@
                     <div>
                         <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Status</label>
                         <select wire:model="status"
-                                class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                                class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                             @foreach($statusOptions as $s)
                                 <option value="{{ $s }}">{{ $s }}</option>
                             @endforeach
@@ -893,17 +893,17 @@
                         <div>
                             <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Eingangsdatum</label>
                             <input wire:model="inquiry_date" type="date"
-                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                         </div>
                         <div>
                             <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Uhrzeit</label>
                             <input wire:model="inquiry_time" type="time"
-                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                         </div>
                         <div>
                             <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Potenzial</label>
                             <select wire:model="potential"
-                                    class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                                    class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                                 <option value="">— offen —</option>
                                 @foreach(\Platform\Events\Tools\CreateEventTool::POTENTIAL_OPTIONS as $opt)
                                     <option value="{{ $opt }}">{{ $opt }}</option>
@@ -915,13 +915,13 @@
                         <div>
                             <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Wiedervorlage</label>
                             <input wire:model="follow_up_date" type="date"
-                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                         </div>
                         <div>
                             <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Notiz zum Erstkontakt</label>
                             <input wire:model="follow_up_note" type="text"
                                    placeholder="z.B. Telefonat mit Frau Müller, Budget ca. 8 k€, möchte Buffet"
-                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                         </div>
                     </div>
                 </section>
@@ -947,7 +947,7 @@
                             <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Empfänger-Mail *</label>
                             <input wire:model="initial_info_to" type="email"
                                    placeholder="kunde@beispiel.de"
-                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                             @error('initial_info_to') <p class="mt-1 text-[0.62rem] text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
                         </div>
                     @endif

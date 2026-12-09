@@ -304,21 +304,21 @@
                 <div>
                     <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Typ</label>
                     <input wire:model="itemTyp" type="text" placeholder="Speisen / Getränke / Equipment / …"
-                           class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs">
+                           class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm">
                 </div>
                 <div>
                     <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Status</label>
                     <input wire:model="itemStatus" type="text"
-                           class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs">
+                           class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm">
                 </div>
                 <div>
                     <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Lieferant</label>
                     <input wire:model="itemLieferant" type="text"
-                           class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs">
+                           class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm">
                 </div>
                 <div>
                     <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Preis-Modus</label>
-                    <select wire:model="itemPriceMode" class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs">
+                    <select wire:model="itemPriceMode" class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm">
                         <option value="netto">Netto</option>
                         <option value="brutto">Brutto</option>
                     </select>

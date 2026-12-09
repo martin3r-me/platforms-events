@@ -80,7 +80,7 @@
                         <div class="p-4 border-b border-[color:var(--nx-line)] flex items-center gap-2">
                             <input wire:model="{{ $cfg['new'] }}" wire:keydown.enter.prevent="{{ $cfg['add'] }}" type="text"
                                    placeholder="{{ $cfg['placeholder'] }}"
-                                   class="flex-1 border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                                   class="flex-1 border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                             <x-nx-button variant="primary" wire:click="{{ $cfg['add'] }}">
                                 @svg('heroicon-o-plus', 'w-3.5 h-3.5 inline') Hinzufügen
                             </x-nx-button>
@@ -131,7 +131,7 @@
                     <div class="p-4 border-b border-[color:var(--nx-line)] flex items-center gap-2">
                         <input wire:model="newBeverageMode" wire:keydown.enter.prevent="addBeverageMode" type="text"
                                placeholder="z.B. Open Bar"
-                               class="flex-1 border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                               class="flex-1 border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                         <x-nx-button variant="primary" wire:click="addBeverageMode">
                             @svg('heroicon-o-plus', 'w-3.5 h-3.5 inline') Hinzufügen
                         </x-nx-button>
@@ -233,7 +233,7 @@
                             <input id="quote-validity-days"
                                    type="number" min="1" max="3650"
                                    wire:model.live.debounce.500ms="quoteDefaultValidityDays"
-                                   class="w-24 border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs font-mono text-right focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                                   class="w-24 border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm font-mono text-right focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                         </div>
                     </div>
                 </x-nx-panel>
@@ -257,7 +257,7 @@
                             <div>
                                 <label class="block text-xs font-semibold text-[color:var(--nx-text)] mb-1">Dokumentvorlage</label>
                                 <select wire:model.live="initialInfoTemplateId"
-                                        class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                                        class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                                     <option value="">— keine Vorlage gewählt —</option>
                                     @foreach($templates as $tpl)
                                         <option value="{{ $tpl->id }}">{{ $tpl->label }}</option>
@@ -270,7 +270,7 @@
                             <div>
                                 <label class="block text-xs font-semibold text-[color:var(--nx-text)] mb-1">Versand-Channel (E-Mail)</label>
                                 <select wire:model.live="initialInfoCommsChannelId"
-                                        class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                                        class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                                     <option value="">— ersten verfügbaren nehmen —</option>
                                     @foreach($commsChannels as $ch)
                                         <option value="{{ $ch->id }}">{{ $ch->name }} ({{ $ch->provider }})</option>
@@ -288,7 +288,7 @@
                             <label class="block text-xs font-semibold text-[color:var(--nx-text)] mb-1">Betreff-Vorlage</label>
                             <input wire:model.live.debounce.500ms="initialInfoSubject" type="text"
                                    placeholder="{{ \Platform\Events\Services\SettingsService::INITIAL_INFO_DEFAULT_SUBJECT }}"
-                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                             <p class="mt-1 text-[0.6rem] text-[color:var(--nx-muted)]">
                                 Platzhalter wie <code class="bg-[color:var(--nx-bg)] px-1 rounded">{EVENT_NAME}</code>, <code class="bg-[color:var(--nx-bg)] px-1 rounded">{EVENT_NUMBER}</code>, <code class="bg-[color:var(--nx-bg)] px-1 rounded">{CUSTOMER_COMPANY}</code> werden ersetzt.
                             </p>
@@ -317,7 +317,7 @@
                         <div class="border-t border-[color:var(--nx-line)] pt-4" x-data x-show="$wire.easybillEnabled" x-cloak>
                             <label class="block text-xs font-semibold text-[color:var(--nx-text)] mb-1">Verhalten beim Erstellen</label>
                             <select wire:model.live="easybillMode"
-                                    class="w-full max-w-xs border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                                    class="w-full max-w-xs border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                                 <option value="draft">Entwurf anlegen (ohne Rechnungsnummer)</option>
                                 <option value="complete">Direkt abschließen (Nummer + finales PDF)</option>
                             </select>
@@ -342,7 +342,7 @@
                             <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Schema</label>
                             <input wire:model="orderNumberSchema" wire:keydown.enter.prevent="saveOrderNumberSchema" type="text"
                                    placeholder="{{ \Platform\Events\Services\OrderNumberBuilder::DEFAULT_SCHEMA }}"
-                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                         </div>
                         <div class="flex items-center gap-2">
                             <x-nx-button variant="primary" wire:click="saveOrderNumberSchema">
@@ -447,19 +447,19 @@
                     <div>
                         <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Name *</label>
                         <input wire:model="flatRateForm.name" type="text" placeholder="z.B. Getränke-Pauschale Hochzeit"
-                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs">
+                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm">
                     </div>
                     <div>
                         <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Priorität</label>
                         <input wire:model="flatRateForm.priority" type="number" min="0" max="9999"
-                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs font-mono">
+                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm font-mono">
                     </div>
                 </div>
 
                 <div>
                     <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Beschreibung</label>
                     <textarea wire:model="flatRateForm.description" rows="2" placeholder="Optional"
-                              class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs"></textarea>
+                              class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm"></textarea>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
@@ -467,7 +467,7 @@
                         <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Scope-Typen * (komma-getrennt)</label>
                         <input wire:model="flatRateForm.scope_typs" type="text" placeholder="Getränke, Bar"
                                list="flat-rate-typs"
-                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs">
+                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm">
                         <datalist id="flat-rate-typs">
                             @foreach($flatRateAllowedTypes as $t)
                                 <option value="{{ $t }}"></option>
@@ -477,7 +477,7 @@
                     <div>
                         <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Scope-Anlässe (optional)</label>
                         <input wire:model="flatRateForm.scope_event_types" type="text" placeholder="z.B. Hochzeit, Gala — leer = alle"
-                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs">
+                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm">
                     </div>
                 </div>
 
@@ -485,20 +485,20 @@
                     <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Formel *</label>
                     <textarea wire:model="flatRateForm.formula" rows="3"
                               placeholder="day.pers_avg * (20 + (event.season == 'summer' ? 5 : 0))"
-                              class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-[0.72rem] font-mono"></textarea>
+                              class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm font-mono"></textarea>
                 </div>
 
                 <div class="grid grid-cols-[1fr_1fr_80px_120px] gap-3">
                     <div>
                         <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Output-Bezeichnung</label>
                         <input wire:model="flatRateForm.output_name" type="text" placeholder="Getränke-Pauschale"
-                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs">
+                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm">
                     </div>
                     <div>
                         <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Output-Gruppe *</label>
                         <input wire:model="flatRateForm.output_gruppe" type="text" placeholder="z.B. Getränke"
                                list="flat-rate-gruppen"
-                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs">
+                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm">
                         <datalist id="flat-rate-gruppen">
                             @foreach($flatRateAllowedGruppen as $g)
                                 <option value="{{ $g }}"></option>
@@ -507,7 +507,7 @@
                     </div>
                     <div>
                         <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">MwSt</label>
-                        <select wire:model="flatRateForm.output_mwst" class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs">
+                        <select wire:model="flatRateForm.output_mwst" class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm">
                             <option value="0%">0%</option>
                             <option value="7%">7%</option>
                             <option value="19%">19%</option>
@@ -516,7 +516,7 @@
                     <div>
                         <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Beschaffung</label>
                         <input wire:model="flatRateForm.output_procurement_type" type="text" placeholder="optional"
-                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs">
+                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm">
                     </div>
                 </div>
 
@@ -549,7 +549,7 @@
                     <div>
                         <div class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] mb-1">Dry-Run gegen Vorgang</div>
                         <select wire:model="flatRateDryRunItemId"
-                                class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-[0.7rem] mb-2">
+                                class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm mb-2">
                             <option value="">— Vorgang wählen —</option>
                             @foreach($flatRateDryRunItems as $it)
                                 <option value="{{ $it->id }}">{{ $it->typ }} · {{ $it->eventDay?->event?->event_number }} · {{ $it->eventDay?->datum?->format('d.m.Y') }}</option>
@@ -590,7 +590,7 @@
                         <div>
                             <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Name</label>
                             <input wire:model="newBaustein.name" type="text" placeholder="z.B. Headline"
-                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs">
+                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm">
                         </div>
                         <div>
                             <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Hintergrund</label>
@@ -717,12 +717,12 @@
                     <div>
                         <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Gruppe</label>
                         <input wire:model="mrForm.group_label" type="text" placeholder="z.B. Logistik & Personal"
-                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs">
+                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm">
                     </div>
                     <div>
                         <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Feldname</label>
                         <input wire:model="mrForm.label" type="text" placeholder="z.B. Küchenpersonal"
-                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs">
+                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm">
                     </div>
                     <div>
                         <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Optionen</label>
@@ -751,7 +751,7 @@
                                         @endforeach
                                     </div>
                                     <input wire:model="mrForm.options.{{ $i }}.label" type="text"
-                                           class="flex-1 min-w-0 border border-[color:var(--nx-line-strong)] rounded-md px-2 py-1 text-xs bg-[color:var(--nx-surface)]">
+                                           class="flex-1 min-w-0 border border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1 text-xs bg-[color:var(--nx-surface)]">
                                     <div class="flex items-center gap-0.5 flex-shrink-0">
                                         <button type="button" wire:click="moveMrOption({{ $i }}, -1)" @disabled($i === 0)
                                                 title="Nach oben"
@@ -776,7 +776,7 @@
                             <div class="flex items-center gap-2 pt-1.5 border-t border-[color:var(--nx-line)]">
                                 <input wire:model="mrNewOptionLabel" wire:keydown.enter.prevent="addMrOption" type="text"
                                        placeholder="Neue Option hinzufügen …"
-                                       class="flex-1 border border-[color:var(--nx-line-strong)] rounded-md px-2 py-1 text-xs bg-[color:var(--nx-surface)]">
+                                       class="flex-1 border border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1 text-xs bg-[color:var(--nx-surface)]">
                                 <x-nx-button type="button" variant="primary" wire:click="addMrOption">
                                     @svg('heroicon-o-plus', 'w-3 h-3 inline') Hinzufügen
                                 </x-nx-button>
@@ -850,19 +850,19 @@
                         <div class="col-span-2">
                             <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Titel</label>
                             <input wire:model="tplForm.label" type="text" placeholder="z.B. Nutzungsvertrag Standard"
-                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs">
+                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm">
                         </div>
                         <div>
                             <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Slug (optional)</label>
                             <input wire:model="tplForm.slug" type="text" placeholder="nutzungsvertrag"
-                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs font-mono">
+                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm font-mono">
                         </div>
                     </div>
                     <div class="grid grid-cols-3 gap-3">
                         <div class="col-span-2">
                             <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Beschreibung</label>
                             <input wire:model="tplForm.description" type="text" placeholder="Kurzbeschreibung"
-                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs">
+                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm">
                         </div>
                         <div>
                             <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Farbe</label>

@@ -227,7 +227,7 @@
             <div>
                 <p class="text-[0.58rem] font-semibold text-[color:var(--nx-muted)] uppercase tracking-wider mb-1">Interne Bewertung</p>
                 <select wire:model.live="internalRating"
-                        class="w-full bg-[color:var(--nx-surface)] border border-[color:var(--nx-line-strong)] rounded-md px-2 py-1 text-[0.65rem] text-[color:var(--nx-text)] cursor-pointer">
+                        class="w-full bg-[color:var(--nx-surface)] border border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1 text-xs text-[color:var(--nx-text)] cursor-pointer">
                     <option value="">— bitte wählen —</option>
                     @foreach(['Sehr gut','Gut','Befriedigend','Verbesserungsbedarf','Nicht zufriedenstellend'] as $opt)
                         <option value="{{ $opt }}">{{ $opt }}</option>
@@ -237,7 +237,7 @@
             <div>
                 <p class="text-[0.58rem] font-semibold text-[color:var(--nx-muted)] uppercase tracking-wider mb-1">Kundenzufriedenheit</p>
                 <select wire:model.live="customerSatisfaction"
-                        class="w-full bg-[color:var(--nx-surface)] border border-[color:var(--nx-line-strong)] rounded-md px-2 py-1 text-[0.65rem] text-[color:var(--nx-text)] cursor-pointer">
+                        class="w-full bg-[color:var(--nx-surface)] border border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1 text-xs text-[color:var(--nx-text)] cursor-pointer">
                     <option value="">— bitte wählen —</option>
                     @foreach(['Sehr zufrieden','Zufrieden','Neutral','Unzufrieden','Sehr unzufrieden'] as $opt)
                         <option value="{{ $opt }}">{{ $opt }}</option>
@@ -247,7 +247,7 @@
             <div>
                 <p class="text-[0.58rem] font-semibold text-[color:var(--nx-muted)] uppercase tracking-wider mb-1">Folgebuchung empfohlen</p>
                 <select wire:model.live="rebookingRecommendation"
-                        class="w-full bg-[color:var(--nx-surface)] border border-[color:var(--nx-line-strong)] rounded-md px-2 py-1 text-[0.65rem] text-[color:var(--nx-text)] cursor-pointer">
+                        class="w-full bg-[color:var(--nx-surface)] border border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1 text-xs text-[color:var(--nx-text)] cursor-pointer">
                     <option value="">— bitte wählen —</option>
                     @foreach(['Ja, unbedingt','Ja, mit Anmerkungen','Neutral','Eher nicht','Nein'] as $opt)
                         <option value="{{ $opt }}">{{ $opt }}</option>

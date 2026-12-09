@@ -19,7 +19,7 @@
         @if($fallbackField)
             <input wire:model.blur="event.{{ $fallbackField }}" type="text"
                    placeholder="{{ $placeholder }}"
-                   class="flex-1 border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-2 py-1 text-[0.7rem] focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                   class="flex-1 border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
         @endif
         @if(!$hasCompany)
             <span class="text-[0.55rem] text-[color:var(--nx-muted)] italic" title="Erst Firma auswählen, dann stehen CRM-Kontakte zur Verfügung.">

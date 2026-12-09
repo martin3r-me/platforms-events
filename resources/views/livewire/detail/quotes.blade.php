@@ -402,7 +402,7 @@
             <div>
                 <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Vorgesetzter / Freigeber *</label>
                 <select wire:model="approvalApproverId"
-                        class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs">
+                        class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm">
                     <option value="">— Team-Mitglied wählen —</option>
                     @foreach($teamUsers ?? [] as $u)
                         <option value="{{ $u['id'] }}">{{ $u['name'] }}@if(!empty($u['email'])) ({{ $u['email'] }})@endif</option>
@@ -413,7 +413,7 @@
                 <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Hinweis / Kommentar (optional)</label>
                 <textarea wire:model="approvalComment" rows="3"
                           placeholder="z.B. Bitte bis Freitag freigeben"
-                          class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs"></textarea>
+                          class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm"></textarea>
             </div>
             <div class="flex justify-end gap-2 pt-4 border-t border-[color:var(--nx-line)]">
                 <x-nx-button type="button" variant="secondary" wire:click="closeApprovalModal">Abbrechen</x-nx-button>
@@ -430,17 +430,17 @@
                 <div>
                     <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Typ</label>
                     <input wire:model="itemTyp" type="text" placeholder="Speisen / Getränke / Personal / …"
-                           class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs">
+                           class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm">
                 </div>
                 <div>
                     <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Status</label>
                     <input wire:model="itemStatus" type="text"
-                           class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs">
+                           class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm">
                 </div>
             </div>
             <div>
                 <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Positions-Modus <span class="text-[color:var(--nx-muted)] font-normal">(optional, gilt für alle Positionen ohne Override)</span></label>
-                <select wire:model="itemBeverageMode" class="w-full border border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs bg-[color:var(--nx-surface)]">
+                <select wire:model="itemBeverageMode" class="w-full border border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm bg-[color:var(--nx-surface)]">
                     <option value="">— kein Modus —</option>
                     @foreach(($beverageModes ?? []) as $mode)
                         <option value="{{ $mode }}">{{ $mode }}</option>

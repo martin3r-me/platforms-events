@@ -176,7 +176,7 @@
         <form wire:submit.prevent="saveContent" class="space-y-4">
             <div>
                 <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Typ</label>
-                <select wire:model="contractType" class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs">
+                <select wire:model="contractType" class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm">
                     @foreach($typeLabels as $key => $label)
                         <option value="{{ $key }}">{{ $label }}</option>
                     @endforeach

@@ -104,7 +104,7 @@
             </button>
             <label class="text-[0.58rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)]">Status</label>
             <select wire:change="updateItemStatus($event.target.value)"
-                    class="border border-[color:var(--nx-line-strong)] rounded-md px-2 py-1 text-[0.65rem] bg-[color:var(--nx-surface)] cursor-pointer font-semibold">
+                    class="border border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1 text-xs bg-[color:var(--nx-surface)] cursor-pointer font-semibold">
                 @foreach(['Entwurf','Angebot','Vertrag','Definitiv','Storno'] as $s)
                     <option value="{{ $s }}" @selected($activeItem->status === $s)>{{ $s }}</option>
                 @endforeach

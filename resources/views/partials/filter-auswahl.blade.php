@@ -58,7 +58,7 @@
             <div class="border-b border-[color:var(--nx-line)] p-2">
                 <input type="text" x-model="suche" x-ref="suchfeld"
                        placeholder="Suchen …"
-                       class="h-8 w-full rounded-md border border-[color:var(--nx-line-strong)] bg-[color:var(--nx-surface)] px-2.5 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                       class="h-8 w-full rounded-[6px] border border-[color:var(--nx-line-strong)] bg-[color:var(--nx-surface)] px-2.5 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
             </div>
         @endif
 

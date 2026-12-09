@@ -61,7 +61,7 @@
         <div class="flex items-center gap-2">
             <label class="text-[0.58rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)]">Status</label>
             <select wire:change="updateItemStatus($event.target.value)"
-                    class="border border-[color:var(--nx-line-strong)] rounded-md px-2 py-1 text-[0.65rem] bg-[color:var(--nx-surface)] cursor-pointer font-semibold">
+                    class="border border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1 text-xs bg-[color:var(--nx-surface)] cursor-pointer font-semibold">
                 @foreach(['Offen','Bestellt','Geliefert','Storno'] as $s)
                     <option value="{{ $s }}" @selected($activeItem->status === $s)>{{ $s }}</option>
                 @endforeach
@@ -74,7 +74,7 @@
             <label class="text-[0.58rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)]" title="Ob dieser Vorgang extern bestellt wird und einen Bestellschein bekommt.">Bestellschein</label>
             @php $ofMode = $activeItem->order_form_mode ?: 'auto'; @endphp
             <select wire:change="updateItemOrderFormMode($event.target.value)"
-                    class="border border-[color:var(--nx-line-strong)] rounded-md px-2 py-1 text-[0.65rem] bg-[color:var(--nx-surface)] cursor-pointer font-semibold"
+                    class="border border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1 text-xs bg-[color:var(--nx-surface)] cursor-pointer font-semibold"
                     title="Auto: sichtbar, wenn der Vorgang externe (supplier) Positionen hat.">
                 <option value="auto" @selected($ofMode === 'auto')>Auto{{ ($activeItemIsExternal ?? false) ? ' (an)' : ' (aus)' }}</option>
                 <option value="on"   @selected($ofMode === 'on')>Ja</option>

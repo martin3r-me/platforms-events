@@ -264,17 +264,17 @@
             <div class="bg-[color:var(--nx-bg)] rounded-md p-3 space-y-2">
                 <p class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)]">Neue Rechnungsposition</p>
                 <div class="grid grid-cols-8 gap-2">
-                    <input wire:model="newItem.gruppe" type="text" placeholder="Gruppe" class="border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-2 py-1.5 text-xs">
-                    <input wire:model="newItem.name" type="text" placeholder="Name" class="col-span-2 border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-2 py-1.5 text-xs">
-                    <input wire:model="newItem.quantity" type="number" step="0.01" placeholder="Anz" class="border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-2 py-1.5 text-xs font-mono">
-                    <input wire:model="newItem.gebinde" type="text" placeholder="Gebinde" class="border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-2 py-1.5 text-xs">
-                    <input wire:model="newItem.unit_price" type="number" step="0.01" placeholder="Einzelpr." class="border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-2 py-1.5 text-xs font-mono">
-                    <select wire:model="newItem.mwst_rate" class="border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-2 py-1.5 text-xs">
+                    <input wire:model="newItem.gruppe" type="text" placeholder="Gruppe" class="border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1.5 text-xs">
+                    <input wire:model="newItem.name" type="text" placeholder="Name" class="col-span-2 border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1.5 text-xs">
+                    <input wire:model="newItem.quantity" type="number" step="0.01" placeholder="Anz" class="border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1.5 text-xs font-mono">
+                    <input wire:model="newItem.gebinde" type="text" placeholder="Gebinde" class="border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1.5 text-xs">
+                    <input wire:model="newItem.unit_price" type="number" step="0.01" placeholder="Einzelpr." class="border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1.5 text-xs font-mono">
+                    <select wire:model="newItem.mwst_rate" class="border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1.5 text-xs">
                         <option value="0">0%</option>
                         <option value="7">7%</option>
                         <option value="19">19%</option>
                     </select>
-                    <input wire:model="newItem.total" type="number" step="0.01" placeholder="Gesamt" class="border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-2 py-1.5 text-xs font-mono">
+                    <input wire:model="newItem.total" type="number" step="0.01" placeholder="Gesamt" class="border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1.5 text-xs font-mono">
                 </div>
                 <div class="flex justify-end">
                     <x-nx-button wire:click="addItem" variant="primary">Position hinzufügen</x-nx-button>

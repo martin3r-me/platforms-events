@@ -282,7 +282,7 @@
             </button>
             <div class="flex items-center gap-2">
                 <select wire:change="setStatus($event.target.value); $event.target.blur()"
-                        class="border border-[color:var(--nx-line-strong)] rounded-md px-2 py-0.5 text-[0.72rem] font-semibold bg-[color:var(--nx-surface)] cursor-pointer focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]" style="{{ $statusStil }}">
+                        class="border border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-0.5 text-[0.72rem] font-semibold bg-[color:var(--nx-surface)] cursor-pointer focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]" style="{{ $statusStil }}">
                     @foreach($statusOptions as $s)
                         <option value="{{ $s }}" @if($currentStatus === $s) selected @endif>{{ $s }}</option>
                     @endforeach
@@ -714,10 +714,10 @@
                             <thead>
                                 <tr class="border-b border-[color:var(--nx-line)] bg-[color:var(--nx-hover)]">
                                     <th class="px-0 py-2 w-[8px]"></th>
-                                    <th class="px-3 py-2 text-left text-[0.58rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] w-[115px]">Datum</th>
+                                    <th class="px-3 py-2 text-left text-[0.58rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] w-[140px]">Datum</th>
                                     <th class="px-2 py-2 text-left text-[0.58rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] w-[70px]">Beginn</th>
                                     <th class="px-2 py-2 text-left text-[0.58rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] w-[70px]">Ende</th>
-                                    <th class="px-2 py-2 text-center text-[0.58rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] w-[60px]">Pers.</th>
+                                    <th class="px-2 py-2 text-center text-[0.58rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] w-[70px]">Pers.</th>
                                     <th class="px-2 py-2 text-left text-[0.58rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)]">Raum</th>
                                     <th class="px-2 py-2 text-left text-[0.58rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] w-[140px]">Bestuhlung</th>
                                     <th class="px-2 py-2 text-left text-[0.58rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] w-[120px]">Optionsrang</th>
@@ -756,7 +756,7 @@
                                                 @foreach($days as $d)
                                                     @php $val = $d->datum?->format('Y-m-d'); @endphp
                                                     @if($val)
-                                                        <option value="{{ $val }}">{{ $d->datum->format('d.m.Y') }}@if($d->day_of_week) ({{ $d->day_of_week }})@endif</option>
+                                                        <option value="{{ $val }}">{{ $d->datum->format('d.m.') }}@if($d->day_of_week) {{ $d->day_of_week }}@endif</option>
                                                     @endif
                                                 @endforeach
                                                 @if($currentBookingDate && !in_array($currentBookingDate, $knownDates, true))
@@ -831,8 +831,12 @@
 
                     {{-- Inline Quick-Add --}}
                     <div class="p-3 bg-[color:var(--nx-hover)] border-t border-[color:var(--nx-line)]">
-                        <div class="grid grid-cols-12 gap-2 items-start">
-                            <div class="col-span-2">
+                        {{-- Die Eingabezeile traegt dieselben Spaltenbreiten wie die Tabelle
+                             darueber - vorher war es ein eigenes 12er-Raster, und kein
+                             Feld stand unter seiner Spalte. --}}
+                        <div class="flex flex-wrap items-start gap-2">
+                            <div class="w-[8px] shrink-0"></div>
+                            <div class="w-[140px] shrink-0">
                                 <select wire:model.live="newBookingInline.datum"
                                         :disabled="@js($newBookingInline['taeglich'] ?? false) || {{ $days->isEmpty() ? 'true' : 'false' }}"
                                         class="w-full border border-[color:var(--nx-line)] rounded-md px-2 py-1.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[color:var(--nx-accent)] disabled:opacity-50">
@@ -840,7 +844,7 @@
                                     @foreach($days as $d)
                                         @php $val = $d->datum?->format('Y-m-d'); @endphp
                                         @if($val)
-                                            <option value="{{ $val }}">{{ $d->datum->format('d.m.Y') }}@if($d->day_of_week) ({{ $d->day_of_week }})@endif</option>
+                                            <option value="{{ $val }}">{{ $d->datum->format('d.m.') }}@if($d->day_of_week) {{ $d->day_of_week }}@endif</option>
                                         @endif
                                     @endforeach
                                 </select>
@@ -849,17 +853,17 @@
                                     <span class="text-[0.6rem] text-[color:var(--nx-muted)]">täglich</span>
                                 </label>
                             </div>
-                            <div class="col-span-1" wire:key="bk-beginn-{{ $newBookingInline['datum'] ?: 'none' }}">
+                            <div class="w-[70px] shrink-0" wire:key="bk-beginn-{{ $newBookingInline['datum'] ?: 'none' }}">
                                 @include('events::partials.time-input', ['model' => 'newBookingInline.start_time', 'modifier' => 'defer', 'placeholder' => 'Beginn', 'class' => 'w-full border border-[color:var(--nx-line)] rounded-md px-2 py-1.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[color:var(--nx-accent)]'])
                             </div>
-                            <div class="col-span-1" wire:key="bk-ende-{{ $newBookingInline['datum'] ?: 'none' }}">
+                            <div class="w-[70px] shrink-0" wire:key="bk-ende-{{ $newBookingInline['datum'] ?: 'none' }}">
                                 @include('events::partials.time-input', ['model' => 'newBookingInline.end_time', 'modifier' => 'defer', 'placeholder' => 'Ende', 'class' => 'w-full border border-[color:var(--nx-line)] rounded-md px-2 py-1.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[color:var(--nx-accent)]'])
                             </div>
-                            <div class="col-span-1" wire:key="bk-pers-{{ $newBookingInline['datum'] ?: 'none' }}">
+                            <div class="w-[70px] shrink-0" wire:key="bk-pers-{{ $newBookingInline['datum'] ?: 'none' }}">
                                 <input wire:model.defer="newBookingInline.pers" type="text" placeholder="Pers."
-                                       class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-2 py-1.5 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)] text-center">
+                                       class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1.5 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)] text-center">
                             </div>
-                            <div class="col-span-2">
+                            <div class="min-w-[150px] flex-1">
                                 @include('events::partials.location-picker', [
                                     'model'       => 'newBookingInline.location_id',
                                     'locations'   => $locations,
@@ -867,7 +871,7 @@
                                     'placeholder' => 'Raum',
                                 ])
                             </div>
-                            <div class="col-span-2" wire:key="bk-bestuhlung-{{ $newBookingInline['location_id'] ?: 'none' }}">
+                            <div class="w-[140px] shrink-0" wire:key="bk-bestuhlung-{{ $newBookingInline['location_id'] ?: 'none' }}">
                                 @include('events::partials.bestuhlung-select', [
                                     'model'             => 'newBookingInline.bestuhlung',
                                     'modifier'          => 'defer',
@@ -879,21 +883,21 @@
                                     'class'             => 'w-full border border-[color:var(--nx-line)] rounded-md px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[color:var(--nx-accent)]',
                                 ])
                             </div>
-                            <div class="col-span-1">
+                            <div class="w-[120px] shrink-0">
                                 <select wire:model.defer="newBookingInline.optionsrang"
-                                        class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-2 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                                        class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                                     @foreach($bookingRangs as $r)
                                         <option value="{{ $r }}">{{ $r }}</option>
                                     @endforeach
                                 </select>
                             </div>
-                            <div class="col-span-1">
+                            <div class="min-w-[110px] flex-1">
                                 <input wire:model.defer="newBookingInline.absprache" type="text" placeholder="Absprache"
                                        wire:keydown.enter="addInlineBooking"
-                                       class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-2 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                                       class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                             </div>
-                            <div class="col-span-1">
-                                <x-nx-button variant="primary" wire:click="addInlineBooking" class="w-full">
+                            <div class="shrink-0">
+                                <x-nx-button variant="primary" wire:click="addInlineBooking">
                                     @svg('heroicon-o-plus', 'w-3.5 h-3.5 inline') Add
                                 </x-nx-button>
                             </div>
@@ -928,7 +932,7 @@
                             <thead>
                                 <tr class="border-b border-[color:var(--nx-line)] bg-[color:var(--nx-hover)]">
                                     <th class="px-0 py-2 w-[8px]"></th>
-                                    <th class="px-3 py-2 text-left text-[0.58rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] w-[115px]">Datum</th>
+                                    <th class="px-3 py-2 text-left text-[0.58rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] w-[140px]">Datum</th>
                                     <th class="px-2 py-2 text-left text-[0.58rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] w-[70px]">Von</th>
                                     <th class="px-2 py-2 text-left text-[0.58rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] w-[70px]">Bis</th>
                                     <th class="px-2 py-2 text-left text-[0.58rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)]">Beschreibung</th>
@@ -968,7 +972,7 @@
                                                 @foreach($days as $d)
                                                     @php $val = $d->datum?->format('Y-m-d'); @endphp
                                                     @if($val)
-                                                        <option value="{{ $val }}">{{ $d->datum->format('d.m.Y') }}@if($d->day_of_week) ({{ $d->day_of_week }})@endif</option>
+                                                        <option value="{{ $val }}">{{ $d->datum->format('d.m.') }}@if($d->day_of_week) {{ $d->day_of_week }}@endif</option>
                                                     @endif
                                                 @endforeach
                                                 @if($currentScheduleDate && !in_array($currentScheduleDate, $knownScheduleDates, true))
@@ -1022,31 +1026,34 @@
 
                     {{-- Inline Quick-Add --}}
                     <div class="p-3 bg-[color:var(--nx-hover)] border-t border-[color:var(--nx-line)]">
-                        <div class="grid grid-cols-12 gap-2 items-center">
-                            <div class="col-span-2">
+                        {{-- Wie im Raeume-Tab: dieselben Spaltenbreiten wie die
+                             Tabelle darueber, damit jedes Feld unter seiner Spalte steht. --}}
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div class="w-[8px] shrink-0"></div>
+                            <div class="w-[140px] shrink-0">
                                 <select wire:model.defer="newScheduleInline.datum"
-                                        class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-2 py-1.5 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)] {{ $days->isEmpty() ? 'opacity-60' : '' }}"
+                                        class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1.5 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)] {{ $days->isEmpty() ? 'opacity-60' : '' }}"
                                         @disabled($days->isEmpty())>
                                     <option value="">{{ $days->isEmpty() ? '— erst Termine anlegen —' : '— Tag wählen —' }}</option>
                                     @foreach($days as $d)
                                         @php $val = $d->datum?->format('Y-m-d'); @endphp
                                         @if($val)
-                                            <option value="{{ $val }}">{{ $d->datum->format('d.m.Y') }}@if($d->day_of_week) ({{ $d->day_of_week }})@endif</option>
+                                            <option value="{{ $val }}">{{ $d->datum->format('d.m.') }}@if($d->day_of_week) {{ $d->day_of_week }}@endif</option>
                                         @endif
                                     @endforeach
                                 </select>
                             </div>
-                            <div class="col-span-1">
+                            <div class="w-[70px] shrink-0">
                                 @include('events::partials.time-input', ['model' => 'newScheduleInline.start_time', 'modifier' => 'defer', 'placeholder' => 'Von', 'class' => 'w-full border border-[color:var(--nx-line)] rounded-md px-2 py-1.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[color:var(--nx-accent)]'])
                             </div>
-                            <div class="col-span-1">
+                            <div class="w-[70px] shrink-0">
                                 @include('events::partials.time-input', ['model' => 'newScheduleInline.end_time', 'modifier' => 'defer', 'placeholder' => 'Bis', 'class' => 'w-full border border-[color:var(--nx-line)] rounded-md px-2 py-1.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[color:var(--nx-accent)]'])
                             </div>
-                            <div class="col-span-4">
+                            <div class="min-w-[150px] flex-1">
                                 <input wire:model.defer="newScheduleInline.beschreibung" type="text" placeholder="Beschreibung…"
                                        list="schedule-desc-options"
                                        wire:keydown.enter="addInlineSchedule"
-                                       class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-2 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                                       class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                                 @if(!empty($settings['schedule_descriptions']))
                                     <datalist id="schedule-desc-options">
                                         @foreach($settings['schedule_descriptions'] as $sd)
@@ -1055,27 +1062,35 @@
                                     </datalist>
                                 @endif
                             </div>
-                            <div class="col-span-2">
+                            <div class="w-[120px] shrink-0">
                                 @include('events::partials.room-picker', [
                                     'model'       => 'newScheduleInline.raum',
                                     'rooms'       => $eventRooms,
                                     'current'     => $newScheduleInline['raum'] ?? '',
                                     'disabled'    => empty($eventRooms),
-                                    'placeholder' => empty($eventRooms) ? '— erst Räume anlegen —' : 'Raum wählen …',
+                                    'placeholder' => empty($eventRooms) ? 'keine Räume' : 'Raum',
                                     'compact'     => false,
                                 ])
                             </div>
-                            <div class="col-span-1">
+                            <div class="min-w-[110px] flex-1">
                                 <input wire:model.defer="newScheduleInline.bemerkung" type="text" placeholder="Bemerk."
-                                       class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-2 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                                       class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                             </div>
-                            <div class="col-span-1">
-                                <x-nx-button variant="primary" wire:click="addInlineSchedule" class="w-full">
+                            <div class="shrink-0">
+                                <x-nx-button variant="primary" wire:click="addInlineSchedule">
                                     @svg('heroicon-o-plus', 'w-3.5 h-3.5 inline') Add
                                 </x-nx-button>
                             </div>
                         </div>
                         <p class="text-[0.6rem] text-[color:var(--nx-muted)] mt-2">Enter im Beschreibungsfeld oder Button zum Hinzufügen.</p>
+                        {{-- Die Raum-Auswahl kennt nur die Raeume dieser Veranstaltung
+                             (aus $eventRooms, also aus dem Tab "Raeume"). Das stand
+                             nirgends - wer den Raum vermisste, suchte ihn in den
+                             Stammdaten statt eine Zeile weiter oben anzulegen. --}}
+                        <p class="mt-1 flex items-center gap-1.5 text-[0.6rem] text-[color:var(--nx-muted)]">
+                            @svg('heroicon-o-information-circle', 'w-3.5 h-3.5 shrink-0 text-[color:var(--nx-info)]')
+                            <span>Zur Auswahl stehen nur Räume, die im Tab <strong class="font-semibold text-[color:var(--nx-text)]">Räume</strong> für diese Veranstaltung angelegt sind.</span>
+                        </p>
                     </div>
                 </x-nx-panel>
             </div>
@@ -1096,7 +1111,7 @@
                 <div>
                     <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Location</label>
                     <select wire:model.live="bookingForm.location_id"
-                            class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                            class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                         <option value="">— Keine Location (freitext Raum) —</option>
                         @foreach($locations as $loc)
                             <option value="{{ $loc->id }}">{{ $loc->kuerzel }} — {{ $loc->name }}</option>
@@ -1114,14 +1129,14 @@
                 <div>
                     <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Raum (freitext, Fallback)</label>
                     <input wire:model="bookingForm.raum" type="text" placeholder="z.B. BLUE — nur nutzen wenn keine Location passt"
-                           class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                           class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                 </div>
 
                 <div class="grid grid-cols-3 gap-3">
                     <div>
                         <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Datum</label>
                         <input wire:model.live="bookingForm.datum" type="date"
-                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                     </div>
                     <div>
                         <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Von</label>
@@ -1137,7 +1152,7 @@
                     <div>
                         <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Personen</label>
                         <input wire:model="bookingForm.pers" type="text" placeholder="80"
-                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                     </div>
                     <div wire:key="modal-bestuhlung-{{ $bookingForm['location_id'] ?? 'none' }}">
                         <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Bestuhlung</label>
@@ -1155,7 +1170,7 @@
                     <div>
                         <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Optionsrang</label>
                         <select wire:model="bookingForm.optionsrang"
-                                class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                                class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                             @foreach($bookingRangs as $r)
                                 <option value="{{ $r }}">{{ $r }}</option>
                             @endforeach
@@ -1165,12 +1180,12 @@
                         <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Option gültig bis</label>
                         <input wire:model="bookingForm.option_until" type="date"
                                title="Frist der Option — erscheint im Dashboard unter 'Wiedervorlage', wenn sie ablaeuft."
-                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                     </div>
                     <div>
                         <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Absprache</label>
                         <input wire:model="bookingForm.absprache" type="text"
-                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                     </div>
                 </div>
 
@@ -1199,7 +1214,7 @@
                         'placeholder' => 'Raum wählen …',
                     ])
                     <input wire:model="bulkBookingForm.raum" type="text" placeholder="…oder Raum-Kürzel als Freitext"
-                           class="mt-2 w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                           class="mt-2 w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                     @error('bulkBookingForm.raum') <p class="mt-1 text-[0.62rem] text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
                 </div>
 
@@ -1220,7 +1235,7 @@
                     <div>
                         <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Optionsrang</label>
                         <select wire:model="bulkBookingForm.optionsrang"
-                                class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                                class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                             @foreach($bookingRangs as $r)
                                 <option value="{{ $r }}">{{ $r }}</option>
                             @endforeach
@@ -1231,7 +1246,7 @@
                 <div>
                     <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Absprache</label>
                     <input wire:model="bulkBookingForm.absprache" type="text"
-                           class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                           class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                 </div>
 
                 <div class="flex justify-end gap-2 pt-4 border-t border-[color:var(--nx-line)]">
@@ -1249,14 +1264,14 @@
                 <div>
                     <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Beschreibung *</label>
                     <input wire:model="scheduleForm.beschreibung" type="text" placeholder="Begrüßung / Empfang / ..." list="schedule-desc-options"
-                           class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                           class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                     @error('scheduleForm.beschreibung') <p class="mt-1 text-[0.62rem] text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
                 </div>
                 <div class="grid grid-cols-3 gap-3">
                     <div>
                         <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Datum</label>
                         <input wire:model="scheduleForm.datum" type="date"
-                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                     </div>
                     <div>
                         <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Von</label>
@@ -1271,12 +1286,12 @@
                     <div>
                         <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Raum</label>
                         <input wire:model="scheduleForm.raum" type="text"
-                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                     </div>
                     <div>
                         <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Bemerkung</label>
                         <input wire:model="scheduleForm.bemerkung" type="text"
-                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                     </div>
                 </div>
                 <div>
@@ -1301,7 +1316,7 @@
                 <div>
                     <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Typ *</label>
                     <select wire:model="noteForm.type"
-                            class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                            class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                         @foreach($noteTypes as $val => $label)
                             <option value="{{ $val }}">{{ $label }}</option>
                         @endforeach
@@ -1311,13 +1326,13 @@
                 <div>
                     <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Text *</label>
                     <textarea wire:model="noteForm.text" rows="6"
-                              class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]"></textarea>
+                              class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]"></textarea>
                     @error('noteForm.text') <p class="mt-1 text-[0.62rem] text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
                 </div>
                 <div>
                     <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Autor</label>
                     <input wire:model="noteForm.user_name" type="text"
-                           class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                           class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                 </div>
                 <div class="flex justify-end gap-2 pt-4 border-t border-[color:var(--nx-line)]">
                     <x-nx-button type="button" variant="secondary" wire:click="closeNoteModal">Abbrechen</x-nx-button>

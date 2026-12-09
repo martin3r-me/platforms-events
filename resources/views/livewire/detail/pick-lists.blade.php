@@ -99,7 +99,7 @@
                     <div class="flex items-center gap-3">
                         <span class="text-[0.72rem] font-semibold text-[color:var(--nx-text)]">{{ $active->title }}</span>
                         <select wire:change="setStatus($event.target.value)"
-                                class="border border-[color:var(--nx-line-strong)] rounded-md px-2 py-1 text-[0.65rem] bg-[color:var(--nx-surface)] cursor-pointer">
+                                class="border border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1 text-xs bg-[color:var(--nx-surface)] cursor-pointer">
                             @foreach($statusMeta as $key => $meta)
                                 <option value="{{ $key }}" @selected($active->status === $key)>{{ $meta['label'] }}</option>
                             @endforeach
@@ -225,7 +225,7 @@
             <div>
                 <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Titel *</label>
                 <input wire:model="newTitle" type="text" placeholder="z.B. Hauptpackliste"
-                       class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-3 py-2 text-xs">
+                       class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm">
             </div>
             <div class="flex justify-end gap-2 pt-4 border-t border-[color:var(--nx-line)]">
                 <x-nx-button type="button" variant="secondary" wire:click="$set('showCreateModal', false)">Abbrechen</x-nx-button>
@@ -239,12 +239,12 @@
         <div class="space-y-4">
             <div class="bg-[color:var(--nx-bg)] rounded-md p-3 space-y-2">
                 <div class="grid grid-cols-5 gap-2">
-                    <input wire:model="newItem.gruppe" type="text" placeholder="Gruppe" class="border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-2 py-1.5 text-xs">
-                    <input wire:model="newItem.name" type="text" placeholder="Name" class="col-span-2 border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-2 py-1.5 text-xs">
-                    <input wire:model="newItem.quantity" type="number" placeholder="Anz" class="border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-2 py-1.5 text-xs font-mono">
-                    <input wire:model="newItem.gebinde" type="text" placeholder="Gebinde" class="border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-2 py-1.5 text-xs">
+                    <input wire:model="newItem.gruppe" type="text" placeholder="Gruppe" class="border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1.5 text-xs">
+                    <input wire:model="newItem.name" type="text" placeholder="Name" class="col-span-2 border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1.5 text-xs">
+                    <input wire:model="newItem.quantity" type="number" placeholder="Anz" class="border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1.5 text-xs font-mono">
+                    <input wire:model="newItem.gebinde" type="text" placeholder="Gebinde" class="border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1.5 text-xs">
                 </div>
-                <input wire:model="newItem.lagerort" type="text" placeholder="Lagerort" class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-2 py-1.5 text-xs">
+                <input wire:model="newItem.lagerort" type="text" placeholder="Lagerort" class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1.5 text-xs">
                 <div class="flex justify-end">
                     <x-nx-button wire:click="addItem" variant="primary">Hinzufügen</x-nx-button>
                 </div>

@@ -124,17 +124,17 @@
                     <div>
                         <p class="text-[0.58rem] font-semibold text-[color:var(--nx-muted)] uppercase tracking-wider mb-1">An</p>
                         <input wire:model="newTo" type="text" placeholder="empfaenger@firma.de"
-                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-2 py-1 text-[0.68rem]">
+                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1 text-[0.68rem]">
                     </div>
                     <div>
                         <p class="text-[0.58rem] font-semibold text-[color:var(--nx-muted)] uppercase tracking-wider mb-1">Betreff</p>
                         <input wire:model="newSubject" type="text" placeholder="Betreff eingeben …"
-                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-2 py-1 text-[0.68rem]">
+                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1 text-[0.68rem]">
                     </div>
                     <div>
                         <p class="text-[0.58rem] font-semibold text-[color:var(--nx-muted)] uppercase tracking-wider mb-1">Typ</p>
                         <select wire:model="newType"
-                                class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-2 py-1 text-[0.68rem] cursor-pointer">
+                                class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1 text-[0.68rem] cursor-pointer">
                             <option value="quote">Angebot</option>
                             <option value="confirmation">Auftragsbestätigung</option>
                             <option value="invoice">Rechnung</option>
@@ -147,7 +147,7 @@
                 <div>
                     <p class="text-[0.58rem] font-semibold text-[color:var(--nx-muted)] uppercase tracking-wider mb-1">Nachricht</p>
                     <textarea wire:model="newBody" rows="5" placeholder="Nachricht eingeben …"
-                              class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-md px-2 py-1.5 text-[0.68rem] leading-relaxed resize-y"></textarea>
+                              class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1.5 text-[0.68rem] leading-relaxed resize-y"></textarea>
                 </div>
                 <div class="flex gap-2 justify-end">
                     <button type="button" wire:click="resetCompose"
