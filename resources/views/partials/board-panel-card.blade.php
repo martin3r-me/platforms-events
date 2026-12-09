@@ -1,9 +1,9 @@
 {{-- Board Panel Card: rendert ein Panel als Kanban-Card basierend auf panel_key --}}
 @php
     $title = $panelConfig[$card->panel_key] ?? $card->panel_key;
-    $lbl  = 'text-[0.55rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-0.5';
-    $in   = 'w-full border border-[color:var(--nx-line)] rounded-md px-2 py-1 text-[0.7rem] focus:outline-none focus:ring-2 focus:ring-[color:var(--nx-accent)]';
-    $inMn = 'w-full border border-[color:var(--nx-line)] rounded-md px-2 py-1 text-[0.7rem] font-mono focus:outline-none focus:ring-2 focus:ring-[color:var(--nx-accent)]';
+    $lbl  = 'text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-0.5';
+    $in   = 'w-full border border-[color:var(--nx-line)] rounded-md px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-[color:var(--nx-accent)]';
+    $inMn = 'w-full border border-[color:var(--nx-line)] rounded-md px-2 py-1 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[color:var(--nx-accent)]';
 @endphp
 
 <x-nx-kanban-card :title="$title" :sortable-id="$card->id" :href="null">
@@ -12,12 +12,12 @@
         @case('termine')
             <div class="space-y-1">
                 <div class="flex items-center justify-between mb-1">
-                    <span class="text-[0.55rem] font-semibold text-[color:var(--nx-muted)] bg-[color:var(--nx-hover)] px-1.5 py-0.5 rounded-full">{{ $days->count() }} Tage</span>
+                    <span class="text-xs font-semibold text-[color:var(--nx-muted)] bg-[color:var(--nx-hover)] px-1.5 py-0.5 rounded-full">{{ $days->count() }} Tage</span>
                     <button wire:click="openDayCreate" type="button"
                             class="w-5 h-5 rounded border border-[color:var(--nx-line)] text-[color:var(--nx-muted)] hover:text-[color:var(--nx-text)] hover:border-[color:var(--nx-accent)] flex items-center justify-center text-sm leading-none">+</button>
                 </div>
                 @if($days->isEmpty())
-                    <div class="text-[0.62rem] text-[color:var(--nx-muted)] text-center italic">Keine Termine</div>
+                    <div class="text-xs text-[color:var(--nx-muted)] text-center italic">Keine Termine</div>
                 @else
                     @php
                         $typeBadge = fn ($dt) => match($dt) {
@@ -37,20 +37,20 @@
                             <div wire:click="openDayEdit('{{ $day->uuid }}')"
                                  class="px-1 py-1.5 hover:bg-[color:var(--nx-hover)] cursor-pointer group flex gap-2 items-start">
                                 <div class="flex flex-col items-center bg-[color:var(--nx-hover)] rounded px-1.5 py-0.5 min-w-[36px] border-l-2" style="border-color: {{ $day->color }}">
-                                    <span class="text-[0.48rem] font-bold uppercase text-[color:var(--nx-muted)] leading-none">{{ $day->day_of_week ?: '—' }}</span>
+                                    <span class="text-xs font-bold uppercase text-[color:var(--nx-muted)] leading-none">{{ $day->day_of_week ?: '—' }}</span>
                                     <span class="text-[0.85rem] font-bold text-[color:var(--nx-text)] leading-tight">{{ $day->datum?->format('d.m') ?: '—' }}</span>
                                 </div>
                                 <div class="flex-1 min-w-0 space-y-0.5">
                                     <div class="flex items-center gap-1 flex-wrap">
-                                        <span class="text-[0.5rem] font-semibold uppercase px-1 py-0 rounded {{ $typeCls }}">{{ $typeTxt }}</span>
-                                        <span class="text-[0.5rem] font-bold px-1 py-0 rounded" style="{{ $statusBadge($day->day_status) }}">{{ $day->day_status }}</span>
+                                        <span class="text-xs font-semibold uppercase px-1 py-0 rounded {{ $typeCls }}">{{ $typeTxt }}</span>
+                                        <span class="text-xs font-bold px-1 py-0 rounded" style="{{ $statusBadge($day->day_status) }}">{{ $day->day_status }}</span>
                                         <button x-on:click.stop="await $confirm(`Tag löschen?`) && $wire.deleteDay('{{ $day->uuid }}')"
                                                 class="ml-auto opacity-0 group-hover:opacity-100 text-[color:var(--nx-danger)] p-0.5">
                                             @svg('heroicon-o-trash', 'w-2.5 h-2.5')
                                         </button>
                                     </div>
                                     @if($day->start_time || $day->end_time)
-                                        <div class="flex items-center gap-1 text-[0.55rem] font-mono text-[color:var(--nx-muted)]">
+                                        <div class="flex items-center gap-1 text-xs font-mono text-[color:var(--nx-muted)]">
                                             @svg('heroicon-o-clock', 'w-2.5 h-2.5')
                                             {{ $day->start_time ?: '00:00' }}–{{ $day->end_time ?: '00:00' }}
                                         </div>
@@ -253,7 +253,7 @@
                         <label class="{{ $lbl }}">Ordernummer</label>
                         <div class="flex items-center gap-1.5 border border-[color:var(--nx-line)] rounded-md px-2 py-1 bg-[color:var(--nx-hover)]"
                              x-data="{ copied: false }">
-                            <span class="flex-1 text-[0.7rem] font-mono font-semibold text-[color:var(--nx-text)] truncate">{{ $orderNumber }}</span>
+                            <span class="flex-1 text-sm font-mono font-semibold text-[color:var(--nx-text)] truncate">{{ $orderNumber }}</span>
                             <button type="button"
                                     @click="navigator.clipboard.writeText(@js($orderNumber)).then(() => { copied = true; setTimeout(() => copied = false, 1500); })"
                                     :title="copied ? 'Kopiert!' : 'In Zwischenablage kopieren'"
@@ -339,7 +339,7 @@
             @endphp
             <div class="p-1 space-y-2">
                 @if($followStatus['label'])
-                    <span class="text-[0.55rem] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full"
+                    <span class="text-xs font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full"
                           style="background: {{ $followStatus['bg'] }}; color: {{ $followStatus['fg'] }};">
                         {{ $followStatus['label'] }}
                     </span>
@@ -358,13 +358,13 @@
                     </div>
                     <div class="flex items-center gap-1 mt-1 flex-wrap">
                         <button type="button" wire:click="$set('event.follow_up_date', '{{ now()->toDateString() }}')"
-                                class="text-[0.58rem] px-2 py-0.5 rounded border border-[color:var(--nx-line)] bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] text-[color:var(--nx-muted)]">heute</button>
+                                class="text-xs px-2 py-0.5 rounded border border-[color:var(--nx-line)] bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] text-[color:var(--nx-muted)]">heute</button>
                         <button type="button" wire:click="$set('event.follow_up_date', '{{ now()->addDays(7)->toDateString() }}')"
-                                class="text-[0.58rem] px-2 py-0.5 rounded border border-[color:var(--nx-line)] bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] text-[color:var(--nx-muted)]">+1W</button>
+                                class="text-xs px-2 py-0.5 rounded border border-[color:var(--nx-line)] bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] text-[color:var(--nx-muted)]">+1W</button>
                         <button type="button" wire:click="$set('event.follow_up_date', '{{ now()->addDays(14)->toDateString() }}')"
-                                class="text-[0.58rem] px-2 py-0.5 rounded border border-[color:var(--nx-line)] bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] text-[color:var(--nx-muted)]">+2W</button>
+                                class="text-xs px-2 py-0.5 rounded border border-[color:var(--nx-line)] bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] text-[color:var(--nx-muted)]">+2W</button>
                         <button type="button" wire:click="$set('event.follow_up_date', '{{ now()->addMonth()->toDateString() }}')"
-                                class="text-[0.58rem] px-2 py-0.5 rounded border border-[color:var(--nx-line)] bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] text-[color:var(--nx-muted)]">+1M</button>
+                                class="text-xs px-2 py-0.5 rounded border border-[color:var(--nx-line)] bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] text-[color:var(--nx-muted)]">+1M</button>
                     </div>
                 </div>
                 <div>
@@ -377,7 +377,7 @@
         @case('liefertext')
             <div>
                 <div class="flex items-center justify-between px-1 mb-1">
-                    <span class="text-[0.55rem] text-[color:var(--nx-muted)] bg-[color:var(--nx-hover)] px-1.5 py-0.5 rounded-full">{{ ($notesByType ?? collect())->get('liefertext', collect())->count() }} Einträge</span>
+                    <span class="text-xs text-[color:var(--nx-muted)] bg-[color:var(--nx-hover)] px-1.5 py-0.5 rounded-full">{{ ($notesByType ?? collect())->get('liefertext', collect())->count() }} Einträge</span>
                 </div>
                 @include('events::partials.note-stream', ['type' => 'liefertext', 'notes' => ($notesByType ?? collect())->get('liefertext', collect())])
             </div>
@@ -436,7 +436,7 @@
                         <div class="flex-1 h-1.5 rounded-full overflow-hidden" :style="'background:' + bg()">
                             <div class="h-full rounded-full transition-all duration-300" :style="'width:' + pct + '%; background:' + fill()"></div>
                         </div>
-                        <span class="text-[0.7rem] font-bold font-mono min-w-[2.5rem] text-right" :style="'color:' + txt()" x-text="pct ? pct + '%' : '—'"></span>
+                        <span class="text-sm font-bold font-mono min-w-[2.5rem] text-right" :style="'color:' + txt()" x-text="pct ? pct + '%' : '—'"></span>
                     </div>
                     @php
                         $potentialOptions = [
@@ -466,7 +466,7 @@
             <div class="p-1 space-y-1.5">
                 <label class="flex items-start gap-1.5 cursor-pointer select-none bg-[color:var(--nx-hover)] border border-[color:var(--nx-line)] rounded-md px-2 py-1.5">
                     <input wire:model.live="event.forwarded" type="checkbox" class="w-3 h-3 mt-0.5 accent-[var(--nx-accent)] cursor-pointer flex-shrink-0">
-                    <span class="text-[0.65rem] font-semibold text-[color:var(--nx-text)]">Bearbeitung nach Weiterleitung</span>
+                    <span class="text-xs font-semibold text-[color:var(--nx-text)]">Bearbeitung nach Weiterleitung</span>
                 </label>
                 <div class="grid grid-cols-[1fr_60px] gap-1.5">
                     <div>
@@ -484,7 +484,7 @@
         @case('absprache')
             <div>
                 <div class="flex items-center justify-between px-1 mb-1">
-                    <span class="text-[0.55rem] text-[color:var(--nx-muted)] bg-[color:var(--nx-hover)] px-1.5 py-0.5 rounded-full">{{ ($notesByType ?? collect())->get('absprache', collect())->count() }}</span>
+                    <span class="text-xs text-[color:var(--nx-muted)] bg-[color:var(--nx-hover)] px-1.5 py-0.5 rounded-full">{{ ($notesByType ?? collect())->get('absprache', collect())->count() }}</span>
                 </div>
                 @include('events::partials.note-stream', ['type' => 'absprache', 'notes' => ($notesByType ?? collect())->get('absprache', collect())])
             </div>
@@ -493,7 +493,7 @@
         @case('vereinbarung')
             <div>
                 <div class="flex items-center justify-between px-1 mb-1">
-                    <span class="text-[0.55rem] text-[color:var(--nx-muted)] bg-[color:var(--nx-hover)] px-1.5 py-0.5 rounded-full">{{ ($notesByType ?? collect())->get('vereinbarung', collect())->count() }}</span>
+                    <span class="text-xs text-[color:var(--nx-muted)] bg-[color:var(--nx-hover)] px-1.5 py-0.5 rounded-full">{{ ($notesByType ?? collect())->get('vereinbarung', collect())->count() }}</span>
                 </div>
                 @include('events::partials.note-stream', ['type' => 'vereinbarung', 'notes' => ($notesByType ?? collect())->get('vereinbarung', collect())])
             </div>

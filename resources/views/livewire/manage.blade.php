@@ -21,7 +21,7 @@
                 {{-- View-Toggle: Liste / Kalender --}}
                 <div class="inline-flex items-center bg-[color:var(--nx-bg)] border border-[color:var(--nx-line)] rounded-md p-0.5 gap-0.5">
                     <button type="button" wire:click="setViewMode('list')"
-                            class="flex items-center gap-1.5 px-2.5 py-1 rounded text-[0.68rem] font-semibold transition
+                            class="flex items-center gap-1.5 px-2.5 py-1 rounded text-sm font-semibold transition
                                    {{ $viewMode === 'list'
                                        ? 'bg-[color:var(--nx-surface)] text-[color:var(--nx-text)] shadow-sm'
                                        : 'text-[color:var(--nx-muted)] hover:text-[color:var(--nx-text)]' }}">
@@ -29,7 +29,7 @@
                         Liste
                     </button>
                     <button type="button" wire:click="setViewMode('calendar')"
-                            class="flex items-center gap-1.5 px-2.5 py-1 rounded text-[0.68rem] font-semibold transition
+                            class="flex items-center gap-1.5 px-2.5 py-1 rounded text-sm font-semibold transition
                                    {{ $viewMode === 'calendar'
                                        ? 'bg-[color:var(--nx-surface)] text-[color:var(--nx-text)] shadow-sm'
                                        : 'text-[color:var(--nx-muted)] hover:text-[color:var(--nx-text)]' }}">
@@ -52,13 +52,13 @@
 
         <div class="space-y-6">
             @if(session('eventCreatedStatus'))
-                <div class="px-4 py-2.5 rounded-md bg-[rgba(47,158,68,.12)] border border-[rgba(47,158,68,.3)] text-[0.72rem] text-[color:var(--nx-success)] flex items-center gap-2">
+                <div class="px-4 py-2.5 rounded-md bg-[rgba(47,158,68,.12)] border border-[rgba(47,158,68,.3)] text-sm text-[color:var(--nx-success)] flex items-center gap-2">
                     @svg('heroicon-o-paper-airplane', 'w-4 h-4')
                     {{ session('eventCreatedStatus') }}
                 </div>
             @endif
             @if(session('eventCreatedError'))
-                <div class="px-4 py-2.5 rounded-md bg-[rgba(232,89,12,.12)] border border-[rgba(232,89,12,0.30)] text-[0.72rem] text-[color:var(--nx-warning)] flex items-center gap-2">
+                <div class="px-4 py-2.5 rounded-md bg-[rgba(232,89,12,.12)] border border-[rgba(232,89,12,0.30)] text-sm text-[color:var(--nx-warning)] flex items-center gap-2">
                     @svg('heroicon-o-exclamation-triangle', 'w-4 h-4')
                     {{ session('eventCreatedError') }}
                 </div>
@@ -82,7 +82,7 @@
                 <div class="flex flex-col gap-4">
                     @if($viewMode === 'list')
                     <div class="flex items-center gap-3 flex-wrap">
-                        <span class="text-[0.65rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] w-20 flex-shrink-0">
+                        <span class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)] w-20 flex-shrink-0">
                             Zeitraum
                         </span>
                         {{-- Dieselbe Schnellwahl wie die Zeitraum-Leiste in PausePlus und
@@ -102,7 +102,7 @@
                     @endif
 
                     <div class="flex items-center gap-3 flex-wrap {{ $viewMode === 'list' ? 'border-t border-[color:var(--nx-line)] pt-4' : '' }}">
-                        <span class="text-[0.65rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] w-20 flex-shrink-0">
+                        <span class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)] w-20 flex-shrink-0">
                             Suche
                         </span>
                         <div class="flex-1 min-w-[200px] relative">
@@ -252,12 +252,12 @@
                                    class="flex flex-col items-center justify-center px-5 py-3 bg-[color:var(--nx-bg)] min-w-[96px] text-center hover:bg-[color:var(--nx-hover)] no-underline">
                                     @if($dateDay)
                                         <span class="text-[1.5rem] font-bold text-[color:var(--nx-text)] leading-none">{{ $dateDay }}</span>
-                                        <span class="text-[0.6rem] font-semibold text-[color:var(--nx-muted)] mt-0.5 uppercase tracking-wider">{{ $dateMonth }} {{ $dateYear }}</span>
+                                        <span class="text-xs font-semibold text-[color:var(--nx-muted)] mt-0.5 uppercase tracking-wider">{{ $dateMonth }} {{ $dateYear }}</span>
                                         @if($endLabel)
-                                            <span class="text-[0.6rem] text-[color:var(--nx-muted)] mt-0.5 whitespace-nowrap">→ {{ $endLabel }}</span>
+                                            <span class="text-xs text-[color:var(--nx-muted)] mt-0.5 whitespace-nowrap">→ {{ $endLabel }}</span>
                                         @endif
                                     @else
-                                        <span class="text-[0.65rem] text-[color:var(--nx-muted)] italic">kein Datum</span>
+                                        <span class="text-xs text-[color:var(--nx-muted)] italic">kein Datum</span>
                                     @endif
                                 </a>
 
@@ -265,11 +265,11 @@
                                 <div class="flex-1 min-w-0 px-4 py-3 flex flex-col justify-center gap-0.5">
                                     <div class="flex items-center gap-2 flex-wrap">
                                         <a href="{{ route('events.show', ['slug' => $event->slug]) }}" wire:navigate
-                                           class="text-[0.6rem] font-mono font-bold text-[color:var(--nx-muted)] hover:text-[color:var(--nx-text)] no-underline">
+                                           class="text-xs font-mono font-bold text-[color:var(--nx-muted)] hover:text-[color:var(--nx-text)] no-underline">
                                             {{ $event->event_number }}
                                         </a>
                                         @if($event->event_type)
-                                            <span class="text-[0.55rem] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[color:var(--nx-bg)] text-[color:var(--nx-muted)]">{{ $event->event_type }}</span>
+                                            <span class="text-xs font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[color:var(--nx-bg)] text-[color:var(--nx-muted)]">{{ $event->event_type }}</span>
                                         @endif
                                     </div>
                                     <a href="{{ route('events.show', ['slug' => $event->slug]) }}" wire:navigate
@@ -297,7 +297,7 @@
                                                 : number_format($paxMin, 0, ',', '.') . '–' . number_format($paxMax, 0, ',', '.') . ' Pers.';
                                         }
                                     @endphp
-                                    <div class="flex items-center gap-3 text-[0.65rem] text-[color:var(--nx-muted)] flex-wrap">
+                                    <div class="flex items-center gap-3 text-xs text-[color:var(--nx-muted)] flex-wrap">
                                         @if($customerLabel)
                                             <span class="flex items-center gap-1">
                                                 @svg('heroicon-o-user', 'w-3 h-3')
@@ -335,13 +335,13 @@
                                      auch wenn sie leer ist: Vorher fielen Fortschritt und
                                      Preis weg, wenn es nichts zu zeigen gab - und jede
                                      Zeile fing an einer anderen Stelle an. --}}
-                                <div class="hidden md:flex w-48 shrink-0 flex-col justify-center gap-1 px-3 py-3">
+                                <div class="hidden md:flex w-56 shrink-0 flex-col justify-center gap-1 px-3 py-3">
                                     @if($mrTotal > 0)
                                         <div class="flex items-center gap-2">
                                             <div class="h-1 w-16 shrink-0 overflow-hidden rounded-full bg-[color:var(--nx-line)]">
                                                 <div class="h-full bg-[color:var(--nx-success)] transition-all" style="width: {{ ($mrDone / $mrTotal) * 100 }}%"></div>
                                             </div>
-                                            <span class="flex-1 truncate font-mono text-[0.6rem] text-[color:var(--nx-muted)]">
+                                            <span class="flex-1 truncate font-mono text-xs text-[color:var(--nx-muted)]">
                                                 {{ $mrDone }}/{{ $mrTotal }}@if($mrOpen > 0)<span class="font-semibold text-[color:var(--nx-danger)]"> · {{ $mrOpen }} offen</span>@endif
                                             </span>
                                         </div>
@@ -351,7 +351,7 @@
                                             <div class="h-1 w-16 shrink-0 overflow-hidden rounded-full bg-[color:var(--nx-line)]">
                                                 <div class="h-full {{ $potBar }} transition-all" style="width: {{ $potentialPct }}%"></div>
                                             </div>
-                                            <span class="flex-1 truncate font-mono text-[0.6rem] {{ $potText }}">
+                                            <span class="flex-1 truncate font-mono text-xs {{ $potText }}">
                                                 {{ $potentialPct }}%<span class="ml-1 text-[color:var(--nx-muted)]">Potenzial</span>
                                             </span>
                                         </div>
@@ -370,11 +370,11 @@
                                 {{-- Status, Datum, Aktionen - ebenfalls feste Breiten --}}
                                 <div class="flex shrink-0 items-center gap-3 px-4 py-3">
                                     <div class="flex w-28 justify-start">
-                                        <span class="whitespace-nowrap rounded-full px-2 py-0.5 text-[0.62rem] font-bold" style="{{ $sPille }}">
+                                        <span class="whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-bold" style="{{ $sPille }}">
                                             {{ $event->status ?: 'Option' }}
                                         </span>
                                     </div>
-                                    <span class="hidden w-16 text-right font-mono text-[0.58rem] tabular-nums text-[color:var(--nx-faint)] lg:block">
+                                    <span class="hidden w-16 text-right font-mono text-xs tabular-nums text-[color:var(--nx-faint)] lg:block">
                                         {{ $event->status_changed_at?->format('d.m.Y') }}
                                     </span>
                                     {{-- Der Pfeil steht immer da, auch ohne Felder - sonst ruecken
@@ -418,8 +418,8 @@
                                                 $cc = $colorClass[$color] ?? $colorClass['gray'];
                                             @endphp
                                             <div class="bg-[color:var(--nx-surface)] border rounded-md px-2.5 py-1.5" style="border-color: {{ $cc['dot'] }}40;">
-                                                <p class="text-[0.55rem] text-[color:var(--nx-muted)] m-0 mb-0.5 truncate" title="{{ $f->label }}">{{ $f->label }}</p>
-                                                <span class="text-[0.55rem] font-semibold px-1.5 py-0.5 rounded-full"
+                                                <p class="text-xs text-[color:var(--nx-muted)] m-0 mb-0.5 truncate" title="{{ $f->label }}">{{ $f->label }}</p>
+                                                <span class="text-xs font-semibold px-1.5 py-0.5 rounded-full"
                                                       style="background: {{ $cc['bg'] }}; color: {{ $cc['fg'] }};">{{ $val }}</span>
                                             </div>
                                         @endforeach
@@ -468,7 +468,7 @@
                      class="bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-lg overflow-hidden">
 
                     @if(session('eventMoved'))
-                        <div class="px-4 py-2 bg-[rgba(25,113,194,.12)] border-b border-[rgba(25,113,194,.25)] text-[0.7rem] text-[color:var(--nx-info)] flex items-center gap-2">
+                        <div class="px-4 py-2 bg-[rgba(25,113,194,.12)] border-b border-[rgba(25,113,194,.25)] text-sm text-[color:var(--nx-info)] flex items-center gap-2">
                             @svg('heroicon-o-information-circle', 'w-3.5 h-3.5')
                             {{ session('eventMoved') }}
                         </div>
@@ -490,7 +490,7 @@
                                 @svg('heroicon-o-chevron-right', 'w-3.5 h-3.5')
                             </button>
                             <button type="button" @click="goToday()"
-                                    class="px-3 py-1 border border-[color:var(--nx-line)] rounded-md bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] text-[0.65rem] font-semibold text-[color:var(--nx-muted)]">
+                                    class="px-3 py-1 border border-[color:var(--nx-line)] rounded-md bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] text-xs font-semibold text-[color:var(--nx-muted)]">
                                 Heute
                             </button>
                         </div>
@@ -502,7 +502,7 @@
                                     <button type="button"
                                             wire:click="setCalendarView('{{ $key }}')"
                                             @click="view = @js($key)"
-                                            class="px-2.5 py-1 rounded text-[0.65rem] font-semibold transition
+                                            class="px-2.5 py-1 rounded text-xs font-semibold transition
                                                    {{ $calendarView === $key
                                                        ? 'bg-[color:var(--nx-surface)] text-[color:var(--nx-text)] shadow-sm'
                                                        : 'text-[color:var(--nx-muted)] hover:text-[color:var(--nx-text)]' }}">
@@ -512,13 +512,13 @@
                             </div>
 
                             {{-- Color-Mode-Toggle --}}
-                            <div class="inline-flex items-center gap-1 text-[0.6rem] text-[color:var(--nx-muted)]">
+                            <div class="inline-flex items-center gap-1 text-xs text-[color:var(--nx-muted)]">
                                 <span class="uppercase tracking-wider font-bold">Farbe</span>
                                 <div class="inline-flex items-center bg-[color:var(--nx-bg)] border border-[color:var(--nx-line)] rounded-md p-0.5 gap-0.5">
                                     <button type="button"
                                             wire:click="setColorMode('status')"
                                             @click="colorMode = 'status'"
-                                            class="px-2 py-0.5 rounded text-[0.6rem] font-semibold transition
+                                            class="px-2 py-0.5 rounded text-xs font-semibold transition
                                                    {{ $colorMode === 'status'
                                                        ? 'bg-[color:var(--nx-surface)] text-[color:var(--nx-text)] shadow-sm'
                                                        : 'text-[color:var(--nx-muted)] hover:text-[color:var(--nx-text)]' }}">
@@ -527,7 +527,7 @@
                                     <button type="button"
                                             wire:click="setColorMode('type')"
                                             @click="colorMode = 'type'"
-                                            class="px-2 py-0.5 rounded text-[0.6rem] font-semibold transition
+                                            class="px-2 py-0.5 rounded text-xs font-semibold transition
                                                    {{ $colorMode === 'type'
                                                        ? 'bg-[color:var(--nx-surface)] text-[color:var(--nx-text)] shadow-sm'
                                                        : 'text-[color:var(--nx-muted)] hover:text-[color:var(--nx-text)]' }}">
@@ -536,10 +536,10 @@
                                 </div>
                             </div>
 
-                            <span class="text-[0.6rem] text-[color:var(--nx-muted)]">{{ count($calendarEvents) }} Veranstaltung{{ count($calendarEvents) === 1 ? '' : 'en' }}</span>
+                            <span class="text-xs text-[color:var(--nx-muted)]">{{ count($calendarEvents) }} Veranstaltung{{ count($calendarEvents) === 1 ? '' : 'en' }}</span>
 
                             <a href="{{ $icalUrl }}"
-                               class="inline-flex items-center gap-1 px-2.5 py-1 border border-[color:var(--nx-line)] rounded-md bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] text-[0.62rem] font-semibold text-[color:var(--nx-muted)] no-underline"
+                               class="inline-flex items-center gap-1 px-2.5 py-1 border border-[color:var(--nx-line)] rounded-md bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] text-xs font-semibold text-[color:var(--nx-muted)] no-underline"
                                title="Als iCal/ICS-Datei herunterladen">
                                 @svg('heroicon-o-arrow-down-tray', 'w-3.5 h-3.5')
                                 iCal
@@ -551,7 +551,7 @@
                     <div x-show="view === 'month'">
                         <div class="grid grid-cols-7 border-b border-[color:var(--nx-line)] bg-[color:var(--nx-bg)]">
                             <template x-for="d in ['Mo','Di','Mi','Do','Fr','Sa','So']" :key="d">
-                                <div class="px-2 py-1.5 text-center text-[0.6rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)]"
+                                <div class="px-2 py-1.5 text-center text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)]"
                                      x-text="d"></div>
                             </template>
                         </div>
@@ -564,7 +564,7 @@
                                      @drop.prevent="onDropEvent($event, cell.date)"
                                      :style="dragOverDay === cell.date ? 'outline: 2px dashed var(--nx-info); outline-offset: -2px;' : ''">
                                     <div class="flex items-center justify-between mb-1">
-                                        <span class="text-[0.65rem]"
+                                        <span class="text-xs"
                                               :class="cell.isToday
                                                   ? 'font-bold text-[color:var(--nx-info)]'
                                                   : (cell.isCurrentMonth ? 'font-medium text-[color:var(--nx-text)]' : 'text-[color:var(--nx-faint)]')"
@@ -576,7 +576,7 @@
                                                  @dragstart="onDragStart($event, ev)"
                                                  @dragend="onDragEnd()"
                                                  @click="onPillClick($event, ev)"
-                                                 class="px-1.5 py-0.5 rounded text-[0.55rem] font-semibold truncate border-l-[3px] transition hover:opacity-80 cursor-grab active:cursor-grabbing select-none"
+                                                 class="px-1.5 py-0.5 rounded text-xs font-semibold truncate border-l-[3px] transition hover:opacity-80 cursor-grab active:cursor-grabbing select-none"
                                                  :style="eventStyle(ev)"
                                                  :title="eventTooltip(ev)">
                                                 <span x-show="ev.is_highlight" class="mr-0.5">⭐</span><span x-text="ev.name"></span>
@@ -592,9 +592,9 @@
                     <div x-show="view === 'week'">
                         <div class="grid grid-cols-7 border-b border-[color:var(--nx-line)] bg-[color:var(--nx-bg)]">
                             <template x-for="cell in weekCells" :key="cell.date">
-                                <div class="px-2 py-1.5 text-center text-[0.6rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)]">
+                                <div class="px-2 py-1.5 text-center text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)]">
                                     <div x-text="cell.dow"></div>
-                                    <div class="text-[0.7rem] mt-0.5"
+                                    <div class="text-sm mt-0.5"
                                          :class="cell.isToday ? 'text-[color:var(--nx-info)]' : 'text-[color:var(--nx-text)]'"
                                          x-text="cell.day"></div>
                                 </div>
@@ -614,18 +614,18 @@
                                                  @dragstart="onDragStart($event, ev)"
                                                  @dragend="onDragEnd()"
                                                  @click="onPillClick($event, ev)"
-                                                 class="px-2 py-1 rounded text-[0.62rem] font-semibold border-l-[3px] transition hover:opacity-80 cursor-grab active:cursor-grabbing select-none"
+                                                 class="px-2 py-1 rounded text-xs font-semibold border-l-[3px] transition hover:opacity-80 cursor-grab active:cursor-grabbing select-none"
                                                  :style="eventStyle(ev)"
                                                  :title="eventTooltip(ev)">
                                                 <div class="flex items-center gap-1">
                                                     <span x-show="ev.is_highlight">⭐</span>
-                                                    <span x-text="ev.event_number" class="text-[0.55rem] opacity-70 font-mono"></span>
+                                                    <span x-text="ev.event_number" class="text-xs opacity-70 font-mono"></span>
                                                 </div>
                                                 <div x-text="ev.name" class="truncate"></div>
-                                                <div x-show="ev.customer" x-text="ev.customer" class="text-[0.55rem] opacity-75 truncate"></div>
+                                                <div x-show="ev.customer" x-text="ev.customer" class="text-xs opacity-75 truncate"></div>
                                             </div>
                                         </template>
-                                        <div x-show="cell.events.length === 0" class="text-[0.55rem] text-[color:var(--nx-faint)] text-center pt-4">—</div>
+                                        <div x-show="cell.events.length === 0" class="text-xs text-[color:var(--nx-faint)] text-center pt-4">—</div>
                                     </div>
                                 </div>
                             </template>
@@ -649,10 +649,10 @@
                                     <div class="flex items-center justify-between gap-3 flex-wrap">
                                         <div class="flex items-center gap-2">
                                             <span x-show="ev.is_highlight" class="text-[color:var(--nx-warning)]">⭐</span>
-                                            <span class="font-mono text-[0.65rem] opacity-75" x-text="ev.event_number"></span>
+                                            <span class="font-mono text-xs opacity-75" x-text="ev.event_number"></span>
                                             <span class="text-[0.85rem] font-bold" x-text="ev.name"></span>
                                         </div>
-                                        <div class="flex items-center gap-2 text-[0.65rem] opacity-80">
+                                        <div class="flex items-center gap-2 text-xs opacity-80">
                                             <span x-show="ev.customer" x-text="ev.customer"></span>
                                             <span x-show="ev.location" class="px-1.5 py-0.5 rounded bg-white/40" x-text="ev.location"></span>
                                             <span class="px-1.5 py-0.5 rounded bg-white/40 font-semibold" x-text="ev.status"></span>
@@ -672,7 +672,7 @@
                         </template>
                         <template x-for="grp in agendaGroups" :key="grp.date">
                             <div class="px-4 py-3">
-                                <div class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] mb-2"
+                                <div class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)] mb-2"
                                      x-text="grp.label"></div>
                                 <div class="flex flex-col gap-1">
                                     <template x-for="ev in grp.events" :key="ev.id + '-' + grp.date">
@@ -682,10 +682,10 @@
                                            :style="eventStyle(ev)"
                                            :title="eventTooltip(ev)">
                                             <span x-show="ev.is_highlight">⭐</span>
-                                            <span class="font-mono text-[0.6rem] opacity-70" x-text="ev.event_number"></span>
-                                            <span class="text-[0.72rem] font-bold flex-1 truncate" x-text="ev.name"></span>
-                                            <span x-show="ev.customer" class="text-[0.6rem] opacity-75 truncate max-w-[180px]" x-text="ev.customer"></span>
-                                            <span class="text-[0.55rem] font-semibold px-1.5 py-0.5 rounded bg-white/60" x-text="ev.status"></span>
+                                            <span class="font-mono text-xs opacity-70" x-text="ev.event_number"></span>
+                                            <span class="text-sm font-bold flex-1 truncate" x-text="ev.name"></span>
+                                            <span x-show="ev.customer" class="text-xs opacity-75 truncate max-w-[180px]" x-text="ev.customer"></span>
+                                            <span class="text-xs font-semibold px-1.5 py-0.5 rounded bg-white/60" x-text="ev.status"></span>
                                         </a>
                                     </template>
                                 </div>
@@ -722,7 +722,7 @@
                                 </div>
                                 <div class="flex-1 min-w-0">
                                     <h3 class="text-[0.9rem] font-bold text-[color:var(--nx-text)] m-0 truncate">Veranstaltung verschieben</h3>
-                                    <p class="text-[0.65rem] text-[color:var(--nx-muted)] m-0 truncate" x-text="pendingMove?.eventName + (pendingMove?.customer ? ' · ' + pendingMove?.customer : '')"></p>
+                                    <p class="text-xs text-[color:var(--nx-muted)] m-0 truncate" x-text="pendingMove?.eventName + (pendingMove?.customer ? ' · ' + pendingMove?.customer : '')"></p>
                                 </div>
                                 <button @click="cancelMove()" type="button"
                                         class="text-[color:var(--nx-faint)] hover:text-[color:var(--nx-text)] p-1 -mr-1"
@@ -735,24 +735,24 @@
                             <div class="px-5 py-4">
                                 <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
                                     <div class="rounded-lg border border-[color:var(--nx-line)] bg-[color:var(--nx-bg)] px-3 py-2">
-                                        <div class="text-[0.55rem] font-bold uppercase tracking-wider text-[color:var(--nx-faint)]">Bisher</div>
+                                        <div class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-faint)]">Bisher</div>
                                         <div class="text-[0.78rem] font-semibold text-[color:var(--nx-text)] mt-0.5" x-text="formatDateDE(pendingMove?.oldDate)"></div>
                                     </div>
                                     <div class="text-[color:var(--nx-faint)]">
                                         @svg('heroicon-o-arrow-right', 'w-4 h-4')
                                     </div>
                                     <div class="rounded-lg border border-[rgba(25,113,194,.25)] bg-[rgba(25,113,194,.12)] px-3 py-2">
-                                        <div class="text-[0.55rem] font-bold uppercase tracking-wider text-[color:var(--nx-info)]">Neu</div>
+                                        <div class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-info)]">Neu</div>
                                         <div class="text-[0.78rem] font-semibold text-[color:var(--nx-info)] mt-0.5" x-text="formatDateDE(pendingMove?.newDate)"></div>
                                     </div>
                                 </div>
 
                                 <div class="mt-3 flex items-center justify-center">
-                                    <span class="text-[0.62rem] font-semibold px-2 py-0.5 rounded-full bg-[rgba(25,113,194,.12)] text-[color:var(--nx-info)]"
+                                    <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-[rgba(25,113,194,.12)] text-[color:var(--nx-info)]"
                                           x-text="(pendingMove?.offsetDays > 0 ? '+' : '') + pendingMove?.offsetDays + ' Tag' + (Math.abs(pendingMove?.offsetDays) === 1 ? '' : 'e')"></span>
                                 </div>
 
-                                <div class="mt-4 rounded-md bg-[rgba(232,89,12,.12)] border border-[rgba(232,89,12,0.30)] px-3 py-2 text-[0.65rem] text-[color:var(--nx-warning)] flex items-start gap-2">
+                                <div class="mt-4 rounded-md bg-[rgba(232,89,12,.12)] border border-[rgba(232,89,12,0.30)] px-3 py-2 text-xs text-[color:var(--nx-warning)] flex items-start gap-2">
                                     @svg('heroicon-o-information-circle', 'w-3.5 h-3.5 flex-shrink-0 mt-0.5')
                                     <div>
                                         Alle <span class="font-semibold">Event-Tage</span>, <span class="font-semibold">Raumbuchungen</span> und
@@ -765,11 +765,11 @@
                             {{-- Footer --}}
                             <div class="px-5 py-3 border-t border-[color:var(--nx-line)] bg-[color:var(--nx-bg)] flex items-center justify-end gap-2">
                                 <button type="button" @click="cancelMove()"
-                                        class="px-3 py-1.5 rounded-md border border-[color:var(--nx-line)] bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] text-[0.7rem] font-semibold text-[color:var(--nx-muted)] transition">
+                                        class="px-3 py-1.5 rounded-md border border-[color:var(--nx-line)] bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] text-sm font-semibold text-[color:var(--nx-muted)] transition">
                                     Abbrechen
                                 </button>
                                 <button type="button" @click="confirmMove()"
-                                        class="px-3 py-1.5 rounded-md bg-[color:var(--nx-accent)] hover:bg-[color:var(--nx-accent-hover)] text-[0.7rem] font-semibold text-[color:var(--nx-on-accent)] transition shadow-sm flex items-center gap-1.5">
+                                        class="px-3 py-1.5 rounded-md bg-[color:var(--nx-accent)] hover:bg-[color:var(--nx-accent-hover)] text-sm font-semibold text-[color:var(--nx-on-accent)] transition shadow-sm flex items-center gap-1.5">
                                     @svg('heroicon-o-check', 'w-3.5 h-3.5')
                                     Verschieben
                                 </button>
@@ -793,13 +793,13 @@
                         <h3 class="text-xs font-semibold text-[color:var(--nx-muted)] m-0">Basis</h3>
                     </div>
                     <div>
-                        <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Name der Veranstaltung *</label>
+                        <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Name der Veranstaltung *</label>
                         <input wire:model="name" type="text" placeholder="z.B. Sommer-Gala 2026"
                                class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
-                        @error('name') <p class="mt-1 text-[0.62rem] text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
+                        @error('name') <p class="mt-1 text-xs text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
                     </div>
                     <div>
-                        <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Kunde</label>
+                        <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Kunde</label>
                         @php $sc = $crmSlots['customer'] ?? []; @endphp
                         @include('events::partials.crm-company-picker', [
                             'slot'          => 'customer',
@@ -822,23 +822,23 @@
                     </div>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Wunschdatum (Start) *</label>
+                            <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Wunschdatum (Start) *</label>
                             <input wire:model.blur="start_date" type="date"
                                    class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
-                            @error('start_date') <p class="mt-1 text-[0.62rem] text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
+                            @error('start_date') <p class="mt-1 text-xs text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
                         </div>
                         <div>
-                            <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Ende</label>
+                            <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Ende</label>
                             <input wire:model="end_date" type="date"
                                    class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
-                            @error('end_date') <p class="mt-1 text-[0.62rem] text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
+                            @error('end_date') <p class="mt-1 text-xs text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
                         </div>
                     </div>
                     <div>
-                        <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Personenzahl (vorbefüllt für alle Tage)</label>
+                        <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Personenzahl (vorbefüllt für alle Tage)</label>
                         <input wire:model="default_pax" type="text" placeholder="z.B. 120 oder 100 – 150"
                                class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
-                        <p class="mt-1 text-[0.58rem] text-[color:var(--nx-muted)]">Wird auf jeden Event-Tag in „Personen von/bis" übernommen — kann später pro Tag angepasst werden.</p>
+                        <p class="mt-1 text-xs text-[color:var(--nx-muted)]">Wird auf jeden Event-Tag in „Personen von/bis" übernommen — kann später pro Tag angepasst werden.</p>
                     </div>
                 </section>
 
@@ -850,7 +850,7 @@
                     </div>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Anlass-Typ</label>
+                            <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Anlass-Typ</label>
                             <input wire:model="event_type" type="text" list="evt-create-types"
                                    placeholder="z.B. Hochzeit"
                                    class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
@@ -861,7 +861,7 @@
                             </datalist>
                         </div>
                         <div>
-                            <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Verantwortlich</label>
+                            <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Verantwortlich</label>
                             <input wire:model="responsible" type="text" list="evt-create-resps"
                                    placeholder="Projektleiter"
                                    class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
@@ -873,7 +873,7 @@
                         </div>
                     </div>
                     <div>
-                        <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Status</label>
+                        <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Status</label>
                         @include('events::partials.auswahl', [
                             'model'   => 'status',
                             'label'   => 'Status wählen',
@@ -893,17 +893,17 @@
                     </div>
                     <div class="grid grid-cols-[1fr_120px_1fr] gap-3">
                         <div>
-                            <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Eingangsdatum</label>
+                            <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Eingangsdatum</label>
                             <input wire:model="inquiry_date" type="date"
                                    class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                         </div>
                         <div>
-                            <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Uhrzeit</label>
+                            <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Uhrzeit</label>
                             <input wire:model="inquiry_time" type="time"
                                    class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                         </div>
                         <div>
-                            <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Potenzial</label>
+                            <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Potenzial</label>
                             @include('events::partials.auswahl', [
                                 'model'   => 'potential',
                                 'label'   => '— offen —',
@@ -915,12 +915,12 @@
                     </div>
                     <div class="grid grid-cols-[160px_1fr] gap-3">
                         <div>
-                            <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Wiedervorlage</label>
+                            <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Wiedervorlage</label>
                             <input wire:model="follow_up_date" type="date"
                                    class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                         </div>
                         <div>
-                            <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Notiz zum Erstkontakt</label>
+                            <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Notiz zum Erstkontakt</label>
                             <input wire:model="follow_up_note" type="text"
                                    placeholder="z.B. Telefonat mit Frau Müller, Budget ca. 8 k€, möchte Buffet"
                                    class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
@@ -939,18 +939,18 @@
                                class="mt-0.5 h-4 w-4 rounded border-[color:var(--nx-line)] text-[color:var(--nx-accent)] focus:ring-[color:var(--nx-accent)]">
                         <span class="flex-1">
                             <span class="block text-xs font-semibold text-[color:var(--nx-text)]">Erstinfo direkt nach Anlage versenden</span>
-                            <span class="block mt-0.5 text-[0.62rem] text-[color:var(--nx-muted)]">
+                            <span class="block mt-0.5 text-xs text-[color:var(--nx-muted)]">
                                 Schickt automatisch eine personalisierte Info-Mail an den Interessenten — basierend auf der in den Einstellungen hinterlegten Dokumentvorlage. Voraussetzung: Vorlage und Email-Channel sind im Settings-Tab „Angebots-Optionen" gepflegt.
                             </span>
                         </span>
                     </label>
                     @if($send_initial_info)
                         <div>
-                            <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Empfänger-Mail *</label>
+                            <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Empfänger-Mail *</label>
                             <input wire:model="initial_info_to" type="email"
                                    placeholder="kunde@beispiel.de"
                                    class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
-                            @error('initial_info_to') <p class="mt-1 text-[0.62rem] text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
+                            @error('initial_info_to') <p class="mt-1 text-xs text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
                         </div>
                     @endif
                 </section>

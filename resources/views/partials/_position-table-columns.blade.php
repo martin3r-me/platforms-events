@@ -12,7 +12,7 @@
 @php
     $mode = $mode ?? 'quote';
     $isQuote = $mode === 'quote';
-    $thBase = 'py-1.5 px-1 text-[0.55rem] font-semibold text-[color:var(--nx-muted)] uppercase tracking-wider';
+    $thBase = 'py-1.5 px-1 text-[10px] font-semibold text-[color:var(--nx-muted)] uppercase tracking-wider';
 @endphp
 <colgroup>
     <col style="width: 8px;">      {{-- Handle --}}

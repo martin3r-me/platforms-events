@@ -49,7 +49,7 @@
     @if($notes->isEmpty())
         <div class="flex flex-col items-center justify-center py-5 border border-dashed border-[color:var(--nx-line)] rounded-lg bg-[color:var(--nx-surface)]">
             @svg('heroicon-o-document-text', 'w-5 h-5 text-[color:var(--nx-faint)] mb-1')
-            <p class="text-[0.62rem] text-[color:var(--nx-faint)] m-0">{{ $emptyLabel }}</p>
+            <p class="text-xs text-[color:var(--nx-faint)] m-0">{{ $emptyLabel }}</p>
         </div>
     @else
         <div class="space-y-1 max-h-60 overflow-y-auto">
@@ -62,12 +62,12 @@
                      x-data="{ editing: false, text: @js($note->text) }">
                     <div class="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 shadow-sm"
                          style="background: {{ $avatarColor($noteUser) }}">
-                        <span class="text-[0.58rem] font-bold text-[color:var(--nx-on-accent)]">{{ $initials($noteUser) }}</span>
+                        <span class="text-xs font-bold text-[color:var(--nx-on-accent)]">{{ $initials($noteUser) }}</span>
                     </div>
                     <div class="flex-1 min-w-0">
                         <div class="flex items-center gap-1.5 mb-0.5">
-                            <span class="text-[0.68rem] font-semibold text-[color:var(--nx-text)]">{{ $noteUser }}</span>
-                            <span class="text-[0.55rem] text-[color:var(--nx-muted)] bg-[color:var(--nx-bg)] rounded-full px-1.5 py-0.5 font-mono">
+                            <span class="text-sm font-semibold text-[color:var(--nx-text)]">{{ $noteUser }}</span>
+                            <span class="text-xs text-[color:var(--nx-muted)] bg-[color:var(--nx-bg)] rounded-full px-1.5 py-0.5 font-mono">
                                 {{ $note->created_at->format('d.m.Y · H:i') }}h
                             </span>
                             @if($canEdit)
@@ -93,11 +93,11 @@
                                 </div>
                             @endif
                         </div>
-                        <p x-show="!editing" class="text-[0.7rem] text-[color:var(--nx-text)] whitespace-pre-wrap leading-snug m-0">{{ $note->text }}</p>
+                        <p x-show="!editing" class="text-sm text-[color:var(--nx-text)] whitespace-pre-wrap leading-snug m-0">{{ $note->text }}</p>
                         @if($canEdit)
                             <textarea x-show="editing" x-cloak x-model="text" rows="3"
                                       @keydown.ctrl.enter.prevent="$wire.updateInlineNote(@js($note->uuid), text); editing = false"
-                                      class="w-full border border-[color:var(--nx-accent)] rounded-md px-2 py-1.5 text-[0.7rem] focus:outline-none focus:ring-2 focus:ring-[color:var(--nx-accent)]"></textarea>
+                                      class="w-full border border-[color:var(--nx-accent)] rounded-md px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-[color:var(--nx-accent)]"></textarea>
                         @endif
                     </div>
                 </div>
@@ -109,19 +109,19 @@
     <div class="flex items-start gap-2 bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-lg p-2">
         <div class="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 shadow-sm mt-0.5"
              style="background: {{ $avatarColor($currentUserName) }}">
-            <span class="text-[0.58rem] font-bold text-[color:var(--nx-on-accent)]">{{ $initials($currentUserName) }}</span>
+            <span class="text-xs font-bold text-[color:var(--nx-on-accent)]">{{ $initials($currentUserName) }}</span>
         </div>
         <div class="flex-1 min-w-0">
             <textarea x-model="newText" rows="2" placeholder="{{ $placeholderLabel }}"
                       @keydown.ctrl.enter.prevent="if (newText.trim()) { $wire.addInlineNote('{{ $type }}', newText); newText = ''; }"
-                      class="w-full border-0 bg-transparent resize-none text-[0.7rem] focus:outline-none placeholder:text-[color:var(--nx-faint)] leading-snug"></textarea>
-            <p class="text-[0.52rem] text-[color:var(--nx-faint)] m-0 mt-1">Strg+Enter zum Speichern</p>
+                      class="w-full border-0 bg-transparent resize-none text-sm focus:outline-none placeholder:text-[color:var(--nx-faint)] leading-snug"></textarea>
+            <p class="text-xs text-[color:var(--nx-faint)] m-0 mt-1">Strg+Enter zum Speichern</p>
         </div>
         <button type="button"
                 @click="if (newText.trim()) { $wire.addInlineNote('{{ $type }}', newText); newText = ''; }"
                 :disabled="!newText.trim()"
                 :class="newText.trim() ? '{{ $btnColor }} text-[color:var(--nx-on-accent)]' : 'bg-[color:var(--nx-line)] text-[color:var(--nx-faint)] cursor-not-allowed'"
-                class="px-3 py-1.5 rounded-md text-[0.65rem] font-semibold transition flex-shrink-0">
+                class="px-3 py-1.5 rounded-md text-xs font-semibold transition flex-shrink-0">
             Speichern
         </button>
     </div>

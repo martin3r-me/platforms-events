@@ -53,12 +53,12 @@
                                 @php $expired = $b->option_until->toDateString() < $resubToday; @endphp
                                 <a href="{{ route('events.show', ['slug' => $b->event->slug]) }}?tab=buchungen" wire:navigate
                                    class="flex items-center gap-2 py-1.5 border-b border-[color:var(--nx-line)] last:border-0 no-underline hover:bg-[color:var(--nx-hover)] rounded px-1 -mx-1">
-                                    <span class="text-[0.62rem] font-mono font-bold {{ $expired ? 'text-[color:var(--nx-danger)]' : 'text-[color:var(--nx-warning)]' }} w-14 flex-shrink-0">
+                                    <span class="text-xs font-mono font-bold {{ $expired ? 'text-[color:var(--nx-danger)]' : 'text-[color:var(--nx-warning)]' }} w-14 flex-shrink-0">
                                         {{ $b->option_until->format('d.m.') }}
                                     </span>
-                                    <span class="text-[0.62rem] font-mono font-bold text-[color:var(--nx-text)] flex-shrink-0">{{ $b->location?->kuerzel ?: $b->raum ?: '—' }}</span>
-                                    <span class="text-[0.62rem] text-[color:var(--nx-muted)] truncate flex-1">{{ $b->event->name ?: $b->event->event_number }}</span>
-                                    <span class="text-[0.55rem] font-bold px-1.5 py-0.5 rounded-full flex-shrink-0 {{ $expired ? 'bg-[rgba(224,49,49,.12)] text-[color:var(--nx-danger)]' : 'bg-[rgba(232,89,12,.12)] text-[color:var(--nx-warning)]' }}">
+                                    <span class="text-xs font-mono font-bold text-[color:var(--nx-text)] flex-shrink-0">{{ $b->location?->kuerzel ?: $b->raum ?: '—' }}</span>
+                                    <span class="text-xs text-[color:var(--nx-muted)] truncate flex-1">{{ $b->event->name ?: $b->event->event_number }}</span>
+                                    <span class="text-xs font-bold px-1.5 py-0.5 rounded-full flex-shrink-0 {{ $expired ? 'bg-[rgba(224,49,49,.12)] text-[color:var(--nx-danger)]' : 'bg-[rgba(232,89,12,.12)] text-[color:var(--nx-warning)]' }}">
                                         {{ $expired ? 'abgelaufen' : $b->optionsrang }}
                                     </span>
                                 </a>
@@ -79,13 +79,13 @@
                                 @php $expired = $e->follow_up_date->toDateString() < $resubToday; @endphp
                                 <a href="{{ route('events.show', ['slug' => $e->slug]) }}" wire:navigate
                                    class="flex items-center gap-2 py-1.5 border-b border-[color:var(--nx-line)] last:border-0 no-underline hover:bg-[color:var(--nx-hover)] rounded px-1 -mx-1">
-                                    <span class="text-[0.62rem] font-mono font-bold {{ $expired ? 'text-[color:var(--nx-danger)]' : 'text-[color:var(--nx-warning)]' }} w-14 flex-shrink-0">
+                                    <span class="text-xs font-mono font-bold {{ $expired ? 'text-[color:var(--nx-danger)]' : 'text-[color:var(--nx-warning)]' }} w-14 flex-shrink-0">
                                         {{ $e->follow_up_date->format('d.m.') }}
                                     </span>
-                                    <span class="text-[0.62rem] text-[color:var(--nx-text)] font-semibold truncate flex-1"
+                                    <span class="text-xs text-[color:var(--nx-text)] font-semibold truncate flex-1"
                                           title="{{ $e->follow_up_note }}">{{ $e->name ?: $e->event_number }}</span>
                                     @if($e->follow_up_note)
-                                        <span class="text-[0.58rem] text-[color:var(--nx-muted)] truncate max-w-[40%]">{{ $e->follow_up_note }}</span>
+                                        <span class="text-xs text-[color:var(--nx-muted)] truncate max-w-[40%]">{{ $e->follow_up_note }}</span>
                                     @endif
                                 </a>
                             @empty
@@ -105,11 +105,11 @@
                                 @php $expired = $q->valid_until->toDateString() < $resubToday; @endphp
                                 <a href="{{ route('events.show', ['slug' => $q->event->slug]) }}?tab=angebote" wire:navigate
                                    class="flex items-center gap-2 py-1.5 border-b border-[color:var(--nx-line)] last:border-0 no-underline hover:bg-[color:var(--nx-hover)] rounded px-1 -mx-1">
-                                    <span class="text-[0.62rem] font-mono font-bold {{ $expired ? 'text-[color:var(--nx-danger)]' : 'text-[color:var(--nx-warning)]' }} w-14 flex-shrink-0">
+                                    <span class="text-xs font-mono font-bold {{ $expired ? 'text-[color:var(--nx-danger)]' : 'text-[color:var(--nx-warning)]' }} w-14 flex-shrink-0">
                                         {{ $q->valid_until->format('d.m.') }}
                                     </span>
-                                    <span class="text-[0.62rem] text-[color:var(--nx-text)] font-semibold truncate flex-1">{{ $q->event->name ?: $q->event->event_number }}</span>
-                                    <span class="text-[0.55rem] font-bold px-1.5 py-0.5 rounded-full flex-shrink-0 {{ $expired ? 'bg-[rgba(224,49,49,.12)] text-[color:var(--nx-danger)]' : 'bg-[rgba(25,113,194,.12)] text-[color:var(--nx-info)]' }}">
+                                    <span class="text-xs text-[color:var(--nx-text)] font-semibold truncate flex-1">{{ $q->event->name ?: $q->event->event_number }}</span>
+                                    <span class="text-xs font-bold px-1.5 py-0.5 rounded-full flex-shrink-0 {{ $expired ? 'bg-[rgba(224,49,49,.12)] text-[color:var(--nx-danger)]' : 'bg-[rgba(25,113,194,.12)] text-[color:var(--nx-info)]' }}">
                                         {{ $expired ? 'abgelaufen' : 'versendet' }}
                                     </span>
                                 </a>

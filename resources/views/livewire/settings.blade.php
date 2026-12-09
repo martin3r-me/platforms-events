@@ -155,9 +155,9 @@
                                         <button type="button"
                                                 wire:click="toggleBeverageModeFlag({{ $i }}, 'hide_unit_price')"
                                                 title="Einzelpreis im Angebot ausblenden"
-                                                class="flex items-center gap-1.5 px-2 py-1 rounded-md border text-[0.62rem] font-semibold cursor-pointer
+                                                class="flex items-center gap-1.5 px-2 py-1 rounded-md border text-xs font-semibold cursor-pointer
                                                        {{ $hideUnit ? 'bg-[rgba(232,89,12,.12)] border-[rgba(232,89,12,0.30)] text-[color:var(--nx-warning)]' : 'bg-[color:var(--nx-surface)] border-[color:var(--nx-line)] text-[color:var(--nx-muted)] hover:bg-[color:var(--nx-hover)]' }}">
-                                            <span class="w-3 h-3 rounded-full flex items-center justify-center text-[color:var(--nx-on-accent)] text-[0.5rem]
+                                            <span class="w-3 h-3 rounded-full flex items-center justify-center text-[color:var(--nx-on-accent)] text-xs
                                                          {{ $hideUnit ? 'bg-[color:var(--nx-warning)]' : 'bg-[color:var(--nx-line)]' }}">
                                                 @if($hideUnit) ✓ @endif
                                             </span>
@@ -166,16 +166,16 @@
                                         <button type="button"
                                                 wire:click="toggleBeverageModeFlag({{ $i }}, 'hide_total_price')"
                                                 title="Gesamtpreis im Angebot ausblenden"
-                                                class="flex items-center gap-1.5 px-2 py-1 rounded-md border text-[0.62rem] font-semibold cursor-pointer
+                                                class="flex items-center gap-1.5 px-2 py-1 rounded-md border text-xs font-semibold cursor-pointer
                                                        {{ $hideTotal ? 'bg-[rgba(232,89,12,.12)] border-[rgba(232,89,12,0.30)] text-[color:var(--nx-warning)]' : 'bg-[color:var(--nx-surface)] border-[color:var(--nx-line)] text-[color:var(--nx-muted)] hover:bg-[color:var(--nx-hover)]' }}">
-                                            <span class="w-3 h-3 rounded-full flex items-center justify-center text-[color:var(--nx-on-accent)] text-[0.5rem]
+                                            <span class="w-3 h-3 rounded-full flex items-center justify-center text-[color:var(--nx-on-accent)] text-xs
                                                          {{ $hideTotal ? 'bg-[color:var(--nx-warning)]' : 'bg-[color:var(--nx-line)]' }}">
                                                 @if($hideTotal) ✓ @endif
                                             </span>
                                             Gesamtpreis aus
                                         </button>
                                         @if($excludes)
-                                            <span class="text-[0.55rem] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[rgba(224,49,49,.12)] border border-[rgba(224,49,49,.3)] text-[color:var(--nx-danger)]"
+                                            <span class="text-xs font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[rgba(224,49,49,.12)] border border-[rgba(224,49,49,.3)] text-[color:var(--nx-danger)]"
                                                   title="Position fließt nicht in die Angebots-Summe ein.">
                                                 ohne Summe
                                             </span>
@@ -217,7 +217,7 @@
                                    class="mt-0.5 h-4 w-4 rounded border-[color:var(--nx-line)] text-[color:var(--nx-accent)] focus:ring-[color:var(--nx-accent)]">
                             <span class="flex-1">
                                 <span class="block text-xs font-semibold text-[color:var(--nx-text)]">Raumgrundrisse standardmaessig ans Angebot anhaengen</span>
-                                <span class="block mt-0.5 text-[0.7rem] text-[color:var(--nx-muted)]">
+                                <span class="block mt-0.5 text-sm text-[color:var(--nx-muted)]">
                                     Wenn aktiviert, werden bei neuen Angeboten die Grundrisse der gebuchten Raeume automatisch in das Angebots-PDF und in den oeffentlichen Einsichtslink aufgenommen. Der Projektleiter kann das pro Angebot ein- oder ausschalten.
                                 </span>
                             </span>
@@ -226,7 +226,7 @@
                         <div class="flex items-start gap-3 border-t border-[color:var(--nx-line)] pt-4">
                             <div class="flex-1">
                                 <label for="quote-validity-days" class="block text-xs font-semibold text-[color:var(--nx-text)]">Standard-Gültigkeitsdauer für Angebote (Tage)</label>
-                                <p class="mt-0.5 text-[0.7rem] text-[color:var(--nx-muted)]">
+                                <p class="mt-0.5 text-sm text-[color:var(--nx-muted)]">
                                     Wird bei jedem neu erstellten Angebot automatisch in „gültig bis …" eingetragen (Erstellungsdatum + N Tage). Der Projektleiter kann den Wert am einzelnen Angebot weiterhin überschreiben.
                                 </p>
                             </div>
@@ -247,7 +247,7 @@
                                    class="mt-0.5 h-4 w-4 rounded border-[color:var(--nx-line)] text-[color:var(--nx-accent)] focus:ring-[color:var(--nx-accent)]">
                             <span class="flex-1">
                                 <span class="block text-xs font-semibold text-[color:var(--nx-text)]">Automatischer Erstinfo-Versand aktivieren</span>
-                                <span class="block mt-0.5 text-[0.7rem] text-[color:var(--nx-muted)]">
+                                <span class="block mt-0.5 text-sm text-[color:var(--nx-muted)]">
                                     Wenn aktiv, schlägt das Erstkontakt-Formular vor, die Erstinfo direkt nach Anlage zu versenden. Pro Veranstaltung kann das übersteuert werden.
                                 </span>
                             </span>
@@ -263,7 +263,7 @@
                                         <option value="{{ $tpl->id }}">{{ $tpl->label }}</option>
                                     @endforeach
                                 </select>
-                                <p class="mt-1 text-[0.6rem] text-[color:var(--nx-muted)]">
+                                <p class="mt-1 text-xs text-[color:var(--nx-muted)]">
                                     Vorlagen werden im Tab „Dokumentvorlagen" gepflegt. Platzhalter wie <code class="bg-[color:var(--nx-bg)] px-1 rounded">{EVENT_NAME}</code> werden beim Versand ersetzt.
                                 </p>
                             </div>
@@ -277,9 +277,9 @@
                                     @endforeach
                                 </select>
                                 @if($commsChannels->isEmpty())
-                                    <p class="mt-1 text-[0.6rem] text-[color:var(--nx-warning)]">Kein Email-Channel im CRM gefunden. Bitte zuerst im CRM-Modul einen Postmark-Channel anlegen.</p>
+                                    <p class="mt-1 text-xs text-[color:var(--nx-warning)]">Kein Email-Channel im CRM gefunden. Bitte zuerst im CRM-Modul einen Postmark-Channel anlegen.</p>
                                 @else
-                                    <p class="mt-1 text-[0.6rem] text-[color:var(--nx-muted)]">Über diesen Channel wird der echte Mail-Versand abgewickelt.</p>
+                                    <p class="mt-1 text-xs text-[color:var(--nx-muted)]">Über diesen Channel wird der echte Mail-Versand abgewickelt.</p>
                                 @endif
                             </div>
                         </div>
@@ -289,7 +289,7 @@
                             <input wire:model.live.debounce.500ms="initialInfoSubject" type="text"
                                    placeholder="{{ \Platform\Events\Services\SettingsService::INITIAL_INFO_DEFAULT_SUBJECT }}"
                                    class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
-                            <p class="mt-1 text-[0.6rem] text-[color:var(--nx-muted)]">
+                            <p class="mt-1 text-xs text-[color:var(--nx-muted)]">
                                 Platzhalter wie <code class="bg-[color:var(--nx-bg)] px-1 rounded">{EVENT_NAME}</code>, <code class="bg-[color:var(--nx-bg)] px-1 rounded">{EVENT_NUMBER}</code>, <code class="bg-[color:var(--nx-bg)] px-1 rounded">{CUSTOMER_COMPANY}</code> werden ersetzt.
                             </p>
                         </div>
@@ -308,7 +308,7 @@
                                    class="mt-0.5 h-4 w-4 rounded border-[color:var(--nx-line)] text-[color:var(--nx-accent)] focus:ring-[color:var(--nx-accent)]">
                             <span class="flex-1">
                                 <span class="block text-xs font-semibold text-[color:var(--nx-text)]">Rechnungen über easybill stellen</span>
-                                <span class="block mt-0.5 text-[0.7rem] text-[color:var(--nx-muted)]">
+                                <span class="block mt-0.5 text-sm text-[color:var(--nx-muted)]">
                                     Ist der Schalter aus, bleibt der bisherige lokale Rechnungs-/PDF-Weg aktiv. Die eigentliche Anbindung (Beleg anlegen + PDF zurückholen) läuft über ein Core-/Integrations-Interface — dieser Schalter steuert nur, ob der easybill-Weg genutzt wird.
                                 </span>
                             </span>
@@ -321,12 +321,12 @@
                                 <option value="draft">Entwurf anlegen (ohne Rechnungsnummer)</option>
                                 <option value="complete">Direkt abschließen (Nummer + finales PDF)</option>
                             </select>
-                            <p class="mt-1 text-[0.6rem] text-[color:var(--nx-muted)]">
+                            <p class="mt-1 text-xs text-[color:var(--nx-muted)]">
                                 „Entwurf" legt den Beleg in easybill an, ohne ihn festzuschreiben (keine Rechnungsnummer). „Abschließen" vergibt die rechtssichere Nummer und erzeugt das finale PDF.
                             </p>
                         </div>
 
-                        <p class="text-[0.65rem] text-[color:var(--nx-warning)] border-t border-[color:var(--nx-line)] pt-4">
+                        <p class="text-xs text-[color:var(--nx-warning)] border-t border-[color:var(--nx-line)] pt-4">
                             Hinweis: Die technische easybill-Anbindung (Core-Interface + Integrations-Adapter) ist noch nicht aktiv. Der Schalter wird bereits gespeichert und greift, sobald die Anbindung steht.
                         </p>
                     </div>
@@ -339,7 +339,7 @@
                 <x-nx-panel title="Ordernummer-Schema" subtitle="Wird im Event-Basis-Tab in der Kachel „Zuständigkeit“ angezeigt und kann per Klick in die Zwischenablage kopiert werden.">
                     <div class="p-4 space-y-3">
                         <div>
-                            <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Schema</label>
+                            <label class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Schema</label>
                             <input wire:model="orderNumberSchema" wire:keydown.enter.prevent="saveOrderNumberSchema" type="text"
                                    placeholder="{{ \Platform\Events\Services\OrderNumberBuilder::DEFAULT_SCHEMA }}"
                                    class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
@@ -353,16 +353,16 @@
                             </x-nx-button>
                         </div>
                         <div class="pt-2 border-t border-[color:var(--nx-line)]">
-                            <div class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] mb-2">Verfügbare Platzhalter</div>
+                            <div class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)] mb-2">Verfügbare Platzhalter</div>
                             <ul class="space-y-1">
                                 @foreach(\Platform\Events\Services\OrderNumberBuilder::PLACEHOLDERS as $ph => $desc)
-                                    <li class="flex items-start gap-2 text-[0.7rem]">
+                                    <li class="flex items-start gap-2 text-sm">
                                         <code class="font-mono font-semibold text-[color:var(--nx-accent)] bg-[color:var(--nx-hover)] px-1.5 py-0.5 rounded whitespace-nowrap">{{ $ph }}</code>
                                         <span class="text-[color:var(--nx-muted)]">{{ $desc }}</span>
                                     </li>
                                 @endforeach
                             </ul>
-                            <div class="mt-3 text-[0.65rem] text-[color:var(--nx-muted)]">
+                            <div class="mt-3 text-xs text-[color:var(--nx-muted)]">
                                 Beispiel: <code class="font-mono">{{ \Platform\Events\Services\OrderNumberBuilder::DEFAULT_SCHEMA }}</code>
                                 → <code class="font-mono font-semibold text-[color:var(--nx-text)]">CW-1500-VA#2026-044</code>
                             </div>
@@ -393,23 +393,23 @@
                                             class="mt-0.5 w-2.5 h-2.5 rounded-full flex-shrink-0 {{ $rule->is_active ? 'bg-[color:var(--nx-success)]' : 'bg-[color:var(--nx-line)]' }}"></button>
                                     <div class="flex-1 min-w-0">
                                         <div class="flex items-center gap-2 flex-wrap">
-                                            <span class="text-[0.72rem] font-bold text-[color:var(--nx-text)]">{{ $rule->name }}</span>
+                                            <span class="text-sm font-bold text-[color:var(--nx-text)]">{{ $rule->name }}</span>
                                             @foreach(($rule->scope_typs ?? []) as $typ)
-                                                <span class="text-[0.55rem] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-[rgba(25,113,194,.12)] text-[color:var(--nx-info)]">{{ $typ }}</span>
+                                                <span class="text-xs font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-[rgba(25,113,194,.12)] text-[color:var(--nx-info)]">{{ $typ }}</span>
                                             @endforeach
                                             @if(!empty($rule->scope_event_types))
-                                                <span class="text-[0.55rem] text-[color:var(--nx-muted)]">· Anlass: {{ implode(', ', $rule->scope_event_types) }}</span>
+                                                <span class="text-xs text-[color:var(--nx-muted)]">· Anlass: {{ implode(', ', $rule->scope_event_types) }}</span>
                                             @endif
                                         </div>
-                                        <div class="mt-1 text-[0.62rem] font-mono text-[color:var(--nx-muted)] break-all">{{ $rule->formula }}</div>
-                                        <div class="mt-1 text-[0.58rem] text-[color:var(--nx-muted)]">
+                                        <div class="mt-1 text-xs font-mono text-[color:var(--nx-muted)] break-all">{{ $rule->formula }}</div>
+                                        <div class="mt-1 text-xs text-[color:var(--nx-muted)]">
                                             Output: <span class="font-semibold text-[color:var(--nx-text)]">{{ $rule->output_name }}</span>
                                             · Gruppe <span class="font-mono">{{ $rule->output_gruppe }}</span>
                                             · MwSt {{ $rule->output_mwst }}
                                             · Priorität {{ $rule->priority }}
                                         </div>
                                         @if($rule->last_error)
-                                            <div class="mt-1 text-[0.6rem] text-[color:var(--nx-danger)] flex items-center gap-1">
+                                            <div class="mt-1 text-xs text-[color:var(--nx-danger)] flex items-center gap-1">
                                                 @svg('heroicon-o-exclamation-triangle', 'w-3 h-3')
                                                 {{ $rule->last_error }}
                                                 <span class="text-[color:var(--nx-muted)]">({{ $rule->last_error_at?->format('d.m.Y H:i') }})</span>
@@ -438,33 +438,33 @@
             <x-slot name="header">{{ $flatRateEditingId ? 'Pauschal-Regel bearbeiten' : 'Neue Pauschal-Regel' }}</x-slot>
             <form wire:submit.prevent="saveFlatRate" class="space-y-3">
                 @if(session('flatRateError'))
-                    <div class="px-3 py-2 rounded-md bg-[rgba(224,49,49,.12)] border border-[rgba(224,49,49,.3)] text-[0.68rem] text-[color:var(--nx-danger)] flex items-center gap-1.5">
+                    <div class="px-3 py-2 rounded-md bg-[rgba(224,49,49,.12)] border border-[rgba(224,49,49,.3)] text-sm text-[color:var(--nx-danger)] flex items-center gap-1.5">
                         @svg('heroicon-o-exclamation-triangle', 'w-3.5 h-3.5') {{ session('flatRateError') }}
                     </div>
                 @endif
 
                 <div class="grid grid-cols-[1fr_120px] gap-3">
                     <div>
-                        <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Name *</label>
+                        <label class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Name *</label>
                         <input wire:model="flatRateForm.name" type="text" placeholder="z.B. Getränke-Pauschale Hochzeit"
                                class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm">
                     </div>
                     <div>
-                        <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Priorität</label>
+                        <label class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Priorität</label>
                         <input wire:model="flatRateForm.priority" type="number" min="0" max="9999"
                                class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm font-mono">
                     </div>
                 </div>
 
                 <div>
-                    <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Beschreibung</label>
+                    <label class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Beschreibung</label>
                     <textarea wire:model="flatRateForm.description" rows="2" placeholder="Optional"
                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm"></textarea>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Scope-Typen * (komma-getrennt)</label>
+                        <label class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Scope-Typen * (komma-getrennt)</label>
                         <input wire:model="flatRateForm.scope_typs" type="text" placeholder="Getränke, Bar"
                                list="flat-rate-typs"
                                class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm">
@@ -475,14 +475,14 @@
                         </datalist>
                     </div>
                     <div>
-                        <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Scope-Anlässe (optional)</label>
+                        <label class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Scope-Anlässe (optional)</label>
                         <input wire:model="flatRateForm.scope_event_types" type="text" placeholder="z.B. Hochzeit, Gala — leer = alle"
                                class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm">
                     </div>
                 </div>
 
                 <div>
-                    <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Formel *</label>
+                    <label class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Formel *</label>
                     <textarea wire:model="flatRateForm.formula" rows="3"
                               placeholder="day.pers_avg * (20 + (event.season == 'summer' ? 5 : 0))"
                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm font-mono"></textarea>
@@ -490,12 +490,12 @@
 
                 <div class="grid grid-cols-[1fr_1fr_80px_120px] gap-3">
                     <div>
-                        <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Output-Bezeichnung</label>
+                        <label class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Output-Bezeichnung</label>
                         <input wire:model="flatRateForm.output_name" type="text" placeholder="Getränke-Pauschale"
                                class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm">
                     </div>
                     <div>
-                        <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Output-Gruppe *</label>
+                        <label class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Output-Gruppe *</label>
                         <input wire:model="flatRateForm.output_gruppe" type="text" placeholder="z.B. Getränke"
                                list="flat-rate-gruppen"
                                class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm">
@@ -506,7 +506,7 @@
                         </datalist>
                     </div>
                     <div>
-                        <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">MwSt</label>
+                        <label class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">MwSt</label>
                         <select wire:model="flatRateForm.output_mwst" class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm">
                             <option value="0%">0%</option>
                             <option value="7%">7%</option>
@@ -514,13 +514,13 @@
                         </select>
                     </div>
                     <div>
-                        <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Beschaffung</label>
+                        <label class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Beschaffung</label>
                         <input wire:model="flatRateForm.output_procurement_type" type="text" placeholder="optional"
                                class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm">
                     </div>
                 </div>
 
-                <label class="flex items-center gap-2 cursor-pointer select-none text-[0.7rem]">
+                <label class="flex items-center gap-2 cursor-pointer select-none text-sm">
                     <input wire:model="flatRateForm.is_active" type="checkbox" class="w-3 h-3 accent-[var(--nx-accent)] cursor-pointer">
                     <span class="font-semibold text-[color:var(--nx-text)]">Regel ist aktiv</span>
                 </label>
@@ -528,17 +528,17 @@
                 {{-- Variablen-Legende + Dry-Run --}}
                 <div class="grid grid-cols-2 gap-3 border-t border-[color:var(--nx-line)] pt-3">
                     <div>
-                        <div class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] mb-1">Verfügbare Variablen</div>
+                        <div class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)] mb-1">Verfügbare Variablen</div>
                         <div class="max-h-48 overflow-y-auto border border-[color:var(--nx-line)] rounded-md p-2 space-y-0.5 bg-[color:var(--nx-bg)]">
                             @foreach($flatRateCatalog['variables'] as $name => $desc)
-                                <div class="text-[0.6rem] flex items-start gap-1.5">
+                                <div class="text-xs flex items-start gap-1.5">
                                     <code class="font-mono text-[color:var(--nx-info)] font-semibold whitespace-nowrap">{{ $name }}</code>
                                     <span class="text-[color:var(--nx-muted)]">{{ $desc }}</span>
                                 </div>
                             @endforeach
                             <div class="pt-1 mt-1 border-t border-[color:var(--nx-line)]">
                                 @foreach($flatRateCatalog['functions'] as $name => $desc)
-                                    <div class="text-[0.6rem] flex items-start gap-1.5">
+                                    <div class="text-xs flex items-start gap-1.5">
                                         <code class="font-mono text-[color:var(--nx-accent)] font-semibold whitespace-nowrap">{{ $name }}</code>
                                         <span class="text-[color:var(--nx-muted)]">{{ $desc }}</span>
                                     </div>
@@ -547,7 +547,7 @@
                         </div>
                     </div>
                     <div>
-                        <div class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] mb-1">Dry-Run gegen Vorgang</div>
+                        <div class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)] mb-1">Dry-Run gegen Vorgang</div>
                         <select wire:model="flatRateDryRunItemId"
                                 class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm mb-2">
                             <option value="">— Vorgang wählen —</option>
@@ -561,14 +561,14 @@
                         @if($flatRateDryRunResult)
                             <div class="mt-2 p-2 rounded-md border {{ $flatRateDryRunResult['ok'] ? 'border-[rgba(47,158,68,.3)] bg-[rgba(47,158,68,.12)]' : 'border-[rgba(224,49,49,.3)] bg-[rgba(224,49,49,.12)]' }}">
                                 @if($flatRateDryRunResult['ok'])
-                                    <div class="text-[0.7rem] font-bold text-[color:var(--nx-success)]">Ergebnis: {{ number_format((float) $flatRateDryRunResult['value'], 2, ',', '.') }} €</div>
+                                    <div class="text-sm font-bold text-[color:var(--nx-success)]">Ergebnis: {{ number_format((float) $flatRateDryRunResult['value'], 2, ',', '.') }} €</div>
                                 @else
-                                    <div class="text-[0.7rem] font-semibold text-[color:var(--nx-danger)]">{{ $flatRateDryRunResult['error'] ?? 'Fehler' }}</div>
+                                    <div class="text-sm font-semibold text-[color:var(--nx-danger)]">{{ $flatRateDryRunResult['error'] ?? 'Fehler' }}</div>
                                 @endif
                                 @if(!empty($flatRateDryRunResult['context']))
                                     <details class="mt-1">
-                                        <summary class="text-[0.58rem] font-semibold text-[color:var(--nx-muted)] cursor-pointer">Kontext anzeigen</summary>
-                                        <pre class="text-[0.55rem] font-mono whitespace-pre-wrap break-all text-[color:var(--nx-muted)] mt-1">{{ json_encode($flatRateDryRunResult['context'], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) }}</pre>
+                                        <summary class="text-xs font-semibold text-[color:var(--nx-muted)] cursor-pointer">Kontext anzeigen</summary>
+                                        <pre class="text-xs font-mono whitespace-pre-wrap break-all text-[color:var(--nx-muted)] mt-1">{{ json_encode($flatRateDryRunResult['context'], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) }}</pre>
                                     </details>
                                 @endif
                             </div>
@@ -588,16 +588,16 @@
                 <x-nx-panel title="Text-Bausteine" subtitle="Wiederverwendbare Positions-Bausteine mit Farbkennung (z.B. Headline, Trenntext). Einsatz im Quote/Order-Editor spaeter.">
                     <div class="p-4 border-b border-[color:var(--nx-line)] grid grid-cols-[1fr_120px_120px_auto] gap-2 items-end">
                         <div>
-                            <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Name</label>
+                            <label class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Name</label>
                             <input wire:model="newBaustein.name" type="text" placeholder="z.B. Headline"
                                    class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm">
                         </div>
                         <div>
-                            <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Hintergrund</label>
+                            <label class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Hintergrund</label>
                             <input wire:model="newBaustein.bg" type="color" class="w-full h-[34px] border border-[color:var(--nx-line-strong)] rounded-[6px] cursor-pointer">
                         </div>
                         <div>
-                            <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Text</label>
+                            <label class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Text</label>
                             <input wire:model="newBaustein.text" type="color" class="w-full h-[34px] border border-[color:var(--nx-line-strong)] rounded-[6px] cursor-pointer">
                         </div>
                         <x-nx-button variant="primary" wire:click="addBaustein">
@@ -611,12 +611,12 @@
                             @foreach($bausteine as $i => $b)
                                 @php $showInQuote = (bool) ($b['show_in_quote'] ?? true); @endphp
                                 <li class="p-3 flex items-center justify-between gap-3 flex-wrap">
-                                    <span class="text-[0.7rem] font-bold px-3 py-1 rounded-md" style="background: {{ $b['bg'] }}; color: {{ $b['text'] }}">{{ $b['name'] }}</span>
-                                    <div class="flex items-center gap-2 text-[0.62rem] font-mono text-[color:var(--nx-muted)]">
+                                    <span class="text-sm font-bold px-3 py-1 rounded-md" style="background: {{ $b['bg'] }}; color: {{ $b['text'] }}">{{ $b['name'] }}</span>
+                                    <div class="flex items-center gap-2 text-xs font-mono text-[color:var(--nx-muted)]">
                                         <button type="button"
                                                 wire:click="toggleBausteinShowInQuote({{ $i }})"
                                                 title="{{ $showInQuote ? 'Wird im Angebots-PDF und in der Public-Ansicht ausgegeben — klicken zum Ausblenden' : 'Wird im Angebots-PDF und in der Public-Ansicht NICHT ausgegeben — klicken zum Einblenden' }}"
-                                                class="flex items-center gap-1.5 px-2 py-1 rounded-md border text-[0.62rem] font-sans font-semibold cursor-pointer transition
+                                                class="flex items-center gap-1.5 px-2 py-1 rounded-md border text-xs font-sans font-semibold cursor-pointer transition
                                                        {{ $showInQuote
                                                            ? 'bg-[rgba(47,158,68,.12)] border-[rgba(47,158,68,.3)] text-[color:var(--nx-success)] hover:bg-[color:var(--nx-hover)]'
                                                            : 'bg-[color:var(--nx-bg)] border-[color:var(--nx-line-strong)] text-[color:var(--nx-muted)] hover:bg-[color:var(--nx-line)]' }}">
@@ -650,7 +650,7 @@
                     <div class="p-4 flex items-center justify-between border-b border-[color:var(--nx-line)] flex-wrap gap-2">
                         <div>
                             <h3 class="text-sm font-bold text-[color:var(--nx-text)]">Management Report — Felder</h3>
-                            <p class="text-[0.62rem] text-[color:var(--nx-muted)]">Felder, die im Event-Details-Tab als Status-Cockpit erscheinen.</p>
+                            <p class="text-xs text-[color:var(--nx-muted)]">Felder, die im Event-Details-Tab als Status-Cockpit erscheinen.</p>
                         </div>
                         <div class="flex items-center gap-2">
                             <x-nx-button variant="secondary" x-on:click="await $confirm(`Alle Felder löschen und Standardwerte neu laden?`) && $wire.resetMrDefaults()">
@@ -671,21 +671,21 @@
                             @php $groups = $mrFields->groupBy('group_label'); @endphp
                             @foreach($groups as $groupLabel => $fields)
                                 <div>
-                                    <p class="text-[0.58rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] mb-2">{{ $groupLabel }}</p>
+                                    <p class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)] mb-2">{{ $groupLabel }}</p>
                                     <div class="space-y-1">
                                         @foreach($fields as $f)
                                             @php $colorMap = ['red' => 'bg-[rgba(224,49,49,.12)] text-[color:var(--nx-danger)] border-[rgba(224,49,49,.3)]', 'yellow' => 'bg-[rgba(232,89,12,.12)] text-[color:var(--nx-warning)] border-[rgba(232,89,12,0.30)]', 'green' => 'bg-[rgba(47,158,68,.12)] text-[color:var(--nx-success)] border-[rgba(47,158,68,.3)]', 'gray' => 'bg-[color:var(--nx-bg)] text-[color:var(--nx-muted)] border-[color:var(--nx-line)]']; @endphp
                                             <div class="flex items-center gap-2 px-3 py-2 bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-md {{ $f->is_active ? '' : 'opacity-60' }}">
                                                 <div class="flex flex-col gap-0.5 flex-shrink-0">
-                                                    <button wire:click="moveMrUp({{ $f->id }})" class="w-4 h-4 text-[0.55rem] text-[color:var(--nx-faint)] hover:text-[color:var(--nx-text)] border border-[color:var(--nx-line)] rounded" title="Hoch">▲</button>
-                                                    <button wire:click="moveMrDown({{ $f->id }})" class="w-4 h-4 text-[0.55rem] text-[color:var(--nx-faint)] hover:text-[color:var(--nx-text)] border border-[color:var(--nx-line)] rounded" title="Runter">▼</button>
+                                                    <button wire:click="moveMrUp({{ $f->id }})" class="w-4 h-4 text-xs text-[color:var(--nx-faint)] hover:text-[color:var(--nx-text)] border border-[color:var(--nx-line)] rounded" title="Hoch">▲</button>
+                                                    <button wire:click="moveMrDown({{ $f->id }})" class="w-4 h-4 text-xs text-[color:var(--nx-faint)] hover:text-[color:var(--nx-text)] border border-[color:var(--nx-line)] rounded" title="Runter">▼</button>
                                                 </div>
                                                 <div class="flex-1 min-w-0">
-                                                    <p class="text-[0.68rem] font-semibold text-[color:var(--nx-text)] m-0">{{ $f->label }}</p>
+                                                    <p class="text-sm font-semibold text-[color:var(--nx-text)] m-0">{{ $f->label }}</p>
                                                     <div class="flex flex-wrap gap-1 mt-1">
                                                         @foreach($f->options ?? [] as $opt)
                                                             @php $lbl = is_array($opt) ? ($opt['label'] ?? '') : $opt; $clr = is_array($opt) ? ($opt['color'] ?? 'gray') : 'gray'; @endphp
-                                                            <span class="text-[0.52rem] font-semibold px-1.5 py-0.5 rounded-full border {{ $colorMap[$clr] ?? $colorMap['gray'] }}">{{ $lbl }}</span>
+                                                            <span class="text-xs font-semibold px-1.5 py-0.5 rounded-full border {{ $colorMap[$clr] ?? $colorMap['gray'] }}">{{ $lbl }}</span>
                                                         @endforeach
                                                     </div>
                                                 </div>
@@ -715,17 +715,17 @@
                 <x-slot name="header">{{ $mrEditingId ? 'MR-Feld bearbeiten' : 'Neues MR-Feld' }}</x-slot>
                 <form wire:submit.prevent="saveMrField" class="space-y-3">
                     <div>
-                        <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Gruppe</label>
+                        <label class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Gruppe</label>
                         <input wire:model="mrForm.group_label" type="text" placeholder="z.B. Logistik & Personal"
                                class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm">
                     </div>
                     <div>
-                        <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Feldname</label>
+                        <label class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Feldname</label>
                         <input wire:model="mrForm.label" type="text" placeholder="z.B. Küchenpersonal"
                                class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm">
                     </div>
                     <div>
-                        <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Optionen</label>
+                        <label class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Optionen</label>
                         @php
                             // Farbwerte statt Klassen: Die Punkte sind Inhalt, keine
                             // Chrome-Farbe - und "Grau" muss grau bleiben, nicht
@@ -771,7 +771,7 @@
                                     </div>
                                 </div>
                             @empty
-                                <div class="text-[0.62rem] text-[color:var(--nx-muted)] py-2 text-center italic">Noch keine Optionen.</div>
+                                <div class="text-xs text-[color:var(--nx-muted)] py-2 text-center italic">Noch keine Optionen.</div>
                             @endforelse
                             <div class="flex items-center gap-2 pt-1.5 border-t border-[color:var(--nx-line)]">
                                 <input wire:model="mrNewOptionLabel" wire:keydown.enter.prevent="addMrOption" type="text"
@@ -782,9 +782,9 @@
                                 </x-nx-button>
                             </div>
                         </div>
-                        <p class="text-[0.56rem] text-[color:var(--nx-muted)] mt-1">Farb-Kugeln klicken, um die Farbe der Option im Status-Cockpit festzulegen (rot · gelb · grün · grau). Reihenfolge per ↑/↓ aendern.</p>
+                        <p class="text-xs text-[color:var(--nx-muted)] mt-1">Farb-Kugeln klicken, um die Farbe der Option im Status-Cockpit festzulegen (rot · gelb · grün · grau). Reihenfolge per ↑/↓ aendern.</p>
                     </div>
-                    <label class="flex items-center gap-2 text-[0.68rem]">
+                    <label class="flex items-center gap-2 text-sm">
                         <input type="checkbox" wire:model="mrForm.is_active">
                         <span>Aktiv (erscheint im Event-Cockpit)</span>
                     </label>
@@ -803,7 +803,7 @@
                     <div class="p-4 flex items-center justify-between border-b border-[color:var(--nx-line)] flex-wrap gap-2">
                         <div>
                             <h3 class="text-sm font-bold text-[color:var(--nx-text)]">Dokumentvorlagen</h3>
-                            <p class="text-[0.62rem] text-[color:var(--nx-muted)]">Vorlagen für Verträge, Optionsbestätigungen etc. Werden beim Erstellen eines neuen Dokuments als Startpunkt geladen.</p>
+                            <p class="text-xs text-[color:var(--nx-muted)]">Vorlagen für Verträge, Optionsbestätigungen etc. Werden beim Erstellen eines neuen Dokuments als Startpunkt geladen.</p>
                         </div>
                         <x-nx-button variant="primary" wire:click="openTplModal">
                             @svg('heroicon-o-plus', 'w-3.5 h-3.5 inline') Neue Vorlage
@@ -818,10 +818,10 @@
                                 <div class="flex items-center gap-2 px-3 py-2 bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-md {{ $tpl->is_active ? '' : 'opacity-60' }}">
                                     <span class="w-2 h-6 rounded-sm flex-shrink-0" style="background: {{ $tpl->color ?: 'var(--nx-tone-violet)' }};"></span>
                                     <div class="flex-1 min-w-0">
-                                        <p class="text-[0.72rem] font-semibold text-[color:var(--nx-text)] m-0">{{ $tpl->label }}</p>
-                                        <p class="text-[0.58rem] text-[color:var(--nx-muted)] font-mono">{{ $tpl->slug }}</p>
+                                        <p class="text-sm font-semibold text-[color:var(--nx-text)] m-0">{{ $tpl->label }}</p>
+                                        <p class="text-xs text-[color:var(--nx-muted)] font-mono">{{ $tpl->slug }}</p>
                                         @if($tpl->description)
-                                            <p class="text-[0.62rem] text-[color:var(--nx-muted)] mt-1">{{ \Illuminate\Support\Str::limit($tpl->description, 120) }}</p>
+                                            <p class="text-xs text-[color:var(--nx-muted)] mt-1">{{ \Illuminate\Support\Str::limit($tpl->description, 120) }}</p>
                                         @endif
                                     </div>
                                     <button wire:click="toggleTemplateActive({{ $tpl->id }})"
@@ -848,40 +848,40 @@
                 <form wire:submit.prevent="saveTemplate" class="space-y-3">
                     <div class="grid grid-cols-3 gap-3">
                         <div class="col-span-2">
-                            <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Titel</label>
+                            <label class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Titel</label>
                             <input wire:model="tplForm.label" type="text" placeholder="z.B. Nutzungsvertrag Standard"
                                    class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm">
                         </div>
                         <div>
-                            <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Slug (optional)</label>
+                            <label class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Slug (optional)</label>
                             <input wire:model="tplForm.slug" type="text" placeholder="nutzungsvertrag"
                                    class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm font-mono">
                         </div>
                     </div>
                     <div class="grid grid-cols-3 gap-3">
                         <div class="col-span-2">
-                            <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Beschreibung</label>
+                            <label class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Beschreibung</label>
                             <input wire:model="tplForm.description" type="text" placeholder="Kurzbeschreibung"
                                    class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm">
                         </div>
                         <div>
-                            <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Farbe</label>
+                            <label class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Farbe</label>
                             <input wire:model="tplForm.color" type="color"
                                    class="w-full border border-[color:var(--nx-line)] rounded-md px-1 py-0.5 h-[34px] cursor-pointer">
                         </div>
                     </div>
                     <div>
                         <div class="flex items-center justify-between mb-1">
-                            <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)]">Inhalt</label>
-                            <label class="flex items-center gap-1 px-2 py-0.5 border border-[color:var(--nx-line)] rounded bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] text-[0.58rem] font-semibold text-[color:var(--nx-muted)] cursor-pointer">
+                            <label class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)]">Inhalt</label>
+                            <label class="flex items-center gap-1 px-2 py-0.5 border border-[color:var(--nx-line)] rounded bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] text-xs font-semibold text-[color:var(--nx-muted)] cursor-pointer">
                                 @svg('heroicon-o-document-arrow-up', 'w-2.5 h-2.5')
                                 HTML-Datei laden
                                 <input type="file" wire:model="tplHtmlFile" accept=".html,.htm,text/html" class="hidden">
                             </label>
                         </div>
-                        <div wire:loading wire:target="tplHtmlFile" class="text-[0.6rem] text-[color:var(--nx-muted)] mb-1">HTML-Datei wird geladen …</div>
+                        <div wire:loading wire:target="tplHtmlFile" class="text-xs text-[color:var(--nx-muted)] mb-1">HTML-Datei wird geladen …</div>
                         @if(session('tplHtmlFileError'))
-                            <div class="text-[0.6rem] text-[color:var(--nx-danger)] mb-1">{{ session('tplHtmlFileError') }}</div>
+                            <div class="text-xs text-[color:var(--nx-danger)] mb-1">{{ session('tplHtmlFileError') }}</div>
                         @endif
                         @include('events::partials.tinymce-editor', [
                             'wireProperty' => 'tplForm.html_content',
@@ -889,14 +889,14 @@
                             'height'       => 500,
                             'uniqueId'     => 'tiny-template',
                         ])
-                        <p class="text-[0.56rem] text-[color:var(--nx-muted)] mt-2">
+                        <p class="text-xs text-[color:var(--nx-muted)] mt-2">
                             Formatierung ueber die Toolbar. Platzhalter in geschweiften Klammern werden beim Rendern mit Event-Daten gefuellt.
                         </p>
 
                         {{-- Platzhalter-Liste --}}
                         <div class="mt-2" x-data="{ open: false }">
                             <button type="button" @click="open = !open"
-                                    class="flex items-center gap-1 text-[0.6rem] font-semibold text-[color:var(--nx-accent)] hover:text-[var(--nx-accent)] border-0 bg-transparent p-0 cursor-pointer">
+                                    class="flex items-center gap-1 text-xs font-semibold text-[color:var(--nx-accent)] hover:text-[var(--nx-accent)] border-0 bg-transparent p-0 cursor-pointer">
                                 <svg class="w-2.5 h-2.5 transition-transform" :class="open ? 'rotate-90' : ''"
                                      fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
@@ -905,7 +905,7 @@
                             </button>
                             <div x-show="open" x-cloak class="grid grid-cols-2 gap-1 mt-2 p-2 bg-[color:var(--nx-bg)] rounded border border-[color:var(--nx-line)]">
                                 @foreach(\Platform\Events\Services\ContractRenderer::availablePlaceholders() as $key => $desc)
-                                    <div class="flex items-center gap-1.5 text-[0.58rem]">
+                                    <div class="flex items-center gap-1.5 text-xs">
                                         <code class="px-1 py-0.5 bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded text-[color:var(--nx-accent)] font-mono">{{ $key }}</code>
                                         <span class="text-[color:var(--nx-muted)] truncate">{{ $desc }}</span>
                                     </div>
@@ -913,7 +913,7 @@
                             </div>
                         </div>
                     </div>
-                    <label class="flex items-center gap-2 text-[0.68rem]">
+                    <label class="flex items-center gap-2 text-sm">
                         <input type="checkbox" wire:model="tplForm.is_active">
                         <span>Aktiv (erscheint in der Vorlagenauswahl)</span>
                     </label>

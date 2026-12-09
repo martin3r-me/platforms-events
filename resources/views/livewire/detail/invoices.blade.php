@@ -43,20 +43,20 @@
                 <h2 class="text-[0.9rem] font-bold text-[color:var(--nx-text)]">Rechnungen</h2>
             </div>
             <div class="flex gap-4 flex-wrap">
-                <div class="text-[0.62rem] text-[color:var(--nx-muted)]">
+                <div class="text-xs text-[color:var(--nx-muted)]">
                     Offen: <span class="font-bold text-[color:var(--nx-info)] font-mono">{{ $fmt($openAmount) }} €</span>
                 </div>
-                <div class="text-[0.62rem] text-[color:var(--nx-muted)]">
+                <div class="text-xs text-[color:var(--nx-muted)]">
                     Bezahlt: <span class="font-bold text-[color:var(--nx-success)] font-mono">{{ $fmt($paidAmount) }} €</span>
                 </div>
-                <div class="text-[0.62rem] text-[color:var(--nx-muted)]">
+                <div class="text-xs text-[color:var(--nx-muted)]">
                     Überfällig: <span class="font-bold text-[color:var(--nx-danger)] font-mono">{{ $fmt($overdueAmount) }} €</span>
                 </div>
             </div>
         </div>
         <div class="relative" x-data="{ dropOpen: false }">
             <button type="button" @click="dropOpen = !dropOpen"
-                    class="flex items-center gap-1.5 px-3.5 py-1.5 border-0 rounded-md bg-[color:var(--nx-accent)] hover:bg-[color:var(--nx-accent-hover)] text-[color:var(--nx-on-accent)] text-[0.68rem] font-bold cursor-pointer">
+                    class="flex items-center gap-1.5 px-3.5 py-1.5 border-0 rounded-md bg-[color:var(--nx-accent)] hover:bg-[color:var(--nx-accent-hover)] text-[color:var(--nx-on-accent)] text-sm font-bold cursor-pointer">
                 @svg('heroicon-o-plus', 'w-3 h-3')
                 Neue Rechnung
                 @svg('heroicon-o-chevron-down', 'w-2.5 h-2.5 ml-0.5')
@@ -69,20 +69,20 @@
                     ['type' => 'schlussrechnung', 'label' => 'Schlussrechnung',  'color' => 'var(--nx-success)'],
                 ] as $opt)
                     <button type="button" wire:click="$set('newType', '{{ $opt['type'] }}'); $wire.createInvoice()" @click="dropOpen = false"
-                            class="flex items-center gap-2 w-full px-2.5 py-2 border-0 rounded bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] cursor-pointer text-left text-[0.65rem] text-[color:var(--nx-text)] transition">
+                            class="flex items-center gap-2 w-full px-2.5 py-2 border-0 rounded bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] cursor-pointer text-left text-xs text-[color:var(--nx-text)] transition">
                         <div class="w-2 h-2 rounded-full flex-shrink-0" style="background: {{ $opt['color'] }};"></div>
                         <span class="font-semibold">{{ $opt['label'] }}</span>
                     </button>
                 @endforeach
 
                 <div class="border-t border-[color:var(--nx-line)] my-1"></div>
-                <p class="text-[0.55rem] font-bold uppercase tracking-wider text-[color:var(--nx-faint)] px-2.5 pt-1 pb-0.5 m-0">Positionen aus Angebot übernehmen</p>
+                <p class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-faint)] px-2.5 pt-1 pb-0.5 m-0">Positionen aus Angebot übernehmen</p>
                 @foreach([
                     ['type' => 'rechnung',        'label' => 'Rechnung aus Angebot',        'color' => 'var(--nx-info)'],
                     ['type' => 'schlussrechnung', 'label' => 'Schlussrechnung aus Angebot', 'color' => 'var(--nx-success)'],
                 ] as $opt)
                     <button type="button" wire:click="createInvoiceFromQuote('{{ $opt['type'] }}')" @click="dropOpen = false"
-                            class="flex items-center gap-2 w-full px-2.5 py-2 border-0 rounded bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] cursor-pointer text-left text-[0.65rem] text-[color:var(--nx-text)] transition">
+                            class="flex items-center gap-2 w-full px-2.5 py-2 border-0 rounded bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] cursor-pointer text-left text-xs text-[color:var(--nx-text)] transition">
                         <div class="w-2 h-2 rounded-full flex-shrink-0" style="background: {{ $opt['color'] }};"></div>
                         <span class="font-semibold">{{ $opt['label'] }}</span>
                         @svg('heroicon-o-arrow-down-on-square', 'w-3 h-3 text-[color:var(--nx-faint)] ml-auto')
@@ -95,7 +95,7 @@
     @if($invoices->isEmpty())
         <div class="bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-lg p-10 text-center">
             @svg('heroicon-o-document-text', 'w-10 h-10 text-[color:var(--nx-faint)] mx-auto mb-3')
-            <p class="text-[0.72rem] text-[color:var(--nx-muted)] m-0">Noch keine Rechnungen erstellt.</p>
+            <p class="text-sm text-[color:var(--nx-muted)] m-0">Noch keine Rechnungen erstellt.</p>
         </div>
     @else
         <div class="space-y-2">
@@ -107,32 +107,32 @@
                 @endphp
                 <div class="bg-[color:var(--nx-surface)] border rounded-lg px-4 py-3.5 {{ $isSelected ? 'border-[rgba(25,113,194,.25)] ring-1 ring-[color:var(--nx-accent)]' : 'border-[color:var(--nx-line)]' }}">
                     <div class="flex items-center gap-2.5 flex-wrap">
-                        <span class="text-[0.56rem] font-bold px-2 py-0.5 rounded-full whitespace-nowrap text-[color:var(--nx-on-accent)]"
+                        <span class="text-xs font-bold px-2 py-0.5 rounded-full whitespace-nowrap text-[color:var(--nx-on-accent)]"
                               style="background: {{ $typeColors[$inv->type] ?? 'var(--nx-info)' }};">{{ $typeLabel[$inv->type] ?? $inv->type }}</span>
 
                         @if(!empty($inv->version))
-                            <span class="text-[0.56rem] font-bold px-1.5 py-0.5 rounded-full bg-[rgba(25,113,194,.12)] text-[color:var(--nx-info)] border border-[rgba(25,113,194,.25)] flex-shrink-0">v{{ $inv->version }}</span>
+                            <span class="text-xs font-bold px-1.5 py-0.5 rounded-full bg-[rgba(25,113,194,.12)] text-[color:var(--nx-info)] border border-[rgba(25,113,194,.25)] flex-shrink-0">v{{ $inv->version }}</span>
                         @endif
 
-                        <span class="text-[0.58rem] font-bold px-2 py-0.5 rounded-full whitespace-nowrap"
+                        <span class="text-xs font-bold px-2 py-0.5 rounded-full whitespace-nowrap"
                               style="background: {{ $s['bg'] }}; color: {{ $s['color'] }};">{{ $s['label'] }}</span>
 
                         @if(($inv->reminder_level ?? 0) > 0)
-                            <span class="text-[0.56rem] font-bold px-1.5 py-0.5 rounded-full bg-[rgba(232,89,12,.12)] text-[color:var(--nx-warning)] border border-[rgba(232,89,12,0.30)] flex-shrink-0">Mahnstufe {{ $inv->reminder_level }}</span>
+                            <span class="text-xs font-bold px-1.5 py-0.5 rounded-full bg-[rgba(232,89,12,.12)] text-[color:var(--nx-warning)] border border-[rgba(232,89,12,0.30)] flex-shrink-0">Mahnstufe {{ $inv->reminder_level }}</span>
                         @endif
 
                         <div class="flex-1 min-w-0">
-                            <p class="text-[0.72rem] font-semibold text-[color:var(--nx-text)] m-0">
+                            <p class="text-sm font-semibold text-[color:var(--nx-text)] m-0">
                                 <button wire:click="selectInvoice({{ $inv->id }})" class="font-mono">{{ $inv->invoice_number }}</button>
                                 @if($inv->notes)
-                                    <span class="text-[0.6rem] font-medium text-[color:var(--nx-warning)] ml-1.5">{{ \Illuminate\Support\Str::limit($inv->notes, 40) }}</span>
+                                    <span class="text-xs font-medium text-[color:var(--nx-warning)] ml-1.5">{{ \Illuminate\Support\Str::limit($inv->notes, 40) }}</span>
                                 @endif
                             </p>
-                            <p class="text-[0.6rem] text-[color:var(--nx-muted)] mt-0.5">
+                            <p class="text-xs text-[color:var(--nx-muted)] mt-0.5">
                                 {{ $inv->customer_company ?? $event->customer ?: 'Kein Kunde' }}
                                 @if($inv->customer_contact) · {{ $inv->customer_contact }} @endif
                             </p>
-                            <p class="text-[0.58rem] text-[color:var(--nx-faint)] mt-0.5">
+                            <p class="text-xs text-[color:var(--nx-faint)] mt-0.5">
                                 Datum: {{ $inv->invoice_date?->format('d.m.Y') ?? '—' }}
                                 · Fällig: {{ $inv->due_date?->format('d.m.Y') ?? '—' }}
                                 @if($inv->created_by) · von {{ $inv->created_by }} @endif
@@ -150,67 +150,67 @@
                     <div class="flex gap-1.5 flex-wrap mt-2.5 pt-2.5 border-t border-[color:var(--nx-line)]">
                         @if($inv->status === 'draft')
                             <button wire:click="selectInvoice({{ $inv->id }}); $wire.openItems()"
-                                    class="px-2.5 py-1 border border-[color:var(--nx-line)] rounded-md bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] text-[color:var(--nx-muted)] text-[0.62rem] font-semibold cursor-pointer">
+                                    class="px-2.5 py-1 border border-[color:var(--nx-line)] rounded-md bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] text-[color:var(--nx-muted)] text-xs font-semibold cursor-pointer">
                                 Bearbeiten
                             </button>
                         @endif
                         <a href="{{ route('events.invoice.pdf', ['event' => $event->slug, 'invoiceId' => $inv->id]) }}" target="_blank"
-                           class="px-2.5 py-1 border border-[color:var(--nx-line)] rounded-md bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] text-[color:var(--nx-muted)] text-[0.62rem] font-semibold no-underline">
+                           class="px-2.5 py-1 border border-[color:var(--nx-line)] rounded-md bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] text-[color:var(--nx-muted)] text-xs font-semibold no-underline">
                             PDF
                         </a>
                         <button type="button"
                                 x-data="{ copied: false }"
                                 @click="navigator.clipboard.writeText('{{ route('events.public.invoice', ['token' => $inv->token]) }}'); copied = true; setTimeout(() => copied = false, 1500)"
                                 :class="copied ? 'bg-[rgba(47,158,68,.12)] border-[rgba(47,158,68,.3)] text-[color:var(--nx-success)]' : 'bg-[color:var(--nx-surface)] border-[color:var(--nx-line)] text-[color:var(--nx-muted)]'"
-                                class="px-2.5 py-1 border rounded-md hover:bg-[color:var(--nx-hover)] text-[0.62rem] font-semibold cursor-pointer">
+                                class="px-2.5 py-1 border rounded-md hover:bg-[color:var(--nx-hover)] text-xs font-semibold cursor-pointer">
                             <span x-text="copied ? 'Kopiert' : 'Link'"></span>
                         </button>
                         @if($inv->status === 'draft')
                             <button wire:click="selectInvoice({{ $inv->id }}); $wire.setStatus('sent')"
-                                    class="px-2.5 py-1 border-0 rounded-md bg-[color:var(--nx-accent)] hover:bg-[color:var(--nx-accent-hover)] text-[color:var(--nx-on-accent)] text-[0.62rem] font-bold cursor-pointer">
+                                    class="px-2.5 py-1 border-0 rounded-md bg-[color:var(--nx-accent)] hover:bg-[color:var(--nx-accent-hover)] text-[color:var(--nx-on-accent)] text-xs font-bold cursor-pointer">
                                 Versenden
                             </button>
                         @endif
                         @if(in_array($inv->status, ['sent', 'overdue']))
                             <button x-on:click="if (await $confirm(`Als bezahlt markieren?`)) { $wire.selectInvoice({{ $inv->id }}); $wire.setStatus('paid'); }"
-                                    class="px-2.5 py-1 border-0 rounded-md bg-[color:var(--nx-success)] hover:bg-[var(--nx-success)] text-[color:var(--nx-on-accent)] text-[0.62rem] font-bold cursor-pointer">
+                                    class="px-2.5 py-1 border-0 rounded-md bg-[color:var(--nx-success)] hover:bg-[var(--nx-success)] text-[color:var(--nx-on-accent)] text-xs font-bold cursor-pointer">
                                 Bezahlt
                             </button>
                             <button x-on:click="if (await $confirm(`Mahnstufe erhöhen?`)) { $wire.selectInvoice({{ $inv->id }}); $wire.markReminded(); }"
-                                    class="px-2.5 py-1 border border-[rgba(232,89,12,0.30)] rounded-md bg-[rgba(232,89,12,.12)] hover:bg-[color:var(--nx-hover)] text-[color:var(--nx-warning)] text-[0.62rem] font-semibold cursor-pointer">
+                                    class="px-2.5 py-1 border border-[rgba(232,89,12,0.30)] rounded-md bg-[rgba(232,89,12,.12)] hover:bg-[color:var(--nx-hover)] text-[color:var(--nx-warning)] text-xs font-semibold cursor-pointer">
                                 Mahnung
                             </button>
                         @endif
                         @if(in_array($inv->status, ['sent', 'paid']) && !in_array($inv->type, ['gutschrift', 'storno']))
                             <button x-on:click="if (await $confirm(`Gutschrift erstellen?`)) { $wire.selectInvoice({{ $inv->id }}); $wire.createGutschrift(); }"
-                                    class="px-2.5 py-1 border border-[color:var(--nx-line)] rounded-md bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] text-[color:var(--nx-warning)] text-[0.62rem] font-semibold cursor-pointer">
+                                    class="px-2.5 py-1 border border-[color:var(--nx-line)] rounded-md bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] text-[color:var(--nx-warning)] text-xs font-semibold cursor-pointer">
                                 Gutschrift
                             </button>
                         @endif
                         @if($inv->status === 'draft')
                             <button x-on:click="await $confirm(`Rechnung wirklich löschen?`) && $wire.deleteInvoice({{ $inv->id }})"
-                                    class="ml-auto px-2.5 py-1 border border-[rgba(224,49,49,.3)] rounded-md bg-[rgba(224,49,49,.12)] hover:bg-[rgba(224,49,49,.08)] text-[color:var(--nx-danger)] text-[0.62rem] font-semibold cursor-pointer">
+                                    class="ml-auto px-2.5 py-1 border border-[rgba(224,49,49,.3)] rounded-md bg-[rgba(224,49,49,.12)] hover:bg-[rgba(224,49,49,.08)] text-[color:var(--nx-danger)] text-xs font-semibold cursor-pointer">
                                 Löschen
                             </button>
                         @endif
                     </div>
 
                     @if($isSelected)
-                        <div class="mt-3 pt-3 border-t border-[color:var(--nx-line)] grid grid-cols-2 md:grid-cols-4 gap-3 text-[0.65rem]">
+                        <div class="mt-3 pt-3 border-t border-[color:var(--nx-line)] grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
                             <div>
-                                <div class="text-[0.56rem] font-bold uppercase text-[color:var(--nx-muted)] tracking-wider mb-0.5">Netto</div>
+                                <div class="text-xs font-bold uppercase text-[color:var(--nx-muted)] tracking-wider mb-0.5">Netto</div>
                                 <div class="font-mono font-bold">{{ $fmt($active->netto) }} €</div>
                             </div>
                             <div>
-                                <div class="text-[0.56rem] font-bold uppercase text-[color:var(--nx-muted)] tracking-wider mb-0.5">MwSt 7%</div>
+                                <div class="text-xs font-bold uppercase text-[color:var(--nx-muted)] tracking-wider mb-0.5">MwSt 7%</div>
                                 <div class="font-mono">{{ $fmt($active->mwst_7) }} €</div>
                             </div>
                             <div>
-                                <div class="text-[0.56rem] font-bold uppercase text-[color:var(--nx-muted)] tracking-wider mb-0.5">MwSt 19%</div>
+                                <div class="text-xs font-bold uppercase text-[color:var(--nx-muted)] tracking-wider mb-0.5">MwSt 19%</div>
                                 <div class="font-mono">{{ $fmt($active->mwst_19) }} €</div>
                             </div>
                             <div>
-                                <div class="text-[0.56rem] font-bold uppercase text-[color:var(--nx-muted)] tracking-wider mb-0.5">Brutto</div>
+                                <div class="text-xs font-bold uppercase text-[color:var(--nx-muted)] tracking-wider mb-0.5">Brutto</div>
                                 <div class="font-mono font-bold text-[color:var(--nx-info)]">{{ $fmt($active->brutto) }} €</div>
                             </div>
                         </div>
@@ -230,13 +230,13 @@
                 <table class="w-full border-collapse">
                     <thead>
                         <tr class="bg-[color:var(--nx-bg)] border-b border-[color:var(--nx-line)]">
-                            <th class="px-2 py-1.5 text-left text-[0.62rem] font-bold text-[color:var(--nx-muted)]">Gruppe</th>
-                            <th class="px-2 py-1.5 text-left text-[0.62rem] font-bold text-[color:var(--nx-muted)]">Name</th>
-                            <th class="px-2 py-1.5 text-right text-[0.62rem] font-bold text-[color:var(--nx-muted)]">Anz</th>
-                            <th class="px-2 py-1.5 text-left text-[0.62rem] font-bold text-[color:var(--nx-muted)]">Gebinde</th>
-                            <th class="px-2 py-1.5 text-right text-[0.62rem] font-bold text-[color:var(--nx-muted)]">Einzelpreis</th>
-                            <th class="px-2 py-1.5 text-center text-[0.62rem] font-bold text-[color:var(--nx-muted)]">MwSt</th>
-                            <th class="px-2 py-1.5 text-right text-[0.62rem] font-bold text-[color:var(--nx-muted)]">Gesamt</th>
+                            <th class="px-2 py-1.5 text-left text-xs font-bold text-[color:var(--nx-muted)]">Gruppe</th>
+                            <th class="px-2 py-1.5 text-left text-xs font-bold text-[color:var(--nx-muted)]">Name</th>
+                            <th class="px-2 py-1.5 text-right text-xs font-bold text-[color:var(--nx-muted)]">Anz</th>
+                            <th class="px-2 py-1.5 text-left text-xs font-bold text-[color:var(--nx-muted)]">Gebinde</th>
+                            <th class="px-2 py-1.5 text-right text-xs font-bold text-[color:var(--nx-muted)]">Einzelpreis</th>
+                            <th class="px-2 py-1.5 text-center text-xs font-bold text-[color:var(--nx-muted)]">MwSt</th>
+                            <th class="px-2 py-1.5 text-right text-xs font-bold text-[color:var(--nx-muted)]">Gesamt</th>
                             <th class="w-8"></th>
                         </tr>
                     </thead>
@@ -262,7 +262,7 @@
             @endif
 
             <div class="bg-[color:var(--nx-bg)] rounded-md p-3 space-y-2">
-                <p class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)]">Neue Rechnungsposition</p>
+                <p class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)]">Neue Rechnungsposition</p>
                 <div class="grid grid-cols-8 gap-2">
                     <input wire:model="newItem.gruppe" type="text" placeholder="Gruppe" class="border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1.5 text-xs">
                     <input wire:model="newItem.name" type="text" placeholder="Name" class="col-span-2 border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1.5 text-xs">

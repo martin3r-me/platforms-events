@@ -41,20 +41,20 @@
         <form wire:submit.prevent="saveDay" class="space-y-4">
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Label *</label>
+                    <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Label *</label>
                     <input wire:model="dayForm.label" type="text" placeholder="Tag 1 / Aufbau"
                            class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
-                    @error('dayForm.label') <p class="mt-1 text-[0.62rem] text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
+                    @error('dayForm.label') <p class="mt-1 text-xs text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Datum *</label>
+                    <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Datum *</label>
                     <input wire:model="dayForm.datum" type="date"
                            class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
-                    @error('dayForm.datum') <p class="mt-1 text-[0.62rem] text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
+                    @error('dayForm.datum') <p class="mt-1 text-xs text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
                 </div>
             </div>
             <div>
-                <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Typ</label>
+                <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Typ</label>
                 @php $dayTypeOptions = $settings['day_types'] ?? ['Veranstaltungstag']; @endphp
                 <select wire:model="dayForm.day_type"
                         class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
@@ -65,29 +65,29 @@
                         <option value="{{ $dayForm['day_type'] }}">{{ $dayForm['day_type'] }}</option>
                     @endif
                 </select>
-                @error('dayForm.day_type') <p class="mt-1 text-[0.62rem] text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
+                @error('dayForm.day_type') <p class="mt-1 text-xs text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
             </div>
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Von</label>
+                    <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Von</label>
                     @include('events::partials.time-input', ['model' => 'dayForm.start_time', 'modifier' => 'defer', 'placeholder' => '10:00', 'class' => 'w-full border border-[color:var(--nx-line)] rounded-md px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[color:var(--nx-accent)]'])
                 </div>
                 <div>
-                    <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Bis</label>
+                    <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Bis</label>
                     @include('events::partials.time-input', ['model' => 'dayForm.end_time', 'modifier' => 'defer', 'placeholder' => '18:00', 'class' => 'w-full border border-[color:var(--nx-line)] rounded-md px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[color:var(--nx-accent)]'])
                 </div>
                 <div>
-                    <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Pers. von</label>
+                    <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Pers. von</label>
                     <input wire:model="dayForm.pers_von" type="text" placeholder="50"
                            class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                 </div>
                 <div>
-                    <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Pers. bis</label>
+                    <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Pers. bis</label>
                     <input wire:model="dayForm.pers_bis" type="text" placeholder="80"
                            class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                 </div>
                 <div>
-                    <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Status</label>
+                    <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Status</label>
                     <select wire:model="dayForm.day_status"
                             class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                         @foreach($statusOptions as $s)
@@ -96,7 +96,7 @@
                     </select>
                 </div>
                 <div>
-                    <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Farbe</label>
+                    <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Farbe</label>
                     <input wire:model="dayForm.color" type="color"
                            class="w-full h-[34px] border border-[color:var(--nx-line-strong)] rounded-[6px] cursor-pointer">
                 </div>
@@ -106,8 +106,8 @@
                 <div x-data="{ a: Number(@js($dayForm['split_a'] ?? 50)) }"
                      x-init="$watch('a', v => $wire.set('dayForm.split_a', v, false))">
                     <div class="flex items-center justify-between mb-1">
-                        <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)]">Verteilung</label>
-                        <div class="text-[0.62rem] font-mono tabular-nums">
+                        <label class="text-xs font-semibold text-[color:var(--nx-muted)]">Verteilung</label>
+                        <div class="text-xs font-mono tabular-nums">
                             <span class="text-[color:var(--nx-info)] font-semibold">A <span x-text="a"></span>%</span>
                             <span class="text-[color:var(--nx-muted)] mx-1">·</span>
                             <span class="text-[color:var(--nx-accent)] font-semibold">B <span x-text="100 - a"></span>%</span>
@@ -121,7 +121,7 @@
                            class="w-full cursor-pointer accent-[var(--nx-accent)]">
                 </div>
                 <div>
-                    <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Kinder</label>
+                    <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Kinder</label>
                     <input wire:model="dayForm.children_count" type="number" min="0" placeholder="0"
                            class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                 </div>

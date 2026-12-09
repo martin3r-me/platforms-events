@@ -85,7 +85,7 @@
             <nav class="p-3 space-y-4 text-xs">
                 @foreach($navGroups as $groupLabel => $groupTabs)
                     <div>
-                        <div class="text-[0.6rem] font-medium text-[color:var(--nx-muted)] uppercase tracking-wider px-3 mb-1">{{ $groupLabel }}</div>
+                        <div class="text-xs font-medium text-[color:var(--nx-muted)] uppercase tracking-wider px-3 mb-1">{{ $groupLabel }}</div>
                         <div class="space-y-0.5">
                             @foreach($groupTabs as $t)
                                 @if(($t['drilldown'] ?? null) === 'angebote')
@@ -102,7 +102,7 @@
                                             @svg('heroicon-o-document-duplicate', 'w-4 h-4 flex-shrink-0')
                                             <span class="flex-1 whitespace-nowrap">Angebote</span>
                                             @if($counts['angebote_items'] > 0)
-                                                <span class="text-[0.6rem] font-bold px-1.5 py-0.5 rounded-full bg-[color:var(--nx-accent-soft)] text-[color:var(--nx-accent)]">{{ $counts['angebote_items'] }}</span>
+                                                <span class="text-xs font-bold px-1.5 py-0.5 rounded-full bg-[color:var(--nx-accent-soft)] text-[color:var(--nx-accent)]">{{ $counts['angebote_items'] }}</span>
                                             @endif
                                             <svg :class="open ? 'rotate-90' : ''" class="w-3 h-3 transition-transform text-[color:var(--nx-muted)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
                                         </button>
@@ -122,12 +122,12 @@
                                         @endphp
                                         <div x-show="open" x-cloak class="ml-3 border-l border-[color:var(--nx-line)] pl-2 space-y-0.5 mt-0.5">
                                             <button type="button" wire:click="openQuoteArticles"
-                                                    class="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-[0.72rem] transition
+                                                    class="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-sm transition
                                                            {{ $qArticlesActive ? 'bg-[color:var(--nx-accent-soft)] text-[color:var(--nx-accent)] font-semibold' : 'text-[color:var(--nx-text)] hover:bg-[color:var(--nx-hover)]' }}">
                                                 @svg('heroicon-o-list-bullet', 'w-3.5 h-3.5 flex-shrink-0')
                                                 <span class="flex-1 text-left">Alle Positionen</span>
                                                 @if($counts['angebote_positionen'] > 0)
-                                                    <span class="text-[0.58rem] font-bold px-1.5 py-0.5 rounded-full {{ $qArticlesActive ? 'bg-[color:var(--nx-accent-soft)] text-[color:var(--nx-accent)]' : 'bg-[rgba(25,113,194,.12)] text-[color:var(--nx-info)]' }}">{{ $counts['angebote_positionen'] }}</span>
+                                                    <span class="text-xs font-bold px-1.5 py-0.5 rounded-full {{ $qArticlesActive ? 'bg-[color:var(--nx-accent-soft)] text-[color:var(--nx-accent)]' : 'bg-[rgba(25,113,194,.12)] text-[color:var(--nx-info)]' }}">{{ $counts['angebote_positionen'] }}</span>
                                                 @endif
                                             </button>
 
@@ -139,12 +139,12 @@
                                                 <div x-data="{ sub: @js($dayActive) }">
                                                     <button type="button" @click="sub = !sub"
                                                             wire:click="openQuoteDay({{ $dayNode['day_id'] }})"
-                                                            class="w-full flex items-center gap-1.5 px-2 py-1 rounded-md text-[0.72rem] transition
+                                                            class="w-full flex items-center gap-1.5 px-2 py-1 rounded-md text-sm transition
                                                                    {{ $dayIsDirect ? 'bg-[color:var(--nx-accent-soft)] text-[color:var(--nx-accent)] font-semibold' : ($dayActive ? 'text-[color:var(--nx-text)]' : 'text-[color:var(--nx-text)] hover:bg-[color:var(--nx-hover)]') }}">
                                                         <span class="w-1.5 h-1.5 rounded-full flex-shrink-0" style="background: {{ $dayNode['color'] }}"></span>
-                                                        <span class="flex-1 text-left whitespace-nowrap font-mono text-[0.68rem]">{{ $dayNode['datum'] ?? $dayNode['label'] }}</span>
+                                                        <span class="flex-1 text-left whitespace-nowrap font-mono text-sm">{{ $dayNode['datum'] ?? $dayNode['label'] }}</span>
                                                         @if($dayNode['positions'] > 0)
-                                                            <span class="text-[0.58rem] font-bold px-1.5 py-0.5 rounded-full bg-[color:var(--nx-line)] text-[color:var(--nx-text)]">{{ $dayNode['positions'] }}</span>
+                                                            <span class="text-xs font-bold px-1.5 py-0.5 rounded-full bg-[color:var(--nx-line)] text-[color:var(--nx-text)]">{{ $dayNode['positions'] }}</span>
                                                         @endif
                                                         @if(count($dayNode['types']) > 0)
                                                             <svg :class="sub ? 'rotate-90' : ''" class="w-2.5 h-2.5 transition-transform text-[color:var(--nx-muted)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
@@ -160,7 +160,7 @@
                                                                     <span class="w-1 h-1 rounded-full flex-shrink-0 {{ $typeActive ? 'bg-[color:var(--nx-accent)]' : 'bg-[color:var(--nx-muted)]' }}"></span>
                                                                     <span class="flex-1 text-left whitespace-nowrap">{{ $type['typ'] }}</span>
                                                                     @if($type['positions'] > 0)
-                                                                        <span class="text-[0.58rem] text-[color:var(--nx-muted)]">{{ $type['positions'] }}</span>
+                                                                        <span class="text-xs text-[color:var(--nx-muted)]">{{ $type['positions'] }}</span>
                                                                     @endif
                                                                 </button>
                                                             @endforeach
@@ -193,19 +193,19 @@
                                             @svg('heroicon-o-shopping-cart', 'w-4 h-4 flex-shrink-0')
                                             <span class="flex-1 whitespace-nowrap">Bestellungen</span>
                                             @if($counts['bestellungen_items'] > 0)
-                                                <span class="text-[0.6rem] font-bold px-1.5 py-0.5 rounded-full bg-[color:var(--nx-accent-soft)] text-[color:var(--nx-accent)]">{{ $counts['bestellungen_items'] }}</span>
+                                                <span class="text-xs font-bold px-1.5 py-0.5 rounded-full bg-[color:var(--nx-accent-soft)] text-[color:var(--nx-accent)]">{{ $counts['bestellungen_items'] }}</span>
                                             @endif
                                             <svg :class="open ? 'rotate-90' : ''" class="w-3 h-3 transition-transform text-[color:var(--nx-muted)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
                                         </button>
 
                                         <div x-show="open" x-cloak class="ml-3 border-l border-[color:var(--nx-line)] pl-2 space-y-0.5 mt-0.5">
                                             <button type="button" wire:click="openOrderArticles"
-                                                    class="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-[0.72rem] transition
+                                                    class="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-sm transition
                                                            {{ $oArticlesActive ? 'bg-[color:var(--nx-accent-soft)] text-[color:var(--nx-accent)] font-semibold' : 'text-[color:var(--nx-text)] hover:bg-[color:var(--nx-hover)]' }}">
                                                 @svg('heroicon-o-list-bullet', 'w-3.5 h-3.5 flex-shrink-0')
                                                 <span class="flex-1 text-left">Alle Positionen</span>
                                                 @if($counts['bestellungen_positionen'] > 0)
-                                                    <span class="text-[0.58rem] font-bold px-1.5 py-0.5 rounded-full {{ $oArticlesActive ? 'bg-[color:var(--nx-accent-soft)] text-[color:var(--nx-accent)]' : 'bg-[rgba(25,113,194,.12)] text-[color:var(--nx-info)]' }}">{{ $counts['bestellungen_positionen'] }}</span>
+                                                    <span class="text-xs font-bold px-1.5 py-0.5 rounded-full {{ $oArticlesActive ? 'bg-[color:var(--nx-accent-soft)] text-[color:var(--nx-accent)]' : 'bg-[rgba(25,113,194,.12)] text-[color:var(--nx-info)]' }}">{{ $counts['bestellungen_positionen'] }}</span>
                                                 @endif
                                             </button>
 
@@ -217,12 +217,12 @@
                                                 <div x-data="{ sub: @js($dayActive) }">
                                                     <button type="button" @click="sub = !sub"
                                                             wire:click="openOrderDay({{ $dayNode['day_id'] }})"
-                                                            class="w-full flex items-center gap-1.5 px-2 py-1 rounded-md text-[0.72rem] transition
+                                                            class="w-full flex items-center gap-1.5 px-2 py-1 rounded-md text-sm transition
                                                                    {{ $dayIsDirect ? 'bg-[color:var(--nx-accent-soft)] text-[color:var(--nx-accent)] font-semibold' : ($dayActive ? 'text-[color:var(--nx-text)]' : 'text-[color:var(--nx-text)] hover:bg-[color:var(--nx-hover)]') }}">
                                                         <span class="w-1.5 h-1.5 rounded-full flex-shrink-0" style="background: {{ $dayNode['color'] }}"></span>
-                                                        <span class="flex-1 text-left whitespace-nowrap font-mono text-[0.68rem]">{{ $dayNode['datum'] ?? $dayNode['label'] }}</span>
+                                                        <span class="flex-1 text-left whitespace-nowrap font-mono text-sm">{{ $dayNode['datum'] ?? $dayNode['label'] }}</span>
                                                         @if($dayNode['positions'] > 0)
-                                                            <span class="text-[0.58rem] font-bold px-1.5 py-0.5 rounded-full bg-[color:var(--nx-line)] text-[color:var(--nx-text)]">{{ $dayNode['positions'] }}</span>
+                                                            <span class="text-xs font-bold px-1.5 py-0.5 rounded-full bg-[color:var(--nx-line)] text-[color:var(--nx-text)]">{{ $dayNode['positions'] }}</span>
                                                         @endif
                                                         @if(count($dayNode['types']) > 0)
                                                             <svg :class="sub ? 'rotate-90' : ''" class="w-2.5 h-2.5 transition-transform text-[color:var(--nx-muted)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
@@ -238,7 +238,7 @@
                                                                     <span class="w-1 h-1 rounded-full flex-shrink-0 {{ $typeActive ? 'bg-[color:var(--nx-accent)]' : 'bg-[color:var(--nx-muted)]' }}"></span>
                                                                     <span class="flex-1 text-left whitespace-nowrap">{{ $type['typ'] }}</span>
                                                                     @if($type['positions'] > 0)
-                                                                        <span class="text-[0.58rem] text-[color:var(--nx-muted)]">{{ $type['positions'] }}</span>
+                                                                        <span class="text-xs text-[color:var(--nx-muted)]">{{ $type['positions'] }}</span>
                                                                     @endif
                                                                 </button>
                                                             @endforeach
@@ -258,7 +258,7 @@
                                         @svg($t['icon'], 'w-4 h-4 flex-shrink-0')
                                         <span class="flex-1 whitespace-nowrap">{{ $t['label'] }}</span>
                                         @if(!empty($t['badge']) && $t['badge'] > 0)
-                                            <span class="text-[0.6rem] font-bold px-1.5 py-0.5 rounded-full {{ $badgeClass($t['badge'], $t['badgeColor'] ?? 'slate') }}">{{ $t['badge'] }}</span>
+                                            <span class="text-xs font-bold px-1.5 py-0.5 rounded-full {{ $badgeClass($t['badge'], $t['badgeColor'] ?? 'slate') }}">{{ $t['badge'] }}</span>
                                         @endif
                                     </button>
                                 @endif
@@ -276,7 +276,7 @@
             ['label' => 'Veranstaltungen', 'route' => 'events.manage'],
             ['label' => $event->name ?: $event->event_number],
         ]">
-            <span class="inline-flex items-center px-2.5 py-1 rounded-md border border-[color:var(--nx-line)] bg-[color:var(--nx-hover)] text-[0.72rem] font-bold font-mono text-[color:var(--nx-accent)]">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md border border-[color:var(--nx-line)] bg-[color:var(--nx-hover)] text-sm font-bold font-mono text-[color:var(--nx-accent)]">
                 {{ $event->event_number }}
             </span>
             <button type="button"
@@ -317,25 +317,25 @@
             @endphp
 
             @if($event->start_date)
-                <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 text-[0.68rem] text-[color:var(--nx-muted)] border-l border-[color:var(--nx-line)] pl-3">
+                <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 text-sm text-[color:var(--nx-muted)] border-l border-[color:var(--nx-line)] pl-3">
                     @svg('heroicon-o-calendar', 'w-3 h-3')
                     <span class="font-medium text-[color:var(--nx-text)] font-mono">{{ $event->start_date->format('d.m.Y') }}@if($event->end_date && $event->end_date != $event->start_date) – {{ $event->end_date->format('d.m.Y') }}@endif</span>
                 </span>
             @endif
             @if($event->customer)
-                <span class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 text-[0.68rem] text-[color:var(--nx-muted)]">
+                <span class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 text-sm text-[color:var(--nx-muted)]">
                     @svg('heroicon-o-user', 'w-3 h-3')
                     <span class="font-medium text-[color:var(--nx-text)] max-w-[10rem] truncate">{{ $event->customer }}</span>
                 </span>
             @endif
             @if($event->responsible)
-                <span class="hidden lg:inline-flex items-center gap-1 px-2 py-0.5 text-[0.68rem] text-[color:var(--nx-muted)]">
+                <span class="hidden lg:inline-flex items-center gap-1 px-2 py-0.5 text-sm text-[color:var(--nx-muted)]">
                     @svg('heroicon-o-user-circle', 'w-3 h-3')
                     <span class="font-medium text-[color:var(--nx-text)] max-w-[8rem] truncate">{{ $event->responsible }}</span>
                 </span>
             @endif
             @if($persAny)
-                <span class="hidden lg:inline-flex items-center gap-1 px-2 py-0.5 text-[0.68rem] text-[color:var(--nx-muted)]">
+                <span class="hidden lg:inline-flex items-center gap-1 px-2 py-0.5 text-sm text-[color:var(--nx-muted)]">
                     @svg('heroicon-o-user-group', 'w-3 h-3')
                     <span class="font-medium text-[color:var(--nx-text)] font-mono">{{ $persMin === $persMax ? $persMax : $persMin . '–' . $persMax }}</span>
                 </span>
@@ -369,13 +369,13 @@
         <div class="events-detail-page">
 
         @if(session('eventCreatedStatus'))
-            <div class="px-4 py-2.5 rounded-md bg-[rgba(47,158,68,.12)] border border-[rgba(47,158,68,.3)] text-[0.72rem] text-[color:var(--nx-success)] flex items-center gap-2 mb-3">
+            <div class="px-4 py-2.5 rounded-md bg-[rgba(47,158,68,.12)] border border-[rgba(47,158,68,.3)] text-sm text-[color:var(--nx-success)] flex items-center gap-2 mb-3">
                 @svg('heroicon-o-paper-airplane', 'w-4 h-4')
                 {{ session('eventCreatedStatus') }}
             </div>
         @endif
         @if(session('eventCreatedError'))
-            <div class="px-4 py-2.5 rounded-md bg-[rgba(232,89,12,.12)] border border-[rgba(232,89,12,0.30)] text-[0.72rem] text-[color:var(--nx-warning)] flex items-center gap-2 mb-3">
+            <div class="px-4 py-2.5 rounded-md bg-[rgba(232,89,12,.12)] border border-[rgba(232,89,12,0.30)] text-sm text-[color:var(--nx-warning)] flex items-center gap-2 mb-3">
                 @svg('heroicon-o-exclamation-triangle', 'w-4 h-4')
                 {{ session('eventCreatedError') }}
             </div>
@@ -390,7 +390,7 @@
                         <span class="w-1 h-4 rounded-full bg-[color:var(--nx-accent)] flex-shrink-0"></span>
                         <div class="min-w-0">
                             <h3 class="text-[0.82rem] font-bold text-[color:var(--nx-text)] m-0 leading-tight">Interne Infos</h3>
-                            <div class="text-[0.65rem] text-[color:var(--nx-muted)] mt-0.5">Nur intern sichtbar, nicht auf Kunden-PDFs</div>
+                            <div class="text-xs text-[color:var(--nx-muted)] mt-0.5">Nur intern sichtbar, nicht auf Kunden-PDFs</div>
                         </div>
                     </div>
                     <div class="px-4 pb-4">
@@ -403,13 +403,13 @@
                             <span class="w-1 h-4 rounded-full bg-[color:var(--nx-accent)] flex-shrink-0"></span>
                             <div class="min-w-0">
                                 <h3 class="text-[0.82rem] font-bold text-[color:var(--nx-text)] m-0 leading-tight">Projektverantwortung</h3>
-                                <div class="text-[0.65rem] text-[color:var(--nx-muted)] mt-0.5">Unterschriften-Namen + digitale Freigabe</div>
+                                <div class="text-xs text-[color:var(--nx-muted)] mt-0.5">Unterschriften-Namen + digitale Freigabe</div>
                             </div>
                         </div>
                         <div class="p-5 space-y-4">
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Projektleitung</label>
+                                    <label class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Projektleitung</label>
                                     @include('events::partials.user-picker', [
                                         'field'       => 'event.sign_left',
                                         'users'       => $teamUsers,
@@ -418,7 +418,7 @@
                                     ])
                                 </div>
                                 <div>
-                                    <label class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Mitzeichnung</label>
+                                    <label class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Mitzeichnung</label>
                                     @include('events::partials.user-picker', [
                                         'field'       => 'event.sign_right',
                                         'users'       => $teamUsers,
@@ -438,44 +438,44 @@
                                     @endphp
                                     <div class="border border-[color:var(--nx-line)] rounded-md p-3 bg-[color:var(--nx-hover)]">
                                         <div class="flex items-center justify-between mb-2">
-                                            <span class="text-[0.62rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)]">{{ $roleLabel }}</span>
+                                            <span class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)]">{{ $roleLabel }}</span>
                                             @if($sig)
-                                                <span class="text-[0.62rem] text-[color:var(--nx-success)] font-semibold flex items-center gap-1">
+                                                <span class="text-xs text-[color:var(--nx-success)] font-semibold flex items-center gap-1">
                                                     @svg('heroicon-o-check-badge', 'w-3.5 h-3.5') unterzeichnet
                                                 </span>
                                             @else
-                                                <span class="text-[0.62rem] text-[color:var(--nx-muted)]">offen</span>
+                                                <span class="text-xs text-[color:var(--nx-muted)]">offen</span>
                                             @endif
                                         </div>
                                         @if($sig)
                                             <img src="{{ $sig->signature_image }}" alt="Unterschrift" class="max-h-20 w-full object-contain border border-[color:var(--nx-line)] rounded-md bg-[color:var(--nx-surface)]">
-                                            <p class="text-[0.58rem] text-[color:var(--nx-muted)] font-mono mt-2">
+                                            <p class="text-xs text-[color:var(--nx-muted)] font-mono mt-2">
                                                 {{ $sig->user?->name ?? '—' }} · {{ $sig->signed_at?->format('d.m.Y H:i') }}
                                             </p>
-                                            <p class="text-[0.56rem] text-[color:var(--nx-muted)] font-mono truncate" title="Dokumenten-Hash (SHA-256): {{ $sig->document_hash }}">
+                                            <p class="text-xs text-[color:var(--nx-muted)] font-mono truncate" title="Dokumenten-Hash (SHA-256): {{ $sig->document_hash }}">
                                                 Hash: {{ substr($sig->document_hash, 0, 24) }}…
                                             </p>
                                             <button type="button" onclick="resetSignature('{{ $event->slug }}', '{{ $role }}')"
-                                                    class="mt-2 text-[0.62rem] text-[color:var(--nx-danger)] hover:underline">
+                                                    class="mt-2 text-xs text-[color:var(--nx-danger)] hover:underline">
                                                 Unterschrift zurücksetzen
                                             </button>
                                         @else
                                             <div class="flex flex-col items-center justify-center gap-2 py-4 border border-dashed border-[color:var(--nx-line)] rounded-md bg-[color:var(--nx-surface)]">
                                                 @if(!$assignedName)
-                                                    <p class="text-[0.62rem] text-[color:var(--nx-muted)] text-center">Zuerst Verantwortliche/n oben auswählen</p>
+                                                    <p class="text-xs text-[color:var(--nx-muted)] text-center">Zuerst Verantwortliche/n oben auswählen</p>
                                                     <button type="button" disabled
                                                             class="px-3 py-1.5 text-xs font-semibold bg-[color:var(--nx-line)] text-[color:var(--nx-faint)] rounded-md flex items-center gap-1.5 cursor-not-allowed">
                                                         @svg('heroicon-o-pencil-square', 'w-3.5 h-3.5') Jetzt unterschreiben
                                                     </button>
                                                 @elseif($mayBeSigned)
-                                                    <p class="text-[0.62rem] text-[color:var(--nx-muted)]">Noch nicht unterzeichnet</p>
+                                                    <p class="text-xs text-[color:var(--nx-muted)]">Noch nicht unterzeichnet</p>
                                                     <button type="button"
                                                             onclick="openSignaturePad('{{ $event->slug }}', '{{ $role }}')"
                                                             class="px-3 py-1.5 text-xs font-semibold bg-[color:var(--nx-accent)] text-[color:var(--nx-on-accent)] rounded-md hover:opacity-90 flex items-center gap-1.5">
                                                         @svg('heroicon-o-pencil-square', 'w-3.5 h-3.5') Jetzt unterschreiben
                                                     </button>
                                                 @else
-                                                    <p class="text-[0.62rem] text-[color:var(--nx-muted)] text-center">
+                                                    <p class="text-xs text-[color:var(--nx-muted)] text-center">
                                                         Wartet auf <strong>{{ $assignedName }}</strong>
                                                     </p>
                                                     <button type="button" disabled
@@ -535,7 +535,7 @@
                                 <h3 class="text-sm font-bold text-[color:var(--nx-text)]">Management Report</h3>
                             </div>
                             <div class="flex items-center gap-3">
-                                <div class="flex items-center gap-2 text-[0.6rem] text-[color:var(--nx-muted)]">
+                                <div class="flex items-center gap-2 text-xs text-[color:var(--nx-muted)]">
                                     <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-[color:var(--nx-danger)]"></span>offen</span>
                                     <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-[color:var(--nx-warning)]"></span>läuft</span>
                                     <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-[color:var(--nx-success)]"></span>erledigt</span>
@@ -544,7 +544,7 @@
                                     <div class="w-20 h-1.5 bg-[color:var(--nx-hover)] rounded-full overflow-hidden">
                                         <div class="h-full bg-[color:var(--nx-success)] rounded-full transition-all" style="width: {{ $mrProgress }}%"></div>
                                     </div>
-                                    <span class="text-[0.62rem] font-bold text-[color:var(--nx-muted)] font-mono">{{ $mrDone }}/{{ $mrTotal }}</span>
+                                    <span class="text-xs font-bold text-[color:var(--nx-muted)] font-mono">{{ $mrDone }}/{{ $mrTotal }}</span>
                                 </div>
                             </div>
                         </div>
@@ -552,15 +552,15 @@
                         <div class="p-4 space-y-4">
                             @foreach($mrFields as $group => $fields)
                                 <div>
-                                    <p class="text-[0.58rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] mb-2">{{ $group }}</p>
+                                    <p class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)] mb-2">{{ $group }}</p>
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                         @foreach($fields as $f)
                                             @php $value = $event->mr_data[$f['key']] ?? $f['options'][0]; @endphp
                                             <div x-data="{ open: false }" class="relative">
                                                 <button type="button" @click="open = !open"
                                                         class="w-full flex items-center justify-between gap-2 px-3 py-2 bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-md hover:border-[color:var(--nx-accent)] text-left">
-                                                    <span class="text-[0.62rem] font-semibold text-[color:var(--nx-text)] leading-tight flex-1 truncate">{{ $f['label'] }}</span>
-                                                    <span class="text-[0.58rem] font-bold px-1.5 py-0.5 rounded-full {{ $badgeFor($f['options'], $value, $f['colors'] ?? []) }} flex-shrink-0 truncate max-w-[100px]" title="{{ $value }}">{{ $value }}</span>
+                                                    <span class="text-xs font-semibold text-[color:var(--nx-text)] leading-tight flex-1 truncate">{{ $f['label'] }}</span>
+                                                    <span class="text-xs font-bold px-1.5 py-0.5 rounded-full {{ $badgeFor($f['options'], $value, $f['colors'] ?? []) }} flex-shrink-0 truncate max-w-[100px]" title="{{ $value }}">{{ $value }}</span>
                                                 </button>
                                                 <div x-show="open" x-cloak @click.outside="open = false"
                                                      class="absolute top-full left-0 right-0 mt-1 z-50 bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-md shadow-[var(--nx-shadow-pop)] p-1">
@@ -568,7 +568,7 @@
                                                         <button type="button"
                                                                 wire:click="setMrField('{{ $f['key'] }}', @js($opt))"
                                                                 @click="open = false"
-                                                                class="w-full flex items-center gap-2 px-2 py-1.5 text-[0.68rem] text-[color:var(--nx-text)] hover:bg-[color:var(--nx-hover)] rounded text-left">
+                                                                class="w-full flex items-center gap-2 px-2 py-1.5 text-sm text-[color:var(--nx-text)] hover:bg-[color:var(--nx-hover)] rounded text-left">
                                                             <span class="w-1.5 h-1.5 rounded-full flex-shrink-0 {{ $badgeFor($f['options'], $opt) }}"></span>
                                                             <span class="flex-1 truncate">{{ $opt }}</span>
                                                             @if($opt === $value)
@@ -701,7 +701,7 @@
 
             <form wire:submit.prevent="saveBooking" class="space-y-4">
                 <div>
-                    <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Location</label>
+                    <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Location</label>
                     <select wire:model.live="bookingForm.location_id"
                             class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                         <option value="">— Keine Location (freitext Raum) —</option>
@@ -709,45 +709,45 @@
                             <option value="{{ $loc->id }}">{{ $loc->kuerzel }} — {{ $loc->name }}</option>
                         @endforeach
                     </select>
-                    @error('bookingForm.location_id') <p class="mt-1 text-[0.62rem] text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
+                    @error('bookingForm.location_id') <p class="mt-1 text-xs text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
                 </div>
 
                 @if($bookingModalWarning)
                     <div class="flex items-start gap-2 p-2.5 rounded-md bg-[rgba(232,89,12,.12)] border border-[rgba(232,89,12,0.30)]">
                         @svg('heroicon-o-exclamation-triangle', 'w-4 h-4 text-[color:var(--nx-warning)] flex-shrink-0 mt-0.5')
-                        <p class="text-[0.68rem] text-[color:var(--nx-warning)] m-0">{{ $bookingModalWarning }} Buchung ist trotzdem möglich.</p>
+                        <p class="text-sm text-[color:var(--nx-warning)] m-0">{{ $bookingModalWarning }} Buchung ist trotzdem möglich.</p>
                     </div>
                 @endif
                 <div>
-                    <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Raum (freitext, Fallback)</label>
+                    <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Raum (freitext, Fallback)</label>
                     <input wire:model="bookingForm.raum" type="text" placeholder="z.B. BLUE — nur nutzen wenn keine Location passt"
                            class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                 </div>
 
                 <div class="grid grid-cols-3 gap-3">
                     <div>
-                        <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Datum</label>
+                        <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Datum</label>
                         <input wire:model.live="bookingForm.datum" type="date"
                                class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                     </div>
                     <div>
-                        <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Von</label>
+                        <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Von</label>
                         @include('events::partials.time-input', ['model' => 'bookingForm.start_time', 'modifier' => 'defer', 'placeholder' => '10:00', 'class' => 'w-full border border-[color:var(--nx-line)] rounded-md px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[color:var(--nx-accent)]'])
                     </div>
                     <div>
-                        <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Bis</label>
+                        <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Bis</label>
                         @include('events::partials.time-input', ['model' => 'bookingForm.end_time', 'modifier' => 'defer', 'placeholder' => '18:00', 'class' => 'w-full border border-[color:var(--nx-line)] rounded-md px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[color:var(--nx-accent)]'])
                     </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Personen</label>
+                        <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Personen</label>
                         <input wire:model="bookingForm.pers" type="text" placeholder="80"
                                class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                     </div>
                     <div wire:key="modal-bestuhlung-{{ $bookingForm['location_id'] ?? 'none' }}">
-                        <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Bestuhlung</label>
+                        <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Bestuhlung</label>
                         @include('events::partials.bestuhlung-select', [
                             'model'             => 'bookingForm.bestuhlung',
                             'modifier'          => null,
@@ -760,7 +760,7 @@
                         ])
                     </div>
                     <div>
-                        <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Optionsrang</label>
+                        <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Optionsrang</label>
                         <select wire:model="bookingForm.optionsrang"
                                 class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                             @foreach($bookingRangs as $r)
@@ -769,13 +769,13 @@
                         </select>
                     </div>
                     <div>
-                        <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Option gültig bis</label>
+                        <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Option gültig bis</label>
                         <input wire:model="bookingForm.option_until" type="date"
                                title="Frist der Option — erscheint im Dashboard unter 'Wiedervorlage', wenn sie ablaeuft."
                                class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                     </div>
                     <div>
-                        <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Absprache</label>
+                        <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Absprache</label>
                         <input wire:model="bookingForm.absprache" type="text"
                                class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                     </div>
@@ -793,12 +793,12 @@
             <x-slot name="header">Alle Termine übernehmen</x-slot>
 
             <form wire:submit.prevent="submitBulkBooking" class="space-y-4">
-                <p class="text-[0.7rem] text-[color:var(--nx-muted)] -mt-1">
+                <p class="text-sm text-[color:var(--nx-muted)] -mt-1">
                     Es wird pro Termin eine Buchung angelegt. Beginn, Ende und Personenzahl stammen aus den jeweiligen Tagen.
                 </p>
 
                 <div>
-                    <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Raum</label>
+                    <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Raum</label>
                     @include('events::partials.location-picker', [
                         'model'       => 'bulkBookingForm.location_id',
                         'locations'   => $locations,
@@ -807,12 +807,12 @@
                     ])
                     <input wire:model="bulkBookingForm.raum" type="text" placeholder="…oder Raum-Kürzel als Freitext"
                            class="mt-2 w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
-                    @error('bulkBookingForm.raum') <p class="mt-1 text-[0.62rem] text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
+                    @error('bulkBookingForm.raum') <p class="mt-1 text-xs text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div wire:key="bulk-bestuhlung-{{ $bulkBookingForm['location_id'] ?? 'none' }}">
-                        <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Bestuhlung</label>
+                        <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Bestuhlung</label>
                         @include('events::partials.bestuhlung-select', [
                             'model'             => 'bulkBookingForm.bestuhlung',
                             'modifier'          => null,
@@ -825,7 +825,7 @@
                         ])
                     </div>
                     <div>
-                        <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Optionsrang</label>
+                        <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Optionsrang</label>
                         <select wire:model="bulkBookingForm.optionsrang"
                                 class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                             @foreach($bookingRangs as $r)
@@ -836,7 +836,7 @@
                 </div>
 
                 <div>
-                    <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Absprache</label>
+                    <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Absprache</label>
                     <input wire:model="bulkBookingForm.absprache" type="text"
                            class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                 </div>
@@ -854,34 +854,34 @@
 
             <form wire:submit.prevent="saveSchedule" class="space-y-4">
                 <div>
-                    <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Beschreibung *</label>
+                    <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Beschreibung *</label>
                     <input wire:model="scheduleForm.beschreibung" type="text" placeholder="Begrüßung / Empfang / ..." list="schedule-desc-options"
                            class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
-                    @error('scheduleForm.beschreibung') <p class="mt-1 text-[0.62rem] text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
+                    @error('scheduleForm.beschreibung') <p class="mt-1 text-xs text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
                 </div>
                 <div class="grid grid-cols-3 gap-3">
                     <div>
-                        <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Datum</label>
+                        <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Datum</label>
                         <input wire:model="scheduleForm.datum" type="date"
                                class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                     </div>
                     <div>
-                        <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Von</label>
+                        <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Von</label>
                         @include('events::partials.time-input', ['model' => 'scheduleForm.start_time', 'modifier' => 'defer', 'placeholder' => '10:00', 'class' => 'w-full border border-[color:var(--nx-line)] rounded-md px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[color:var(--nx-accent)]'])
                     </div>
                     <div>
-                        <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Bis</label>
+                        <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Bis</label>
                         @include('events::partials.time-input', ['model' => 'scheduleForm.end_time', 'modifier' => 'defer', 'placeholder' => '11:00', 'class' => 'w-full border border-[color:var(--nx-line)] rounded-md px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[color:var(--nx-accent)]'])
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Raum</label>
+                        <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Raum</label>
                         <input wire:model="scheduleForm.raum" type="text"
                                class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                     </div>
                     <div>
-                        <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Bemerkung</label>
+                        <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Bemerkung</label>
                         <input wire:model="scheduleForm.bemerkung" type="text"
                                class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                     </div>
@@ -906,23 +906,23 @@
 
             <form wire:submit.prevent="saveNote" class="space-y-4">
                 <div>
-                    <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Typ *</label>
+                    <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Typ *</label>
                     <select wire:model="noteForm.type"
                             class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                         @foreach($noteTypes as $val => $label)
                             <option value="{{ $val }}">{{ $label }}</option>
                         @endforeach
                     </select>
-                    @error('noteForm.type') <p class="mt-1 text-[0.62rem] text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
+                    @error('noteForm.type') <p class="mt-1 text-xs text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Text *</label>
+                    <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Text *</label>
                     <textarea wire:model="noteForm.text" rows="6"
                               class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]"></textarea>
-                    @error('noteForm.text') <p class="mt-1 text-[0.62rem] text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
+                    @error('noteForm.text') <p class="mt-1 text-xs text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label class="text-[0.65rem] font-semibold text-[color:var(--nx-muted)] block mb-1">Autor</label>
+                    <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Autor</label>
                     <input wire:model="noteForm.user_name" type="text"
                            class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                 </div>

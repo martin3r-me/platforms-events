@@ -8,7 +8,7 @@
         <div class="flex items-center gap-2.5">
             <div class="w-1 h-5 rounded-sm flex-shrink-0" style="background: {{ $day->color ?? 'var(--nx-info)' }};"></div>
             <span class="text-[0.8rem] font-bold text-[color:var(--nx-text)]">{{ $day->label ?? $day->day_of_week }}</span>
-            <span class="text-[0.62rem] text-[color:var(--nx-muted)]">
+            <span class="text-xs text-[color:var(--nx-muted)]">
                 {{ $day->datum?->format('d.m.Y') }}
                 · {{ $dayItems->count() }} {{ $dayItems->count() === 1 ? 'Vorgang' : 'Vorgänge' }}
                 · {{ $dayItems->sum('artikel') }} Artikel
@@ -16,7 +16,7 @@
         </div>
         <div class="flex items-center gap-1.5">
             <button wire:click="openItemCreate({{ $day->id }})"
-                    class="flex items-center gap-1.5 px-2.5 py-1 rounded bg-[color:var(--nx-accent)] hover:bg-[color:var(--nx-accent-hover)] text-[color:var(--nx-on-accent)] border-0 cursor-pointer text-[0.62rem] font-semibold">
+                    class="flex items-center gap-1.5 px-2.5 py-1 rounded bg-[color:var(--nx-accent)] hover:bg-[color:var(--nx-accent-hover)] text-[color:var(--nx-on-accent)] border-0 cursor-pointer text-xs font-semibold">
                 @svg('heroicon-o-plus', 'w-2.5 h-2.5')
                 Neuer Vorgang
             </button>
@@ -24,7 +24,7 @@
     </div>
 
     @if($dayItems->isEmpty())
-        <div class="px-3.5 py-4 text-center text-[0.65rem] text-[color:var(--nx-muted)]">
+        <div class="px-3.5 py-4 text-center text-xs text-[color:var(--nx-muted)]">
             Noch keine Vorgänge — auf der Angebots-Seite „In Bestellung" klicken oder hier „+ Neuer Vorgang" anlegen.
         </div>
     @else
@@ -37,10 +37,10 @@
                                  style="background: {{ ($day->color ?? 'var(--nx-info)').'20' }};">
                                 @svg(strtolower($v->typ) === 'speisen' ? 'heroicon-o-shopping-cart' : 'heroicon-o-squares-2x2', 'w-3.5 h-3.5', ['style' => 'color: '.($day->color ?? 'var(--nx-info)').';'])
                             </div>
-                            <span class="text-[0.72rem] font-bold text-[color:var(--nx-text)]">{{ $v->typ }}</span>
+                            <span class="text-xs font-bold text-[color:var(--nx-text)]">{{ $v->typ }}</span>
                         </div>
                         <div class="flex items-center gap-1 flex-shrink-0">
-                            <span class="text-[0.58rem] font-semibold px-1.5 py-0.5 rounded-full bg-[color:var(--nx-bg)] text-[color:var(--nx-muted)] border border-[color:var(--nx-line)] whitespace-nowrap">{{ $v->status }}</span>
+                            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-[color:var(--nx-bg)] text-[color:var(--nx-muted)] border border-[color:var(--nx-line)] whitespace-nowrap">{{ $v->status }}</span>
                             <button x-on:click="await $confirm(`Vorgang «{{ $v->typ }}» mit allen Positionen löschen?`) && $wire.deleteItem({{ $v->id }})"
                                     class="w-6 h-6 border border-[rgba(224,49,49,.3)] rounded bg-[rgba(224,49,49,.12)] hover:bg-[rgba(224,49,49,.08)] text-[color:var(--nx-danger)] flex items-center justify-center">
                                 @svg('heroicon-o-trash', 'w-2.5 h-2.5')
@@ -49,7 +49,7 @@
                     </div>
 
                     @if(!empty($v->lieferant))
-                        <div class="text-[0.6rem] text-[color:var(--nx-muted)]">
+                        <div class="text-xs text-[color:var(--nx-muted)]">
                             Lieferant: <span class="font-semibold text-[color:var(--nx-muted)]">{{ $v->lieferant }}</span>
                         </div>
                     @endif
@@ -58,26 +58,26 @@
                         <div class="grid grid-cols-3 gap-1.5">
                             <div class="bg-[color:var(--nx-bg)] rounded px-2 py-1.5 text-center">
                                 <p class="text-[1rem] font-bold text-[color:var(--nx-text)] m-0 leading-none">{{ $v->artikel }}</p>
-                                <p class="text-[0.55rem] text-[color:var(--nx-muted)] mt-1 font-medium">Artikel</p>
+                                <p class="text-[10px] text-[color:var(--nx-muted)] mt-1 font-medium">Artikel</p>
                             </div>
                             <div class="bg-[color:var(--nx-bg)] rounded px-2 py-1.5 text-center">
                                 <p class="text-[1rem] font-bold text-[color:var(--nx-text)] m-0 leading-none">{{ $v->positionen }}</p>
-                                <p class="text-[0.55rem] text-[color:var(--nx-muted)] mt-1 font-medium">Positionen</p>
+                                <p class="text-[10px] text-[color:var(--nx-muted)] mt-1 font-medium">Positionen</p>
                             </div>
                             <div class="bg-[rgba(224,49,49,.12)] rounded px-2 py-1.5 text-center">
                                 <p class="text-[0.85rem] font-bold text-[color:var(--nx-danger)] m-0 leading-none font-mono">{{ $fmt($v->einkauf) }}</p>
-                                <p class="text-[0.55rem] text-[color:var(--nx-muted)] mt-1 font-medium">Einkauf €</p>
+                                <p class="text-[10px] text-[color:var(--nx-muted)] mt-1 font-medium">Einkauf €</p>
                             </div>
                         </div>
                     @else
                         <div class="px-2.5 py-1.5 bg-[color:var(--nx-bg)] rounded-md border border-dashed border-[color:var(--nx-line)] text-center">
-                            <span class="text-[0.62rem] text-[color:var(--nx-faint)]">Noch keine Positionen</span>
+                            <span class="text-xs text-[color:var(--nx-faint)]">Noch keine Positionen</span>
                         </div>
                     @endif
 
                     <div class="flex items-center justify-end">
                         <button wire:click="openPositions({{ $v->id }})"
-                                class="text-[0.62rem] font-semibold text-[color:var(--nx-warning)] hover:text-[color:var(--nx-warning)] flex items-center gap-1 bg-transparent border-0 cursor-pointer">
+                                class="text-xs font-semibold text-[color:var(--nx-warning)] hover:text-[color:var(--nx-warning)] flex items-center gap-1 bg-transparent border-0 cursor-pointer">
                             Öffnen
                             @svg('heroicon-o-chevron-right', 'w-2.5 h-2.5')
                         </button>
