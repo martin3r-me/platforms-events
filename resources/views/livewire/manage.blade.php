@@ -331,65 +331,71 @@
                                     else                          { $potBar = 'bg-[color:var(--nx-line)]';   $potText = 'text-[color:var(--nx-faint)]'; }
                                     $revenue = $revenueByEvent[$event->id] ?? null;
                                 @endphp
-                                @if($mrTotal > 0 || $potentialPct > 0)
-                                    <div class="hidden md:flex flex-col gap-1 px-4 py-3 flex-shrink-0 min-w-[140px]">
-                                        @if($mrTotal > 0)
-                                            <div class="flex items-center gap-2">
-                                                <div class="w-16 h-1 bg-[color:var(--nx-line)] rounded-full overflow-hidden">
-                                                    <div class="h-full bg-[color:var(--nx-success)] transition-all" style="width: {{ $mrTotal > 0 ? ($mrDone / $mrTotal) * 100 : 0 }}%"></div>
-                                                </div>
-                                                <span class="text-[0.6rem] font-mono text-[color:var(--nx-muted)] whitespace-nowrap">
-                                                    {{ $mrDone }}/{{ $mrTotal }}
-                                                    @if($mrOpen > 0)
-                                                        <span class="text-[color:var(--nx-danger)] font-semibold">· {{ $mrOpen }} offen</span>
-                                                    @endif
-                                                </span>
+                                {{-- Rechte Spalten mit FESTEN Breiten. Jede wird gezeichnet,
+                                     auch wenn sie leer ist: Vorher fielen Fortschritt und
+                                     Preis weg, wenn es nichts zu zeigen gab - und jede
+                                     Zeile fing an einer anderen Stelle an. --}}
+                                <div class="hidden md:flex w-48 shrink-0 flex-col justify-center gap-1 px-3 py-3">
+                                    @if($mrTotal > 0)
+                                        <div class="flex items-center gap-2">
+                                            <div class="h-1 w-16 shrink-0 overflow-hidden rounded-full bg-[color:var(--nx-line)]">
+                                                <div class="h-full bg-[color:var(--nx-success)] transition-all" style="width: {{ ($mrDone / $mrTotal) * 100 }}%"></div>
                                             </div>
-                                        @endif
-                                        @if($potentialPct > 0)
-                                            <div class="flex items-center gap-2">
-                                                <div class="w-16 h-1 bg-[color:var(--nx-line)] rounded-full overflow-hidden">
-                                                    <div class="h-full {{ $potBar }} transition-all" style="width: {{ $potentialPct }}%"></div>
-                                                </div>
-                                                <span class="text-[0.6rem] font-mono whitespace-nowrap {{ $potText }}">
-                                                    {{ $potentialPct }}%
-                                                    <span class="text-[color:var(--nx-muted)] uppercase tracking-wider ml-0.5">Potential</span>
-                                                </span>
+                                            <span class="flex-1 truncate font-mono text-[0.6rem] text-[color:var(--nx-muted)]">
+                                                {{ $mrDone }}/{{ $mrTotal }}@if($mrOpen > 0)<span class="font-semibold text-[color:var(--nx-danger)]"> · {{ $mrOpen }} offen</span>@endif
+                                            </span>
+                                        </div>
+                                    @endif
+                                    @if($potentialPct > 0)
+                                        <div class="flex items-center gap-2">
+                                            <div class="h-1 w-16 shrink-0 overflow-hidden rounded-full bg-[color:var(--nx-line)]">
+                                                <div class="h-full {{ $potBar }} transition-all" style="width: {{ $potentialPct }}%"></div>
                                             </div>
-                                        @endif
-                                    </div>
-                                @endif
+                                            <span class="flex-1 truncate font-mono text-[0.6rem] {{ $potText }}">
+                                                {{ $potentialPct }}%<span class="ml-1 text-[color:var(--nx-muted)]">Potenzial</span>
+                                            </span>
+                                        </div>
+                                    @endif
+                                </div>
 
-                                {{-- Umsatz --}}
-                                @if($revenue !== null && $revenue > 0)
-                                    <div class="hidden md:flex items-center px-3 py-3 flex-shrink-0">
-                                        <span class="text-[0.78rem] font-bold font-mono text-[color:var(--nx-success)] whitespace-nowrap" title="Umsatz aus Angebots-Vorgaengen">
+                                {{-- Umsatz: feste Spalte, rechtsbuendig, Ziffern gleich breit --}}
+                                <div class="hidden md:flex w-28 shrink-0 items-center justify-end px-3 py-3">
+                                    @if($revenue !== null && $revenue > 0)
+                                        <span class="whitespace-nowrap font-mono text-[0.78rem] font-bold tabular-nums text-[color:var(--nx-success)]" title="Umsatz aus Angebots-Vorgaengen">
                                             {{ number_format($revenue, 2, ',', '.') }} €
                                         </span>
-                                    </div>
-                                @endif
-
-                                {{-- Status + Datum + Expand --}}
-                                <div class="flex items-center gap-3 px-4 py-3 flex-shrink-0">
-                                    <span class="text-[0.62rem] font-bold px-2 py-0.5 rounded-full whitespace-nowrap" style="{{ $sPille }}">
-                                        {{ $event->status ?: 'Option' }}
-                                    </span>
-                                    @if($event->status_changed_at)
-                                        <span class="hidden lg:inline text-[0.58rem] font-mono text-[color:var(--nx-faint)]">{{ $event->status_changed_at->format('d.m.Y') }}</span>
                                     @endif
+                                </div>
+
+                                {{-- Status, Datum, Aktionen - ebenfalls feste Breiten --}}
+                                <div class="flex shrink-0 items-center gap-3 px-4 py-3">
+                                    <div class="flex w-28 justify-start">
+                                        <span class="whitespace-nowrap rounded-full px-2 py-0.5 text-[0.62rem] font-bold" style="{{ $sPille }}">
+                                            {{ $event->status ?: 'Option' }}
+                                        </span>
+                                    </div>
+                                    <span class="hidden w-16 text-right font-mono text-[0.58rem] tabular-nums text-[color:var(--nx-faint)] lg:block">
+                                        {{ $event->status_changed_at?->format('d.m.Y') }}
+                                    </span>
+                                    {{-- Der Pfeil steht immer da, auch ohne Felder - sonst ruecken
+                                         Loeschen-Knopf und Zeilenende von Zeile zu Zeile. --}}
                                     @if($mrTotal > 0)
-                                        <button type="button" @click="open = !open"
-                                                class="w-7 h-7 flex items-center justify-center rounded border border-[color:var(--nx-line)] text-[color:var(--nx-muted)] hover:border-[color:var(--nx-accent)] hover:text-[color:var(--nx-text)] transition"
-                                                :class="open ? 'bg-[color:var(--nx-accent-soft)] text-[color:var(--nx-accent)] border-[color:var(--nx-accent)]' : ''">
-                                            <svg class="w-3.5 h-3.5 transition-transform" :class="open ? 'rotate-180' : ''"
-                                                 fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-                                            </svg>
-                                        </button>
+                                    <button type="button" @click="open = !open"
+                                            class="flex h-7 w-7 items-center justify-center rounded border border-[color:var(--nx-line)] text-[color:var(--nx-muted)] transition hover:border-[color:var(--nx-accent)] hover:text-[color:var(--nx-text)]"
+                                            :class="open ? 'bg-[color:var(--nx-accent-soft)] text-[color:var(--nx-accent)] border-[color:var(--nx-accent)]' : ''">
+                                        <svg class="w-3.5 h-3.5 transition-transform" :class="open ? 'rotate-180' : ''"
+                                             fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                                        </svg>
+                                    </button>
+                                    @else
+                                        {{-- Platzhalter: haelt die Spalte, damit der
+                                             Loeschen-Knopf in jeder Zeile gleich steht --}}
+                                        <span class="block h-7 w-7"></span>
                                     @endif
                                     <button type="button"
                                             x-on:click="await $confirm(`Veranstaltung {{ $event->name }} wirklich löschen?`) && $wire.delete('{{ $event->uuid }}')"
-                                            class="w-7 h-7 flex items-center justify-center rounded border border-[rgba(224,49,49,.3)] bg-[rgba(224,49,49,.12)] hover:bg-[rgba(224,49,49,.08)] text-[color:var(--nx-danger)] transition">
+                                            class="flex h-7 w-7 items-center justify-center rounded border border-[rgba(224,49,49,.3)] bg-[rgba(224,49,49,.12)] text-[color:var(--nx-danger)] transition hover:bg-[rgba(224,49,49,.08)]">
                                         @svg('heroicon-o-trash', 'w-3.5 h-3.5')
                                     </button>
                                 </div>
