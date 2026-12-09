@@ -254,38 +254,6 @@
         </div>
     </x-ui-page-container>
 
-    <x-slot name="sidebar">
-        <x-ui-page-sidebar title="Schnellzugriff" width="w-80" :defaultOpen="true" side="left">
-            <div class="p-6 space-y-6">
-                <div>
-                    <h3 class="text-sm font-semibold text-[color:var(--nx-text)] mb-3">Aktionen</h3>
-                    <div class="space-y-2">
-                        <x-nx-button variant="secondary" :href="route('events.manage')" wire:navigate class="w-full">
-                            <span class="flex items-center gap-2">
-                                @svg('heroicon-o-list-bullet', 'w-4 h-4')
-                                Veranstaltungen
-                            </span>
-                        </x-nx-button>
-                    </div>
-                </div>
-
-                <div>
-                    <h3 class="text-sm font-semibold text-[color:var(--nx-text)] mb-3">Schnellstatistiken</h3>
-                    <div class="space-y-3">
-                        <div class="p-3 bg-[color:var(--nx-hover)] rounded-lg border border-[color:var(--nx-line)]">
-                            <div class="text-xs text-[color:var(--nx-muted)]">Events gesamt</div>
-                            <div class="text-lg font-bold text-[color:var(--nx-text)]">{{ $totalEvents }}</div>
-                        </div>
-                        <div class="p-3 bg-[color:var(--nx-hover)] rounded-lg border border-[color:var(--nx-line)]">
-                            <div class="text-xs text-[color:var(--nx-muted)]">Bevorstehend</div>
-                            <div class="text-lg font-bold text-[color:var(--nx-text)]">{{ $upcoming }}</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </x-ui-page-sidebar>
-    </x-slot>
-
     <x-slot name="activity">
         <x-ui-page-sidebar title="Aktivitäten" width="w-80" :defaultOpen="false" storeKey="activityOpen" side="right">
             <div class="p-4 space-y-4">
