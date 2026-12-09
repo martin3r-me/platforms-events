@@ -122,135 +122,89 @@
                 </x-nx-section>
             @endif
 
-            {{-- Anstehende Veranstaltungen --}}
-            @if($upcomingEvents->isNotEmpty())
-                @php
-                    $monthShort = ['', 'Jan', 'Feb', 'Mrz', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
-                    $today = now()->toDateString();
-                @endphp
+            {{-- Zwei Karten nebeneinander wie im PausePlus-Dashboard: links, was
+                 als Naechstes ansteht, rechts, was zuletzt rausgegangen ist.
 
-                <div>
-                    <h2 class="text-sm font-semibold text-[color:var(--nx-text)] mb-3">Anstehende Veranstaltungen</h2>
-                    <div class="space-y-2">
-                        @foreach($upcomingEvents as $event)
+                 Beide stehen auch dann da, wenn nichts drin ist. Vorher
+                 verschwand die ganze Liste, sobald kein Termin mehr in der
+                 Zukunft lag - das Dashboard sah dann aus, als fehle etwas. --}}
+            <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+
+                <x-nx-card flush>
+                    <div class="flex items-center gap-2 border-b border-[color:var(--nx-line)] px-4 py-3">
+                        @svg('heroicon-o-calendar-days', 'w-4 h-4 text-[color:var(--nx-muted)]')
+                        <h2 class="m-0 text-xs font-semibold text-[color:var(--nx-muted)]">Nächste Veranstaltungen</h2>
+                        <a href="{{ route('events.manage') }}" wire:navigate class="ml-auto text-xs text-[color:var(--nx-muted)] transition-colors hover:text-[color:var(--nx-text)]">Alle</a>
+                    </div>
+                    <div>
+                        @forelse($upcomingEvents->take(6) as $event)
                             @php
                                 $sFarbe = \Platform\Events\Support\StatusFarbe::kraeftig($event->status);
-                                $dateDay   = $event->start_date?->format('d');
-                                $dateMonth = $event->start_date ? $monthShort[(int) $event->start_date->format('m')] : '';
-                                $dateYear  = $event->start_date?->format('Y');
-                                $endLabel  = null;
-                                if ($event->end_date && $event->start_date && $event->end_date != $event->start_date) {
-                                    $endDay = $event->end_date->format('d');
-                                    $endMonthShort = $monthShort[(int) $event->end_date->format('m')] ?? '';
-                                    $endYear = $event->end_date->format('Y');
-                                    if ($endYear !== $dateYear) {
-                                        $endLabel = $endDay . '. ' . $endMonthShort . ' ' . $endYear;
-                                    } elseif ($endMonthShort !== $dateMonth) {
-                                        $endLabel = $endDay . '. ' . $endMonthShort;
-                                    } else {
-                                        $endLabel = $endDay . '. ' . $dateMonth;
-                                    }
-                                }
-                                $isRunning = $event->start_date && $event->start_date->toDateString() <= $today
-                                    && (!$event->end_date || $event->end_date->toDateString() >= $today);
-
-                                $paxValues = $event->days->flatMap(fn ($d) => [
-                                    $d->pers_von !== null && $d->pers_von !== '' ? (int) $d->pers_von : null,
-                                    $d->pers_bis !== null && $d->pers_bis !== '' ? (int) $d->pers_bis : null,
-                                ])->filter(fn ($v) => $v !== null && $v > 0)->values();
-                                $paxMin = $paxValues->min();
-                                $paxMax = $paxValues->max();
-                                $paxLabel = null;
-                                if ($paxMin !== null && $paxMax !== null) {
-                                    $paxLabel = $paxMin === $paxMax
-                                        ? number_format($paxMin, 0, ',', '.') . ' Pers.'
-                                        : number_format($paxMin, 0, ',', '.') . '–' . number_format($paxMax, 0, ',', '.') . ' Pers.';
-                                }
-                                $customerLabel = $customerLabels[$event->id] ?? null;
+                                $kunde  = $customerLabels[$event->id] ?? null;
                             @endphp
-
-                            <div class="bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] border-l-4 rounded-lg overflow-hidden hover:bg-[color:var(--nx-hover)] transition" style="border-left-color: {{ $sFarbe }}">
-                                <div class="flex items-stretch">
-                                    {{-- Datum --}}
-                                    <a href="{{ route('events.show', ['slug' => $event->slug]) }}" wire:navigate
-                                       class="flex flex-col items-center justify-center px-5 py-3 bg-[color:var(--nx-bg)] min-w-[96px] text-center hover:bg-[color:var(--nx-hover)] no-underline">
-                                        @if($dateDay)
-                                            <span class="text-[1.5rem] font-bold text-[color:var(--nx-text)] leading-none">{{ $dateDay }}</span>
-                                            <span class="text-[0.6rem] font-semibold text-[color:var(--nx-muted)] mt-0.5 uppercase tracking-wider">{{ $dateMonth }} {{ $dateYear }}</span>
-                                            @if($endLabel)
-                                                <span class="text-[0.6rem] text-[color:var(--nx-muted)] mt-0.5 whitespace-nowrap">&rarr; {{ $endLabel }}</span>
-                                            @endif
-                                        @else
-                                            <span class="text-[0.65rem] text-[color:var(--nx-muted)] italic">kein Datum</span>
-                                        @endif
-                                    </a>
-
-                                    {{-- Titel + Meta --}}
-                                    <div class="flex-1 min-w-0 px-4 py-3 flex flex-col justify-center gap-0.5">
-                                        <div class="flex items-center gap-2 flex-wrap">
-                                            <a href="{{ route('events.show', ['slug' => $event->slug]) }}" wire:navigate
-                                               class="text-[0.6rem] font-mono font-bold text-[color:var(--nx-muted)] hover:text-[color:var(--nx-text)] no-underline">
-                                                {{ $event->event_number }}
-                                            </a>
-                                            @if($event->event_type)
-                                                <span class="text-[0.55rem] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[color:var(--nx-bg)] text-[color:var(--nx-muted)]">{{ $event->event_type }}</span>
-                                            @endif
-                                            @if($isRunning)
-                                                <span class="text-[0.55rem] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[rgba(47,158,68,.12)] text-[color:var(--nx-success)]">Laufend</span>
-                                            @endif
-                                        </div>
-                                        <a href="{{ route('events.show', ['slug' => $event->slug]) }}" wire:navigate
-                                           class="text-sm font-bold text-[color:var(--nx-text)] hover:text-[color:var(--nx-text)] no-underline truncate flex items-center gap-1.5">
-                                            @if($event->is_highlight)
-                                                <span class="text-[color:var(--nx-warning)] flex-shrink-0" title="Highlight">
-                                                    @svg('heroicon-s-star', 'w-3.5 h-3.5')
-                                                </span>
-                                            @endif
-                                            <span class="truncate">{{ $event->name ?: 'Unbenannte Veranstaltung' }}</span>
-                                        </a>
-                                        <div class="flex items-center gap-3 text-[0.65rem] text-[color:var(--nx-muted)] flex-wrap">
-                                            @if($customerLabel)
-                                                <span class="flex items-center gap-1">
-                                                    @svg('heroicon-o-user', 'w-3 h-3')
-                                                    {{ $customerLabel }}
-                                                </span>
-                                            @endif
-                                            @if($event->location)
-                                                <span class="flex items-center gap-1">
-                                                    @svg('heroicon-o-map-pin', 'w-3 h-3')
-                                                    {{ $event->location }}
-                                                </span>
-                                            @endif
-                                            @if($paxLabel)
-                                                <span class="flex items-center gap-1">
-                                                    @svg('heroicon-o-users', 'w-3 h-3')
-                                                    {{ $paxLabel }}
-                                                </span>
-                                            @endif
-                                        </div>
+                            <a href="{{ route('events.show', ['slug' => $event->slug]) }}" wire:navigate wire:key="dash-ev-{{ $event->id }}"
+                                class="flex items-center justify-between gap-3 border-b border-[color:var(--nx-line)] px-4 py-2.5 no-underline transition-colors last:border-0 hover:bg-[color:var(--nx-hover)]">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2">
+                                        <span class="h-2 w-2 shrink-0 rounded-full" style="background: {{ $sFarbe }}"></span>
+                                        <span class="truncate text-sm font-medium text-[color:var(--nx-text)]">{{ $event->name ?: $event->event_number }}</span>
                                     </div>
-
-                                    {{-- Status --}}
-                                    <div class="hidden sm:flex items-center px-4">
-                                        <span class="inline-flex items-center gap-1.5 text-[0.65rem] font-semibold text-[color:var(--nx-text)]">
-                                            <span class="w-2 h-2 rounded-full" style="background: {{ $sFarbe }}"></span>
-                                            {{ $event->status ?: 'Option' }}
-                                        </span>
-                                    </div>
+                                    <p class="m-0 mt-0.5 text-xs text-[color:var(--nx-muted)]">
+                                        {{ $event->start_date?->locale('de')->isoFormat('dd, D. MMM YYYY') }}@if ($kunde) · {{ $kunde }}@endif
+                                    </p>
                                 </div>
-                            </div>
-                        @endforeach
+                                <span class="shrink-0 whitespace-nowrap text-xs text-[color:var(--nx-faint)]">{{ $event->status ?: 'Option' }}</span>
+                            </a>
+                        @empty
+                            <x-nx-empty icon="heroicon-o-calendar-days">
+                                Keine kommende Veranstaltung
+                                <x-slot name="action">
+                                    <a href="{{ route('events.manage') }}" wire:navigate class="text-xs text-[color:var(--nx-text)] hover:underline">Alle Veranstaltungen</a>
+                                </x-slot>
+                            </x-nx-empty>
+                        @endforelse
                     </div>
+                </x-nx-card>
 
-                    @if($upcomingEvents->count() >= 20)
-                        <div class="mt-4 text-center">
-                            <x-nx-button variant="secondary" :href="route('events.manage')" wire:navigate>
-                                Alle Veranstaltungen anzeigen
-                            </x-nx-button>
-                        </div>
-                    @endif
-                </div>
-            @endif
+                <x-nx-card flush>
+                    <div class="flex items-center gap-2 border-b border-[color:var(--nx-line)] px-4 py-3">
+                        @svg('heroicon-o-document-duplicate', 'w-4 h-4 text-[color:var(--nx-muted)]')
+                        <h2 class="m-0 text-xs font-semibold text-[color:var(--nx-muted)]">Neueste Angebote</h2>
+                    </div>
+                    <div>
+                        @forelse($recentQuotes as $quote)
+                            @php
+                                [$qLabel, $qVariant] = [
+                                    'draft'    => ['Entwurf', 'neutral'],
+                                    'sent'     => ['Versendet', 'info'],
+                                    'accepted' => ['Angenommen', 'success'],
+                                    'rejected' => ['Abgelehnt', 'danger'],
+                                ][$quote->status] ?? [ucfirst((string) $quote->status), 'neutral'];
+                            @endphp
+                            <a href="{{ $quote->event ? route('events.show', ['slug' => $quote->event->slug]) . '?tab=angebote' : '#' }}" wire:navigate wire:key="dash-quote-{{ $quote->id }}"
+                                class="flex items-center justify-between gap-3 border-b border-[color:var(--nx-line)] px-4 py-2.5 no-underline transition-colors last:border-0 hover:bg-[color:var(--nx-hover)]">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2">
+                                        <span class="truncate text-sm font-medium text-[color:var(--nx-text)]">{{ $quote->event?->name ?: $quote->event?->event_number ?: 'Angebot' }}</span>
+                                        <x-nx-badge :variant="$qVariant">{{ $qLabel }}</x-nx-badge>
+                                    </div>
+                                    <p class="m-0 mt-0.5 text-xs text-[color:var(--nx-muted)]">
+                                        @if ($quote->sent_at)
+                                            versendet am {{ $quote->sent_at->format('d.m.Y') }}
+                                        @else
+                                            angelegt am {{ $quote->created_at?->format('d.m.Y') }}
+                                        @endif
+                                        @if ($quote->valid_until) · gültig bis {{ $quote->valid_until->format('d.m.Y') }}@endif
+                                    </p>
+                                </div>
+                                @svg('heroicon-o-chevron-right', 'w-4 h-4 shrink-0 text-[color:var(--nx-faint)]')
+                            </a>
+                        @empty
+                            <x-nx-empty icon="heroicon-o-document-duplicate">Noch kein Angebot</x-nx-empty>
+                        @endforelse
+                    </div>
+                </x-nx-card>
+            </div>
         </div>
     </x-ui-page-container>
 

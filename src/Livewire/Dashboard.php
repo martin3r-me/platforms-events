@@ -79,6 +79,16 @@ class Dashboard extends Component
             $customerLabels[$e->id] = $label ?: ($e->customer ?: null);
         }
 
+        // Neueste Angebote: das Gegenstueck zu "Neueste Buchungen" in PausePlus.
+        // Was zuletzt rausgegangen ist, steht neben dem, was als Naechstes ansteht.
+        $recentQuotes = Quote::query()
+            ->when($team, fn ($q) => $q->where('team_id', $team->id))
+            ->where('is_current', true)
+            ->with(['event:id,name,event_number,slug'])
+            ->latest('created_at')
+            ->limit(5)
+            ->get();
+
         return view('events::livewire.dashboard', [
             'currentDate'    => now()->format('d.m.Y'),
             'totalEvents'    => $totalEvents,
@@ -86,6 +96,7 @@ class Dashboard extends Component
             'running'        => $running,
             'past'           => $past,
             'upcomingEvents' => $upcomingEvents,
+            'recentQuotes'   => $recentQuotes,
             'customerLabels' => $customerLabels,
             'resubmission'   => $team ? $this->buildResubmission($team->id) : ['options' => collect(), 'followUps' => collect(), 'quotes' => collect()],
         ])->layout('platform::layouts.app');
