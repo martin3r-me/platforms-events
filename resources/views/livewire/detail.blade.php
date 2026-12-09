@@ -735,8 +735,8 @@
                                 <tr class="border-b border-[color:var(--nx-line)] bg-[color:var(--nx-hover)]">
                                     <th class="px-0 py-2 w-[8px]"></th>
                                     <th class="px-3 py-2 text-left text-[0.58rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] w-[140px]">Datum</th>
-                                    <th class="px-2 py-2 text-left text-[0.58rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] w-[70px]">Beginn</th>
-                                    <th class="px-2 py-2 text-left text-[0.58rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] w-[70px]">Ende</th>
+                                    <th class="px-2 py-2 text-left text-[0.58rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] w-[80px]">Beginn</th>
+                                    <th class="px-2 py-2 text-left text-[0.58rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] w-[80px]">Ende</th>
                                     <th class="px-2 py-2 text-center text-[0.58rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] w-[70px]">Pers.</th>
                                     <th class="px-2 py-2 text-left text-[0.58rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)]">Raum</th>
                                     <th class="px-2 py-2 text-left text-[0.58rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] w-[140px]">Bestuhlung</th>
@@ -779,14 +779,14 @@
                                             ])
                                         </td>
                                         <td class="px-2 py-1.5">
-                                            @include('events::partials.time-input', ['model' => 'inlineBookings.'.$b->uuid.'.start_time', 'placeholder' => '—', 'class' => 'w-full border border-transparent hover:border-[color:var(--nx-line-strong)] focus:border-[color:var(--nx-accent)] rounded px-2.5 py-1.5 text-sm font-mono bg-transparent focus:bg-white'])
+                                            @include('events::partials.time-input', ['model' => 'inlineBookings.'.$b->uuid.'.start_time', 'placeholder' => '—', 'class' => 'w-full border border-transparent hover:border-[color:var(--nx-line-strong)] focus:border-[color:var(--nx-accent)] rounded px-1.5 py-1.5 text-sm font-mono bg-transparent focus:bg-white'])
                                         </td>
                                         <td class="px-2 py-1.5">
-                                            @include('events::partials.time-input', ['model' => 'inlineBookings.'.$b->uuid.'.end_time', 'placeholder' => '—', 'class' => 'w-full border border-transparent hover:border-[color:var(--nx-line-strong)] focus:border-[color:var(--nx-accent)] rounded px-2.5 py-1.5 text-sm font-mono bg-transparent focus:bg-white'])
+                                            @include('events::partials.time-input', ['model' => 'inlineBookings.'.$b->uuid.'.end_time', 'placeholder' => '—', 'class' => 'w-full border border-transparent hover:border-[color:var(--nx-line-strong)] focus:border-[color:var(--nx-accent)] rounded px-1.5 py-1.5 text-sm font-mono bg-transparent focus:bg-white'])
                                         </td>
                                         <td class="px-2 py-1.5">
                                             <input wire:model.blur="inlineBookings.{{ $b->uuid }}.pers" type="text" placeholder="—"
-                                                   class="w-full border border-transparent hover:border-[color:var(--nx-line-strong)] focus:border-[color:var(--nx-accent)] rounded px-2.5 py-1.5 text-sm font-mono bg-transparent focus:bg-white text-center">
+                                                   class="w-full border border-transparent hover:border-[color:var(--nx-line-strong)] focus:border-[color:var(--nx-accent)] rounded px-1.5 py-1.5 text-sm font-mono bg-transparent focus:bg-white text-center">
                                         </td>
                                         <td class="px-2 py-1.5">
                                             @include('events::partials.location-picker', [
@@ -889,10 +889,10 @@
                                     <span>täglich</span>
                                 </button>
                             </div>
-                            <div class="w-[70px] shrink-0" wire:key="bk-beginn-{{ $newBookingInline['datum'] ?: 'none' }}">
+                            <div class="w-[80px] shrink-0" wire:key="bk-beginn-{{ $newBookingInline['datum'] ?: 'none' }}">
                                 @include('events::partials.time-input', ['model' => 'newBookingInline.start_time', 'modifier' => 'defer', 'placeholder' => 'Beginn', 'class' => 'w-full border border-[color:var(--nx-line)] rounded-md px-2 py-1.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[color:var(--nx-accent)]'])
                             </div>
-                            <div class="w-[70px] shrink-0" wire:key="bk-ende-{{ $newBookingInline['datum'] ?: 'none' }}">
+                            <div class="w-[80px] shrink-0" wire:key="bk-ende-{{ $newBookingInline['datum'] ?: 'none' }}">
                                 @include('events::partials.time-input', ['model' => 'newBookingInline.end_time', 'modifier' => 'defer', 'placeholder' => 'Ende', 'class' => 'w-full border border-[color:var(--nx-line)] rounded-md px-2 py-1.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[color:var(--nx-accent)]'])
                             </div>
                             <div class="w-[70px] shrink-0" wire:key="bk-pers-{{ $newBookingInline['datum'] ?: 'none' }}">
@@ -946,195 +946,9 @@
             </div>
         @endif
 
-        {{-- ================= Tab: Ablauf – Inline-Edit ================= --}}
+        {{-- ================= Tab: Ablauf ================= --}}
         @if($activeTab === 'ablauf')
-            <div class="pt-1 space-y-4">
-                <x-nx-panel>
-                    <div class="flex items-center gap-2 px-4 py-3 border-b border-[color:var(--nx-line)]">
-                        <span class="w-1 h-4 rounded-full bg-[color:var(--nx-accent)] flex-shrink-0"></span>
-                        <div class="min-w-0">
-                            <h3 class="text-[0.82rem] font-bold text-[color:var(--nx-text)] m-0 leading-tight">Ablaufplan</h3>
-                            <div class="text-[0.65rem] text-[color:var(--nx-muted)] mt-0.5">{{ $schedule->count() }} Eintrag/Einträge</div>
-                        </div>
-                        {{-- Das Blatt, das aus dem Haus geht: Eckdaten plus Ablauf,
-                             ohne Raumbuchungen und interne Notizen. --}}
-                        <x-nx-button class="ml-auto" :href="route('events.ablaufplan.pdf', ['event' => $event->slug])"
-                            target="_blank" rel="noopener"
-                            title="Ablaufplan als PDF — Eckdaten der Veranstaltung und der Ablauf je Tag">
-                            @svg('heroicon-o-document-arrow-down', 'w-3.5 h-3.5')
-                            <span>Ablaufplan (PDF)</span>
-                        </x-nx-button>
-                    </div>
-
-                    <x-events::bulk-actionbar
-                        :count="count($selectedScheduleUuids)"
-                        deleteAction="deleteSelectedSchedule"
-                        clearAction="clearScheduleSelection"
-                        label="Ablauf-Eintrag"
-                        labelPlural="Ablauf-Eintraege" />
-
-                    <div class="overflow-x-auto">
-                        <table class="w-full border-collapse text-xs" x-data="{ lastIdx: null }">
-                            <thead>
-                                <tr class="border-b border-[color:var(--nx-line)] bg-[color:var(--nx-hover)]">
-                                    <th class="px-0 py-2 w-[8px]"></th>
-                                    <th class="px-3 py-2 text-left text-[0.58rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] w-[140px]">Datum</th>
-                                    <th class="px-2 py-2 text-left text-[0.58rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] w-[70px]">Von</th>
-                                    <th class="px-2 py-2 text-left text-[0.58rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] w-[70px]">Bis</th>
-                                    <th class="px-2 py-2 text-left text-[0.58rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)]">Beschreibung</th>
-                                    <th class="px-2 py-2 text-left text-[0.58rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)] w-[120px]">Raum</th>
-                                    <th class="px-2 py-2 text-left text-[0.58rem] font-bold uppercase tracking-wider text-[color:var(--nx-muted)]">Bemerkung</th>
-                                    <th class="w-8"></th>
-                                </tr>
-                            </thead>
-                            <tbody data-sortable-action="reorderSchedule">
-                                @if($schedule->isEmpty())
-                                    <tr>
-                                        <td colspan="8" class="px-3 py-8 text-center text-[color:var(--nx-muted)] text-xs">
-                                            Noch kein Ablaufplan – unten hinzufügen.
-                                        </td>
-                                    </tr>
-                                @endif
-                                @foreach($schedule as $item)
-                                    @php $isSelected = in_array($item->uuid, $selectedScheduleUuids, true); @endphp
-                                    <tr data-sortable-uuid="{{ $item->uuid }}"
-                                        class="border-b border-[color:var(--nx-line)] hover:bg-[color:var(--nx-hover)] group align-top {{ $isSelected ? 'bg-[rgba(25,113,194,.12)]/50' : '' }}">
-                                        <x-events::select-handle
-                                            :uuid="$item->uuid"
-                                            :index="$loop->index"
-                                            :isSelected="$isSelected"
-                                            toggle="toggleScheduleSelection"
-                                            range="toggleScheduleRange"
-                                            toggleAll="toggleAllSchedule" />
-                                        <td class="px-3 py-1.5">
-                                            @php
-                                                $currentScheduleDate = $inlineSchedule[$item->uuid]['datum'] ?? null;
-                                                $knownScheduleDates = $days->pluck('datum')->map(fn($d) => $d?->format('Y-m-d'))->filter()->all();
-                                            @endphp
-                                            @include('events::partials.auswahl', [
-                                                'model'   => 'inlineSchedule.' . $item->uuid . '.datum',
-                                                'label'   => $days->isEmpty() ? '— erst Termine anlegen —' : '— Tag wählen —',
-                                                'options' => $tagOptionen,
-                                                'aktiv'   => $currentScheduleDate ?? '',
-                                                'kompakt' => true,
-                                                'breite'  => 'w-48',
-                                            ])
-                                        </td>
-                                        <td class="px-2 py-1.5">
-                                            @include('events::partials.time-input', ['model' => 'inlineSchedule.'.$item->uuid.'.start_time', 'placeholder' => '—', 'class' => 'w-full border border-transparent hover:border-[color:var(--nx-line-strong)] focus:border-[color:var(--nx-accent)] rounded px-2.5 py-1.5 text-sm font-mono bg-transparent focus:bg-white'])
-                                        </td>
-                                        <td class="px-2 py-1.5">
-                                            @include('events::partials.time-input', ['model' => 'inlineSchedule.'.$item->uuid.'.end_time', 'placeholder' => '—', 'class' => 'w-full border border-transparent hover:border-[color:var(--nx-line-strong)] focus:border-[color:var(--nx-accent)] rounded px-2.5 py-1.5 text-sm font-mono bg-transparent focus:bg-white'])
-                                        </td>
-                                        <td class="px-2 py-1.5">
-                                            <input wire:model.blur="inlineSchedule.{{ $item->uuid }}.beschreibung" type="text" placeholder="Beschreibung…" list="schedule-desc-options"
-                                                   class="w-full border border-transparent hover:border-[color:var(--nx-line-strong)] focus:border-[color:var(--nx-accent)] rounded px-2.5 py-1.5 text-sm font-semibold text-[color:var(--nx-text)] bg-transparent focus:bg-white">
-                                        </td>
-                                        <td class="px-2 py-1.5">
-                                            @php
-                                                $currentRaum = $inlineSchedule[$item->uuid]['raum'] ?? '';
-                                                $knownValues = array_column($eventRooms, 'value');
-                                                $roomsForPicker = $eventRooms;
-                                                if ($currentRaum && !in_array($currentRaum, $knownValues, true)) {
-                                                    $roomsForPicker[] = ['value' => $currentRaum, 'short' => $currentRaum, 'label' => $currentRaum . ' (nicht mehr gebucht)'];
-                                                }
-                                            @endphp
-                                            @include('events::partials.room-picker', [
-                                                'model'       => 'inlineSchedule.'.$item->uuid.'.raum',
-                                                'rooms'       => $roomsForPicker,
-                                                'current'     => $currentRaum,
-                                                'disabled'    => empty($eventRooms),
-                                                'placeholder' => '—',
-                                                'compact'     => true,
-                                            ])
-                                        </td>
-                                        <td class="px-2 py-1.5">
-                                            {{-- wie im Raeume-Tab: waechst mit dem Text --}}
-                                            @include('events::partials.textfeld', [
-                                                'model'       => 'inlineSchedule.' . $item->uuid . '.bemerkung',
-                                                'wert'        => $inlineSchedule[$item->uuid]['bemerkung'] ?? '',
-                                                'platzhalter' => 'Bemerkung…',
-                                                'klasse'      => 'border border-transparent hover:border-[color:var(--nx-line-strong)] focus:border-[color:var(--nx-accent)] rounded px-2.5 py-1.5 text-sm leading-snug bg-transparent focus:bg-white italic text-[color:var(--nx-muted)]',
-                                            ])
-                                        </td>
-                                        <td class="px-2 py-1.5 text-right">
-                                            <button x-on:click="await $confirm(`Eintrag löschen?`) && $wire.deleteSchedule('{{ $item->uuid }}')"
-                                                    class="opacity-0 group-hover:opacity-100 text-[color:var(--nx-danger)] hover:bg-[rgba(224,49,49,.08)] p-1 rounded">
-                                                @svg('heroicon-o-trash', 'w-3.5 h-3.5')
-                                            </button>
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-
-                    {{-- Inline Quick-Add --}}
-                    <div class="p-3 bg-[color:var(--nx-hover)] border-t border-[color:var(--nx-line)]">
-                        {{-- Wie im Raeume-Tab: dieselben Spaltenbreiten wie die
-                             Tabelle darueber, damit jedes Feld unter seiner Spalte steht. --}}
-                        <div class="flex flex-wrap items-center gap-2">
-                            <div class="w-[8px] shrink-0"></div>
-                            <div class="w-[140px] shrink-0">
-                                @include('events::partials.auswahl', [
-                                    'model'   => 'newScheduleInline.datum',
-                                    'label'   => $days->isEmpty() ? '— erst Termine anlegen —' : '— Tag wählen —',
-                                    'options' => $tagOptionen,
-                                    'aktiv'   => $newScheduleInline['datum'] ?? '',
-                                    'breite'  => 'w-48',
-                                ])
-                            </div>
-                            <div class="w-[70px] shrink-0">
-                                @include('events::partials.time-input', ['model' => 'newScheduleInline.start_time', 'modifier' => 'defer', 'placeholder' => 'Von', 'class' => 'w-full border border-[color:var(--nx-line)] rounded-md px-2 py-1.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[color:var(--nx-accent)]'])
-                            </div>
-                            <div class="w-[70px] shrink-0">
-                                @include('events::partials.time-input', ['model' => 'newScheduleInline.end_time', 'modifier' => 'defer', 'placeholder' => 'Bis', 'class' => 'w-full border border-[color:var(--nx-line)] rounded-md px-2 py-1.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[color:var(--nx-accent)]'])
-                            </div>
-                            <div class="min-w-[150px] flex-1">
-                                <input wire:model.defer="newScheduleInline.beschreibung" type="text" placeholder="Beschreibung…"
-                                       list="schedule-desc-options"
-                                       wire:keydown.enter="addInlineSchedule"
-                                       class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
-                                @if(!empty($settings['schedule_descriptions']))
-                                    <datalist id="schedule-desc-options">
-                                        @foreach($settings['schedule_descriptions'] as $sd)
-                                            <option value="{{ $sd }}">
-                                        @endforeach
-                                    </datalist>
-                                @endif
-                            </div>
-                            <div class="w-[120px] shrink-0">
-                                @include('events::partials.room-picker', [
-                                    'model'       => 'newScheduleInline.raum',
-                                    'rooms'       => $eventRooms,
-                                    'current'     => $newScheduleInline['raum'] ?? '',
-                                    'disabled'    => empty($eventRooms),
-                                    'placeholder' => empty($eventRooms) ? 'keine Räume' : 'Raum',
-                                    'compact'     => false,
-                                ])
-                            </div>
-                            <div class="min-w-[110px] flex-1">
-                                <input wire:model.defer="newScheduleInline.bemerkung" type="text" placeholder="Bemerk."
-                                       class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
-                            </div>
-                            <div class="shrink-0">
-                                <x-nx-button variant="primary" wire:click="addInlineSchedule">
-                                    @svg('heroicon-o-plus', 'w-3.5 h-3.5 inline') Hinzufügen
-                                </x-nx-button>
-                            </div>
-                        </div>
-                        <p class="text-[0.6rem] text-[color:var(--nx-muted)] mt-2">Enter im Beschreibungsfeld oder Button zum Hinzufügen.</p>
-                        {{-- Die Raum-Auswahl kennt nur die Raeume dieser Veranstaltung
-                             (aus $eventRooms, also aus dem Tab "Raeume"). Das stand
-                             nirgends - wer den Raum vermisste, suchte ihn in den
-                             Stammdaten statt eine Zeile weiter oben anzulegen. --}}
-                        <p class="mt-1 flex items-center gap-1.5 text-[0.6rem] text-[color:var(--nx-muted)]">
-                            @svg('heroicon-o-information-circle', 'w-3.5 h-3.5 shrink-0 text-[color:var(--nx-info)]')
-                            <span>Zur Auswahl stehen nur Räume, die im Tab <strong class="font-semibold text-[color:var(--nx-text)]">Räume</strong> für diese Veranstaltung angelegt sind.</span>
-                        </p>
-                    </div>
-                </x-nx-panel>
-            </div>
+            @include('events::partials.ablauf-tab')
         @endif
 
         {{-- Notizen-Tab entfernt: Notizen werden inline in Basis (liefertext/absprache)

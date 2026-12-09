@@ -58,6 +58,17 @@
 <div x-data="{
         offen: false,
         suche: '',
+        oben: 0, links: 0, mindestbreite: 0,
+        auf() {
+            // Das Panel haengt frei im Fenster, nicht im Tabellen-Container:
+            // Der scrollt waagerecht (overflow-x-auto) und schnitt die Liste
+            // nach zwei Eintraegen ab.
+            const r = this.$refs.knopf.getBoundingClientRect();
+            this.oben = r.bottom + 4;
+            this.links = r.left;
+            this.mindestbreite = r.width;
+            this.offen = true;
+        },
         passt(text) {
             if (! this.suche) return true;
             return text.toLowerCase().includes(this.suche.toLowerCase());
@@ -66,9 +77,10 @@
      }"
      x-on:keydown.escape.window="schliessen()"
      x-on:click.outside="schliessen()"
+     x-on:scroll.window="offen && schliessen()"
      class="relative">
 
-    <button type="button" x-on:click="offen = ! offen" class="{{ $knopf }}" @if($stil) style="{{ $stil }}" @endif>
+    <button type="button" x-ref="knopf" x-on:click="offen ? schliessen() : auf()" class="{{ $knopf }}" @if($stil) style="{{ $stil }}" @endif>
         <span class="{{ $kompakt ? 'flex-1 truncate' : 'max-w-[12rem] truncate' }}">{{ $anzeige }}</span>
         @if ($gesetzt && $leerbar && ! $kompakt)
             {{-- Das X nimmt nur diese Auswahl zurueck, ohne das Panel zu oeffnen --}}
@@ -83,7 +95,9 @@
     </button>
 
     <div x-show="offen" x-cloak x-transition.opacity.duration.100ms
-         class="absolute left-0 z-30 mt-1 {{ $breite }} overflow-hidden rounded-[8px] border border-[color:var(--nx-line)] bg-[color:var(--nx-surface)] shadow-[var(--nx-shadow-pop)]">
+         :style="`top:${oben}px; left:${links}px; min-width:${mindestbreite}px`"
+         style="position: fixed"
+         class="z-50 {{ $breite }} overflow-hidden rounded-[8px] border border-[color:var(--nx-line)] bg-[color:var(--nx-surface)] shadow-[var(--nx-shadow-pop)]">
 
         @if ($suchbar)
             <div class="border-b border-[color:var(--nx-line)] p-2">
