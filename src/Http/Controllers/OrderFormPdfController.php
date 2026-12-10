@@ -34,9 +34,13 @@ class OrderFormPdfController extends Controller
 
         $filename = 'Bestellschein-' . $eventModel->slug . '-' . Str::slug($item->recipientName() ?: $item->typ) . '.pdf';
 
-        return PdfService::render('events::pdf.order-form', [
-            'event' => $eventModel,
-            'item'  => $item,
-        ], $filename);
+        $daten = ['event' => $eventModel, 'item' => $item];
+
+        // ?preview=1: im Browser anzeigen statt herunterladen (Vorschau auf der Seite Bestellscheine)
+        if ($request->boolean('preview')) {
+            return PdfService::stream('events::pdf.order-form', $daten, $filename);
+        }
+
+        return PdfService::render('events::pdf.order-form', $daten, $filename);
     }
 }

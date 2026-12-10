@@ -81,7 +81,8 @@
                     $offen = $activeItem && $activeItem->id === $vi->id;
                     $bestellt = $vi->status === 'Bestellt';
                 @endphp
-                <div class="border-b border-[color:var(--nx-line)] px-4 py-3 last:border-0 {{ $offen ? 'bg-[color:var(--nx-accent-soft)]' : '' }}" wire:key="versand-{{ $vi->id }}">
+                <div class="border-b border-[color:var(--nx-line)] px-4 py-3 last:border-0 {{ $offen ? 'bg-[color:var(--nx-accent-soft)]' : '' }}" wire:key="versand-{{ $vi->id }}"
+                     x-data="{ pdfOffen: false }">
                     <div class="flex items-start gap-2.5">
                         <div class="flex min-w-0 flex-1 flex-col gap-1">
                             <div class="flex flex-wrap items-center gap-1.5">
@@ -123,9 +124,10 @@
                                 @svg('heroicon-o-user', 'w-3.5 h-3.5')
                                 <span>{{ $offen ? 'Empfänger schließen' : 'Empfänger' }}</span>
                             </x-nx-button>
-                            <x-nx-button :href="route('events.order-form.pdf', ['event' => $event->slug, 'orderItemId' => $vi->id])" target="_blank" rel="noopener">
-                                @svg('heroicon-o-document-arrow-down', 'w-3.5 h-3.5')
-                                <span>PDF</span>
+                            {{-- PDF zum Ansehen: klappt die Vorschau unter den Knoepfen auf --}}
+                            <x-nx-button type="button" x-on:click="pdfOffen = !pdfOffen">
+                                @svg('heroicon-o-eye', 'w-3.5 h-3.5')
+                                <span x-text="pdfOffen ? 'PDF schließen' : 'PDF ansehen'">PDF ansehen</span>
                             </x-nx-button>
                             <x-nx-button variant="primary" type="button" wire:loading.attr="disabled" wire:target="sendOrderFormMail" :disabled="!$v['email']"
                                 x-on:click="await $confirm(`Bestellschein „{{ $vi->typ }}“ als PDF per E-Mail an {{ $v['email'] }} senden?{{ $bestellt ? '\n\nDieser Vorgang steht bereits auf „Bestellt“ – er würde erneut verschickt.' : '' }}`) && $wire.sendOrderFormMail({{ $vi->id }})">
@@ -134,6 +136,38 @@
                             </x-nx-button>
                         @endif
                     </div>
+
+                    @if($v['relevant'])
+                        {{-- Vorschau wie bei Rechnungen und Projekt Function: A4-Verhaeltnis, Seite auf
+                             die Breite gezogen. Der Rahmen entsteht erst beim Aufklappen. Nach einer
+                             Aenderung am Empfaenger oder an der Bemerkung: „Neu laden". --}}
+                        @php $pdfUrl = route('events.order-form.pdf', ['event' => $event->slug, 'orderItemId' => $vi->id]); @endphp
+                        <template x-if="pdfOffen">
+                            <div class="mt-3 overflow-hidden rounded-[6px] border border-[color:var(--nx-line)] bg-[color:var(--nx-surface)]">
+                                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[color:var(--nx-line)] bg-[color:var(--nx-bg)] px-3 py-1.5 text-xs text-[color:var(--nx-muted)]">
+                                    <span>Bestellschein · {{ $vi->typ }}</span>
+                                    <span class="flex items-center gap-3">
+                                        <button type="button" x-on:click="$refs.pdf.src = $refs.pdf.src"
+                                                class="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-semibold text-[color:var(--nx-accent)]">
+                                            @svg('heroicon-o-arrow-path', 'w-3 h-3')
+                                            Neu laden
+                                        </button>
+                                        <a href="{{ $pdfUrl }}?preview=1" target="_blank" rel="noopener" class="inline-flex items-center gap-1 font-semibold text-[color:var(--nx-accent)] no-underline">
+                                            @svg('heroicon-o-arrow-top-right-on-square', 'w-3 h-3')
+                                            In neuem Tab
+                                        </a>
+                                        <a href="{{ $pdfUrl }}" class="inline-flex items-center gap-1 font-semibold text-[color:var(--nx-accent)] no-underline">
+                                            @svg('heroicon-o-document-arrow-down', 'w-3 h-3')
+                                            Herunterladen
+                                        </a>
+                                    </span>
+                                </div>
+                                <iframe x-ref="pdf" src="{{ $pdfUrl }}?preview=1#view=FitH"
+                                        class="block w-full border-0 bg-[color:var(--nx-bg)]"
+                                        style="aspect-ratio: 210 / 312; min-height: 640px;"></iframe>
+                            </div>
+                        </template>
+                    @endif
 
                     @if($offen && $v['relevant'])
                         {{-- Empfaenger des Bestellscheins: Firma und Ansprechpartner aus dem CRM,
@@ -184,12 +218,12 @@
                                        placeholder="— nutzt sonst die CRM-Kontakt-Mail"
                                        class="w-full border border-[color:var(--nx-line)] rounded-md px-2 py-1 text-sm bg-[color:var(--nx-surface)]">
                             </div>
-                            <div>
-                                <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Bemerkung</label>
-                                <input type="text" value="{{ $activeItem->bemerkung }}"
-                                       wire:change="updateItemBemerkung($event.target.value)"
-                                       placeholder="Bemerkung auf dem Bestellschein"
-                                       class="w-full border border-[color:var(--nx-line)] rounded-md px-2 py-1 text-sm bg-[color:var(--nx-surface)]">
+                            {{-- Mehrzeilig: Zeilenumbrueche stehen so auch auf dem Bestellschein --}}
+                            <div class="md:col-span-2">
+                                <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Bemerkung <span class="font-normal">· erscheint auf dem Bestellschein</span></label>
+                                <textarea rows="3" wire:change="updateItemBemerkung($event.target.value)"
+                                          placeholder="Bemerkung auf dem Bestellschein, auch mehrzeilig"
+                                          class="w-full resize-y border border-[color:var(--nx-line)] rounded-md px-2 py-1.5 text-sm leading-snug bg-[color:var(--nx-surface)]">{{ $activeItem->bemerkung }}</textarea>
                             </div>
                         </div>
                         </div>
