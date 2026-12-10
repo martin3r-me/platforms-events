@@ -709,7 +709,9 @@
                                 <code class="bg-[color:var(--nx-bg)] px-1 rounded">{CUSTOMER_COMPANY}</code>,
                                 <code class="bg-[color:var(--nx-bg)] px-1 rounded">{CUSTOMER_CONTACT}</code>,
                                 <code class="bg-[color:var(--nx-bg)] px-1 rounded">{RESPONSIBLE}</code>
-                                – und alle weiteren aus den Dokumentvorlagen. Den Link zur Kundenansicht hängt die Mail automatisch unter den Text.
+                                – und alle weiteren aus den Dokumentvorlagen.<br>
+                                <code class="bg-[color:var(--nx-bg)] px-1 rounded">{ABSENDER}</code> ist der Name dessen, der die Mail abschickt.
+                                <code class="bg-[color:var(--nx-bg)] px-1 rounded">{LINK}</code> wird zum Link auf die Kundenansicht; fehlt er im Text, hängt die Mail den Link darunter.
                             </p>
                         </div>
                     </div>

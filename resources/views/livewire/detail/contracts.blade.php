@@ -170,7 +170,7 @@
                             <label class="mb-1 mt-3 block text-xs font-semibold text-[color:var(--nx-muted)]">Text</label>
                             <textarea wire:model="versandText" rows="7"
                                       class="block w-full rounded-[6px] border border-[color:var(--nx-line-strong)] bg-[color:var(--nx-surface)] px-3 py-2 text-sm leading-relaxed"></textarea>
-                            <div class="mt-1.5 text-xs text-[color:var(--nx-faint)]">Unter dem Text steht in der Mail automatisch der Link zur Kundenansicht; der Vertrag hängt als PDF an.</div>
+                            <div class="mt-1.5 text-xs text-[color:var(--nx-faint)]"><code>{LINK}</code> wird beim Senden zum Link auf die Kundenansicht (fehlt er im Text, hängt der Link darunter). Der Vertrag hängt als PDF an.</div>
                             <div class="mt-3 flex justify-end">
                                 <x-nx-button variant="primary" type="button" wire:loading.attr="disabled" wire:target="sendMail"
                                     x-on:click="await $confirm(`„{{ $titel }}“ (v{{ $ct->version ?? 1 }}) als PDF per E-Mail an ${$wire.versandAn || '—'} senden?{{ $ct->status === 'draft' ? '\n\nDer Vertrag gilt danach als versendet und ist hier nicht mehr änderbar.' : '' }}{{ $ct->sent_at ? '\n\nEr wurde am ' . $ct->sent_at->format('d.m.Y') . ' schon einmal versendet.' : '' }}`) && $wire.sendMail()">

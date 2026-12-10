@@ -39,7 +39,7 @@ class SettingsService
     protected const KEY_CONTRACT_MAIL_TEXT            = 'contract_mail_text';
 
     public const CONTRACT_MAIL_DEFAULT_SUBJECT = '{DOKUMENT} {EVENT_NUMBER} – {EVENT_NAME}';
-    public const CONTRACT_MAIL_DEFAULT_TEXT = "Sehr geehrte Damen und Herren,\n\nanbei erhalten Sie das Dokument „{DOKUMENT}“ zur Veranstaltung „{EVENT_NAME}“ ({EVENT_NUMBER}).\n\nMit freundlichen Grüßen";
+    public const CONTRACT_MAIL_DEFAULT_TEXT = "Sehr geehrte Damen und Herren,\n\nanbei erhalten Sie das Dokument „{DOKUMENT}“ zur Veranstaltung „{EVENT_NAME}“ ({EVENT_NUMBER}).\n\nOnline ansehen und bestätigen: {LINK}\n\nMit freundlichen Grüßen\n{ABSENDER}";
 
     public const ORDER_FORM_MAIL_DEFAULT_SUBJECT = 'Auftrag {ORDER_NR} – {EVENT_NAME}';
 

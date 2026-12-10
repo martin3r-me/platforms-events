@@ -47,7 +47,12 @@ class ContractMailer
      */
     private static function fuellen(string $vorlage, Contract $contract, Event $event): string
     {
-        $text = str_replace(['{DOKUMENT}', '{{DOKUMENT}}'], self::titel($contract), $vorlage);
+        // {LINK} bleibt stehen: der Link wird erst beim Senden eingesetzt (siehe body()).
+        $text = str_replace(
+            ['{{DOKUMENT}}', '{DOKUMENT}', '{{ABSENDER}}', '{ABSENDER}'],
+            [self::titel($contract), self::titel($contract), self::absender(), self::absender()],
+            $vorlage
+        );
         try {
             $text = ContractRenderer::renderPlaceholders($text, $event, $contract);
         } catch (\Throwable $e) {
@@ -180,9 +185,16 @@ class ContractMailer
         return self::fuellen(SettingsService::contractMailText((int) $event->team_id), $contract, $event);
     }
 
+    /** Name des angemeldeten Benutzers – der, der die Mail abschickt. */
+    public static function absender(): string
+    {
+        return trim((string) (Auth::user()?->name ?? ''));
+    }
+
     /**
-     * Mail als HTML: der Text (Absaetze an Leerzeilen, Zeilenumbrueche bleiben),
-     * darunter immer der Link zur Kundenansicht mit Bestaetigen/Ablehnen.
+     * Mail als HTML: der Text (Absaetze an Leerzeilen, Zeilenumbrueche bleiben).
+     * {LINK} wird zum Link auf die Kundenansicht mit Bestaetigen/Ablehnen; steht
+     * der Platzhalter nicht im Text, haengt der Link als eigener Absatz darunter.
      */
     public static function body(Contract $contract, Event $event, ?string $text = null): string
     {
@@ -194,14 +206,19 @@ class ContractMailer
             $html .= '<p>' . nl2br(e(trim($absatz)), false) . '</p>';
         }
 
+        $anker = '';
         try {
             $url = route('events.public.contract', ['token' => $contract->token]);
-            $html .= '<p>Online ansehen und bestätigen: <a href="' . e($url) . '">' . e($url) . '</a></p>';
+            $anker = '<a href="' . e($url) . '">' . e($url) . '</a>';
         } catch (\Throwable $e) {
             // Route nicht verfuegbar -> nur der Anhang
         }
 
-        return $html;
+        if (str_contains($html, '{LINK}')) {
+            return str_replace('{LINK}', $anker, $html);
+        }
+
+        return $anker !== '' ? $html . '<p>Online ansehen und bestätigen: ' . $anker . '</p>' : $html;
     }
 
     private static function crmMail(string $art, ?int $id): ?string
