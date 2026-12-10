@@ -277,19 +277,49 @@ class EasybillBridge
             'external_id'   => (string) $invoice->uuid,
             'order_number'  => $invoice->event?->event_number ?: null,
             'service_date'  => $this->leistungszeitraum($invoice->event),
+            'text_prefix'   => $invoice->text_prefix ?: null,
             'text'          => $invoice->notes ?: null,
             'items'         => $this->positionen($invoice),
-        ], fn ($v) => $v !== null && $v !== '');
+        ] + $this->gesamtrabatt($invoice) + $this->skonto($invoice), fn ($v) => $v !== null && $v !== '');
+    }
+
+    /** Gesamtrabatt des Belegs: Prozent als Zahl, Betrag in Cent. */
+    private function gesamtrabatt(Invoice $invoice): array
+    {
+        $rabatt = (float) $invoice->discount;
+        if ($rabatt <= 0) {
+            return [];
+        }
+
+        return $invoice->discount_type === 'amount'
+            ? ['discount' => self::cent($rabatt), 'discount_type' => 'AMOUNT']
+            : ['discount' => $rabatt, 'discount_type' => 'PERCENT'];
+    }
+
+    /** Skonto: Prozent und Frist in Tagen. */
+    private function skonto(Invoice $invoice): array
+    {
+        if ((float) $invoice->cash_allowance <= 0) {
+            return [];
+        }
+
+        return array_filter([
+            'cash_allowance'      => (float) $invoice->cash_allowance,
+            'cash_allowance_days' => $invoice->cash_allowance_days ?: null,
+        ], fn ($v) => $v !== null);
     }
 
     /**
      * Rechnungspositionen -> items[].
      *
-     * easybill rechnet Menge x Einzelpreis selbst. Der lokale Gesamtpreis kann
-     * davon abweichen (zweite Menge, von Hand gesetzter Gesamtbetrag). Damit
-     * der Beleg drueben auf den Cent denselben Betrag traegt, wird eine
-     * Position, die nicht aufgeht, als 1 x Gesamtbetrag uebergeben und die
-     * Mengen stehen im Text.
+     * easybill rechnet Menge x Einzelpreis (abzueglich Rabatt) selbst. Der
+     * lokale Gesamtpreis kann davon abweichen (von Hand gesetzter Betrag,
+     * Rabatt als fester Betrag). Damit der Beleg drueben auf den Cent
+     * denselben Betrag traegt, gibt es drei Wege:
+     *   - Zeile geht ohne Rabatt auf            -> Menge x Einzelpreis
+     *   - Zeile geht mit Prozent-Rabatt auf     -> dazu discount/PERCENT
+     *   - alles andere                          -> 1 x Gesamtbetrag, die
+     *     Rechnung dahinter (Menge, Preis, Rabatt) steht im Text
      *
      * @return array<int, array<string, mixed>>
      */
@@ -297,12 +327,13 @@ class EasybillBridge
     {
         $out = [];
         foreach ($invoice->items as $item) {
-            $menge = (float) $item->quantity;
-            if ((float) $item->quantity2 > 0) {
-                $menge *= (float) $item->quantity2;
-            }
+            $menge = \Platform\Events\Models\InvoiceItem::menge((float) $item->quantity, (float) $item->quantity2);
             $einzel = self::cent($item->unit_price);
             $gesamt = self::cent($item->total);
+            $basis = (int) round($menge * $einzel);
+            $rabatt = (float) $item->discount;
+            $prozent = $rabatt > 0 && $item->discount_type !== 'amount';
+            $einheit = trim((string) $item->gebinde);
 
             $text = trim((string) $item->name);
             if (trim((string) $item->description) !== '') {
@@ -311,18 +342,25 @@ class EasybillBridge
 
             $position = ['type' => 'POSITION', 'vat_percent' => (int) $item->mwst_rate];
 
-            if ($menge > 0 && (int) round($menge * $einzel) === $gesamt) {
+            if ($menge > 0 && $rabatt <= 0 && $basis === $gesamt) {
                 $position += ['quantity' => $menge, 'single_price_net' => $einzel];
-                if (trim((string) $item->gebinde) !== '') {
-                    $position['unit'] = trim((string) $item->gebinde);
-                }
+            } elseif ($menge > 0 && $prozent && (int) round($basis * (1 - $rabatt / 100)) === $gesamt) {
+                $position += ['quantity' => $menge, 'single_price_net' => $einzel, 'discount' => $rabatt, 'discount_type' => 'PERCENT'];
             } else {
                 $position += ['quantity' => 1, 'single_price_net' => $gesamt];
                 if ($menge > 0 && $einzel !== 0) {
-                    $text .= "\n" . rtrim(rtrim(number_format($menge, 2, ',', '.'), '0'), ',')
-                        . (trim((string) $item->gebinde) !== '' ? ' ' . trim((string) $item->gebinde) : '')
+                    $text .= "\n" . self::zahl($menge) . ($einheit !== '' ? ' ' . $einheit : '')
                         . ' à ' . number_format((float) $item->unit_price, 2, ',', '.') . ' €';
+                    if ($rabatt > 0 && $basis - $gesamt === self::cent(\Platform\Events\Models\InvoiceItem::rabattBetrag($basis / 100, $rabatt, $item->discount_type))) {
+                        $text .= ', abzüglich Rabatt ' . ($prozent
+                            ? self::zahl($rabatt) . ' %'
+                            : number_format($rabatt, 2, ',', '.') . ' €');
+                    }
                 }
+            }
+
+            if (isset($position['quantity']) && $position['quantity'] !== 1 && $einheit !== '') {
+                $position['unit'] = $einheit;
             }
 
             $position['description'] = $text !== '' ? $text : 'Position';
@@ -330,6 +368,12 @@ class EasybillBridge
         }
 
         return $out;
+    }
+
+    /** Zahl ohne ueberfluessige Nachkommastellen: 3 statt 3,00, 2,5 statt 2,50. */
+    private static function zahl(float $wert): string
+    {
+        return rtrim(rtrim(number_format($wert, 2, ',', '.'), '0'), ',');
     }
 
     /**

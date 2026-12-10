@@ -224,10 +224,71 @@
         @endforelse
     </x-nx-panel>
 
-    {{-- Modal: Items --}}
+    {{-- Modal: Belegdaten + Positionen. Aenderbar nur, solange der Beleg ein
+         lokaler Entwurf ist - danach fuehrt easybill den Beleg. --}}
     <x-nx-modal wire:model="showItemsModal" size="xl" :hideFooter="true">
         <x-slot name="header">Rechnungs-Positionen</x-slot>
+        @php
+            $editierbar = $active && $active->istLokalerEntwurf();
+            $in = 'w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1.5 text-xs';
+            $lb = 'mb-1 block text-[10px] font-semibold uppercase tracking-wider text-[color:var(--nx-faint)]';
+            $zahl = fn($v) => rtrim(rtrim(number_format((float)$v, 2, ',', '.'), '0'), ',');
+        @endphp
         <div class="space-y-4">
+            @if($editierbar)
+                {{-- Belegdaten --}}
+                <div class="bg-[color:var(--nx-bg)] rounded-md p-3 space-y-3">
+                    <p class="m-0 text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)]">Belegdaten</p>
+                    <div class="grid grid-cols-2 gap-2 md:grid-cols-6">
+                        <div class="md:col-span-2">
+                            <label class="{{ $lb }}">Rechnungsdatum</label>
+                            <input wire:model="beleg.invoice_date" type="date" class="{{ $in }}">
+                        </div>
+                        <div>
+                            <label class="{{ $lb }}">Zahlungsziel (Tage)</label>
+                            <input wire:model="beleg.zahlungsziel" type="number" min="0" step="1" class="{{ $in }} font-mono">
+                        </div>
+                        <div>
+                            <label class="{{ $lb }}">Gesamtrabatt</label>
+                            <div class="flex gap-1">
+                                <input wire:model="beleg.discount" type="number" min="0" step="0.01" class="{{ $in }} font-mono">
+                                <select wire:model="beleg.discount_type" class="{{ $in }} !w-14 shrink-0">
+                                    <option value="percent">%</option>
+                                    <option value="amount">€</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="{{ $lb }}">Skonto (%)</label>
+                            <input wire:model="beleg.cash_allowance" type="number" min="0" max="100" step="0.01" placeholder="—" class="{{ $in }} font-mono">
+                        </div>
+                        <div>
+                            <label class="{{ $lb }}">Skonto bis (Tage)</label>
+                            <input wire:model="beleg.cash_allowance_days" type="number" min="0" step="1" placeholder="—" class="{{ $in }} font-mono">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 gap-2 md:grid-cols-2">
+                        <div>
+                            <label class="{{ $lb }}">Einleitungstext (über den Positionen)</label>
+                            <textarea wire:model="beleg.text_prefix" rows="2" class="{{ $in }}"></textarea>
+                        </div>
+                        <div>
+                            <label class="{{ $lb }}">Schlusstext (unter den Positionen)</label>
+                            <textarea wire:model="beleg.notes" rows="2" class="{{ $in }}"></textarea>
+                        </div>
+                    </div>
+                    @foreach(['beleg.invoice_date', 'beleg.zahlungsziel', 'beleg.discount', 'beleg.cash_allowance', 'beleg.cash_allowance_days'] as $feld)
+                        @error($feld) <p class="m-0 text-xs text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
+                    @endforeach
+                    <div class="flex items-center justify-end gap-3">
+                        <span class="text-xs text-[color:var(--nx-success)]" wire:loading.remove wire:target="saveBeleg" x-data="{ ok: false }"
+                              x-on:rechnungen-geaendert.window="ok = true; setTimeout(() => ok = false, 1500)" x-show="ok" x-cloak>Gespeichert</span>
+                        <x-nx-button wire:click="saveBeleg" variant="primary">Belegdaten speichern</x-nx-button>
+                    </div>
+                </div>
+            @endif
+
+            {{-- Positionen --}}
             @if($active && $active->items->isEmpty())
                 <p class="text-xs text-[color:var(--nx-muted)] text-center py-4">Noch keine Positionen.</p>
             @elseif($active)
@@ -239,52 +300,121 @@
                             <th class="px-2 py-1.5 text-right text-xs font-bold text-[color:var(--nx-muted)]">Anz</th>
                             <th class="px-2 py-1.5 text-left text-xs font-bold text-[color:var(--nx-muted)]">Gebinde</th>
                             <th class="px-2 py-1.5 text-right text-xs font-bold text-[color:var(--nx-muted)]">Einzelpreis</th>
+                            <th class="px-2 py-1.5 text-right text-xs font-bold text-[color:var(--nx-muted)]">Rabatt</th>
                             <th class="px-2 py-1.5 text-center text-xs font-bold text-[color:var(--nx-muted)]">MwSt</th>
                             <th class="px-2 py-1.5 text-right text-xs font-bold text-[color:var(--nx-muted)]">Gesamt</th>
-                            <th class="w-8"></th>
+                            @if($editierbar)<th class="w-20"></th>@endif
                         </tr>
                     </thead>
                     <tbody>
                         @foreach($active->items as $it)
-                            <tr class="border-b border-[color:var(--nx-line)]">
-                                <td class="px-2 py-1 text-xs text-[color:var(--nx-muted)]">{{ $it->gruppe }}</td>
-                                <td class="px-2 py-1 text-xs text-[color:var(--nx-text)]">{{ $it->name }}</td>
-                                <td class="px-2 py-1 text-xs font-mono text-right">{{ (float) $it->quantity }}</td>
-                                <td class="px-2 py-1 text-xs text-[color:var(--nx-muted)]">{{ $it->gebinde }}</td>
-                                <td class="px-2 py-1 text-xs font-mono text-right">{{ $fmt($it->unit_price) }}</td>
-                                <td class="px-2 py-1 text-xs text-center">{{ $it->mwst_rate }}%</td>
-                                <td class="px-2 py-1 text-xs font-mono text-right">{{ $fmt($it->total) }}</td>
-                                <td class="px-2 py-1">
-                                    @if($active->istLokalerEntwurf())
-                                        <button x-on:click="await $confirm(`Löschen?`) && $wire.deleteItem({{ $it->id }})" class="text-[color:var(--nx-danger)] hover:text-[color:var(--nx-danger)]">
-                                            @svg('heroicon-o-trash', 'w-3 h-3')
-                                        </button>
+                            <tr class="border-b border-[color:var(--nx-line)] {{ $editItemId === $it->id ? 'bg-[color:var(--nx-accent-soft)]' : '' }}">
+                                <td class="px-2 py-1 text-xs text-[color:var(--nx-muted)] align-top">{{ $it->gruppe }}</td>
+                                <td class="px-2 py-1 text-xs text-[color:var(--nx-text)] align-top">
+                                    {{ $it->name }}
+                                    @if(trim((string) $it->description) !== '')
+                                        <div class="mt-0.5 whitespace-pre-line text-[11px] text-[color:var(--nx-muted)]">{{ $it->description }}</div>
                                     @endif
                                 </td>
+                                <td class="px-2 py-1 text-xs font-mono text-right align-top whitespace-nowrap">
+                                    {{ $zahl($it->quantity) }}@if((float) $it->quantity2 > 0) × {{ $zahl($it->quantity2) }}@endif
+                                </td>
+                                <td class="px-2 py-1 text-xs text-[color:var(--nx-muted)] align-top">{{ $it->gebinde }}</td>
+                                <td class="px-2 py-1 text-xs font-mono text-right align-top">{{ $fmt($it->unit_price) }}</td>
+                                <td class="px-2 py-1 text-xs font-mono text-right align-top whitespace-nowrap">
+                                    @if((float) $it->discount > 0)
+                                        {{ $it->discount_type === 'amount' ? $fmt($it->discount) . ' €' : $zahl($it->discount) . ' %' }}
+                                    @else
+                                        <span class="text-[color:var(--nx-faint)]">—</span>
+                                    @endif
+                                </td>
+                                <td class="px-2 py-1 text-xs text-center align-top">{{ $it->mwst_rate }}%</td>
+                                <td class="px-2 py-1 text-xs font-mono text-right align-top">{{ $fmt($it->total) }}</td>
+                                @if($editierbar)
+                                    <td class="px-2 py-1 align-top">
+                                        <div class="flex items-center justify-end gap-1.5 text-[color:var(--nx-muted)]">
+                                            <button type="button" wire:click="moveItem({{ $it->id }}, -1)" title="Nach oben" @disabled($loop->first)
+                                                    class="border-0 bg-transparent p-0 hover:text-[color:var(--nx-text)] disabled:opacity-30">@svg('heroicon-o-chevron-up', 'w-3 h-3')</button>
+                                            <button type="button" wire:click="moveItem({{ $it->id }}, 1)" title="Nach unten" @disabled($loop->last)
+                                                    class="border-0 bg-transparent p-0 hover:text-[color:var(--nx-text)] disabled:opacity-30">@svg('heroicon-o-chevron-down', 'w-3 h-3')</button>
+                                            <button type="button" wire:click="editItem({{ $it->id }})" title="Bearbeiten"
+                                                    class="border-0 bg-transparent p-0 hover:text-[color:var(--nx-accent)]">@svg('heroicon-o-pencil-square', 'w-3 h-3')</button>
+                                            <button type="button" x-on:click="await $confirm(`Position löschen?`) && $wire.deleteItem({{ $it->id }})" title="Löschen"
+                                                    class="border-0 bg-transparent p-0 text-[color:var(--nx-danger)]">@svg('heroicon-o-trash', 'w-3 h-3')</button>
+                                        </div>
+                                    </td>
+                                @endif
                             </tr>
                         @endforeach
                     </tbody>
                 </table>
+
+                {{-- Summen: Zwischensumme, Gesamtrabatt, Netto, Steuer, Brutto --}}
+                @php
+                    $zwischen = (float) $active->items->sum('total');
+                    $rabattGesamt = $active->gesamtrabatt($zwischen);
+                @endphp
+                <div class="flex justify-end">
+                    <table class="text-xs">
+                        @if($rabattGesamt > 0)
+                            <tr><td class="pr-6 py-0.5 text-[color:var(--nx-muted)]">Zwischensumme</td><td class="py-0.5 text-right font-mono">{{ $fmt($zwischen) }} €</td></tr>
+                            <tr><td class="pr-6 py-0.5 text-[color:var(--nx-muted)]">Gesamtrabatt{{ $active->discount_type === 'amount' ? '' : ' ' . $zahl($active->discount) . ' %' }}</td><td class="py-0.5 text-right font-mono text-[color:var(--nx-danger)]">−{{ $fmt($rabattGesamt) }} €</td></tr>
+                        @endif
+                        <tr><td class="pr-6 py-0.5 text-[color:var(--nx-muted)]">Netto</td><td class="py-0.5 text-right font-mono font-semibold">{{ $fmt($active->netto) }} €</td></tr>
+                        @if((float) $active->mwst_7 != 0)
+                            <tr><td class="pr-6 py-0.5 text-[color:var(--nx-muted)]">MwSt 7 %</td><td class="py-0.5 text-right font-mono">{{ $fmt($active->mwst_7) }} €</td></tr>
+                        @endif
+                        @if((float) $active->mwst_19 != 0)
+                            <tr><td class="pr-6 py-0.5 text-[color:var(--nx-muted)]">MwSt 19 %</td><td class="py-0.5 text-right font-mono">{{ $fmt($active->mwst_19) }} €</td></tr>
+                        @endif
+                        <tr class="border-t border-[color:var(--nx-line)]"><td class="pr-6 pt-1 font-semibold text-[color:var(--nx-text)]">Brutto</td><td class="pt-1 text-right font-mono font-bold">{{ $fmt($active->brutto) }} €</td></tr>
+                        @if((float) $active->cash_allowance > 0)
+                            <tr><td class="pr-6 pt-1 text-[color:var(--nx-muted)]">bei Zahlung {{ $active->cash_allowance_days ? 'binnen ' . $active->cash_allowance_days . ' Tagen' : 'mit Skonto' }} ({{ $zahl($active->cash_allowance) }} %)</td><td class="pt-1 text-right font-mono">{{ $fmt((float) $active->brutto * (1 - (float) $active->cash_allowance / 100)) }} €</td></tr>
+                        @endif
+                    </table>
+                </div>
             @endif
 
-            @if($active && $active->istLokalerEntwurf())
+            @if($editierbar)
             <div class="bg-[color:var(--nx-bg)] rounded-md p-3 space-y-2">
-                <p class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)]">Neue Rechnungsposition</p>
-                <div class="grid grid-cols-8 gap-2">
-                    <input wire:model="newItem.gruppe" type="text" placeholder="Gruppe" class="border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1.5 text-xs">
-                    <input wire:model="newItem.name" type="text" placeholder="Name" class="col-span-2 border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1.5 text-xs">
-                    <input wire:model="newItem.quantity" type="number" step="0.01" placeholder="Anz" class="border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1.5 text-xs font-mono">
-                    <input wire:model="newItem.gebinde" type="text" placeholder="Gebinde" class="border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1.5 text-xs">
-                    <input wire:model="newItem.unit_price" type="number" step="0.01" placeholder="Einzelpr." class="border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1.5 text-xs font-mono">
-                    <select wire:model="newItem.mwst_rate" class="border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1.5 text-xs">
-                        <option value="0">0%</option>
-                        <option value="7">7%</option>
-                        <option value="19">19%</option>
-                    </select>
-                    <input wire:model="newItem.total" type="number" step="0.01" placeholder="Gesamt" class="border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1.5 text-xs font-mono">
+                <p class="m-0 text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)]">{{ $editItemId ? 'Position bearbeiten' : 'Neue Rechnungsposition' }}</p>
+                <div class="grid grid-cols-2 gap-2 md:grid-cols-12">
+                    <div class="md:col-span-2"><label class="{{ $lb }}">Gruppe</label><input wire:model="newItem.gruppe" type="text" class="{{ $in }}"></div>
+                    <div class="md:col-span-4"><label class="{{ $lb }}">Name</label><input wire:model="newItem.name" type="text" class="{{ $in }}"></div>
+                    <div class="md:col-span-1"><label class="{{ $lb }}">Anz</label><input wire:model="newItem.quantity" type="number" step="0.01" class="{{ $in }} font-mono"></div>
+                    <div class="md:col-span-1"><label class="{{ $lb }}" title="Zweite Menge, z. B. Tage. Leer oder 0 = nicht verwendet.">× Anz 2</label><input wire:model="newItem.quantity2" type="number" step="0.01" min="0" class="{{ $in }} font-mono"></div>
+                    <div class="md:col-span-2"><label class="{{ $lb }}">Gebinde</label><input wire:model="newItem.gebinde" type="text" placeholder="z. B. Tag, Pers." class="{{ $in }}"></div>
+                    <div class="md:col-span-2"><label class="{{ $lb }}">Einzelpreis netto</label><input wire:model="newItem.unit_price" type="number" step="0.01" class="{{ $in }} font-mono"></div>
+
+                    <div class="col-span-2 md:col-span-6"><label class="{{ $lb }}">Beschreibung (erscheint unter dem Namen)</label><textarea wire:model="newItem.description" rows="1" class="{{ $in }}"></textarea></div>
+                    <div class="md:col-span-2">
+                        <label class="{{ $lb }}">Rabatt</label>
+                        <div class="flex gap-1">
+                            <input wire:model="newItem.discount" type="number" min="0" step="0.01" class="{{ $in }} font-mono">
+                            <select wire:model="newItem.discount_type" class="{{ $in }} !w-14 shrink-0">
+                                <option value="percent">%</option>
+                                <option value="amount">€</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="{{ $lb }}">MwSt</label>
+                        <select wire:model="newItem.mwst_rate" class="{{ $in }}">
+                            <option value="0">0%</option>
+                            <option value="7">7%</option>
+                            <option value="19">19%</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-2"><label class="{{ $lb }}" title="Leer oder 0 = wird aus Menge, Einzelpreis und Rabatt berechnet. Ein eingetragener Betrag hat Vorrang.">Gesamt (optional)</label><input wire:model="newItem.total" type="number" step="0.01" placeholder="autom." class="{{ $in }} font-mono"></div>
                 </div>
-                <div class="flex justify-end">
-                    <x-nx-button wire:click="addItem" variant="primary">Position hinzufügen</x-nx-button>
+                @foreach(['newItem.name', 'newItem.quantity', 'newItem.unit_price', 'newItem.discount'] as $feld)
+                    @error($feld) <p class="m-0 text-xs text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
+                @endforeach
+                <div class="flex justify-end gap-2">
+                    @if($editItemId)
+                        <x-nx-button wire:click="cancelEdit" variant="secondary">Abbrechen</x-nx-button>
+                    @endif
+                    <x-nx-button wire:click="addItem" variant="primary">{{ $editItemId ? 'Position speichern' : 'Position hinzufügen' }}</x-nx-button>
                 </div>
             </div>
             @endif

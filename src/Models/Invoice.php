@@ -25,7 +25,8 @@ class Invoice extends Model
         'customer_company', 'customer_contact', 'customer_address', 'customer_city',
         'invoice_date', 'due_date', 'payment_date', 'payment_reference',
         'netto', 'mwst_7', 'mwst_19', 'brutto',
-        'notes', 'internal_notes',
+        'discount', 'discount_type', 'cash_allowance', 'cash_allowance_days',
+        'notes', 'text_prefix', 'internal_notes',
         'cost_center', 'cost_carrier',
         'related_invoice_id',
         'easybill_document_id', 'easybill_customer_id', 'easybill_connection_id',
@@ -54,6 +55,9 @@ class Invoice extends Model
         'mwst_7'         => 'decimal:2',
         'mwst_19'        => 'decimal:2',
         'brutto'         => 'decimal:2',
+        'discount'       => 'decimal:2',
+        'cash_allowance' => 'decimal:2',
+        'cash_allowance_days' => 'integer',
     ];
 
     protected static function booted(): void
@@ -132,15 +136,33 @@ class Invoice extends Model
         return $query->where('is_current', true);
     }
 
+    /** Summe der Positionen vor dem Gesamtrabatt. */
+    public function zwischensumme(): float
+    {
+        return round((float) $this->items()->sum('total'), 2);
+    }
+
+    /** Gesamtrabatt in Euro (auf die Zwischensumme). */
+    public function gesamtrabatt(?float $zwischensumme = null): float
+    {
+        $basis = $zwischensumme ?? $this->zwischensumme();
+
+        return InvoiceItem::rabattBetrag($basis, (float) $this->discount, $this->discount_type);
+    }
+
     /**
-     * Totale aus Items neu berechnen.
+     * Totale aus Items neu berechnen. Ein Gesamtrabatt verteilt sich
+     * anteilig auf die Steuersaetze - so rechnet auch easybill.
      */
     public function recalculate(): void
     {
         $items = $this->items()->get();
-        $netto0  = (float) $items->where('mwst_rate', 0)->sum('total');
-        $netto7  = (float) $items->where('mwst_rate', 7)->sum('total');
-        $netto19 = (float) $items->where('mwst_rate', 19)->sum('total');
+        $summe = round((float) $items->sum('total'), 2);
+        $faktor = $summe > 0 ? ($summe - $this->gesamtrabatt($summe)) / $summe : 1.0;
+
+        $netto0  = round((float) $items->where('mwst_rate', 0)->sum('total') * $faktor, 2);
+        $netto7  = round((float) $items->where('mwst_rate', 7)->sum('total') * $faktor, 2);
+        $netto19 = round((float) $items->where('mwst_rate', 19)->sum('total') * $faktor, 2);
 
         $this->update([
             'netto'   => $netto0 + $netto7 + $netto19,

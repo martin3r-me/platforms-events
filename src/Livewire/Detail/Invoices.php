@@ -28,7 +28,18 @@ class Invoices extends Component
     public array $newItem = [
         'name' => '', 'gruppe' => '', 'description' => '',
         'quantity' => 1, 'quantity2' => 0, 'gebinde' => '',
-        'unit_price' => 0, 'mwst_rate' => 19, 'total' => 0,
+        'unit_price' => 0, 'discount' => 0, 'discount_type' => 'percent',
+        'mwst_rate' => 19, 'total' => 0,
+    ];
+    /** Position, die gerade im Formular bearbeitet wird (null = neue Position). */
+    public ?int $editItemId = null;
+
+    /** Belegdaten des lokalen Entwurfs: Datum, Zahlungsziel, Gesamtrabatt, Skonto, Texte. */
+    public array $beleg = [
+        'invoice_date' => '', 'zahlungsziel' => 14,
+        'discount' => 0, 'discount_type' => 'percent',
+        'cash_allowance' => '', 'cash_allowance_days' => '',
+        'text_prefix' => '', 'notes' => '',
     ];
 
     public function mount(int $eventId): void
@@ -245,10 +256,37 @@ class Invoices extends Component
 
     // ========== Items ==========
 
+    /** Der aktive Beleg, sofern er noch ein lokaler Entwurf ist - nur dann ist er aenderbar. */
+    protected function entwurf(): ?Invoice
+    {
+        if (!$this->activeInvoiceId) return null;
+        $invoice = Invoice::where('event_id', $this->eventId)->find($this->activeInvoiceId);
+
+        return $invoice && $invoice->istLokalerEntwurf() ? $invoice : null;
+    }
+
     public function openItems(): void
     {
         if (!$this->activeInvoiceId) return;
         $this->resetNewItem();
+        $this->resetErrorBag();
+
+        $invoice = Invoice::where('event_id', $this->eventId)->find($this->activeInvoiceId);
+        if ($invoice) {
+            $datum = $invoice->invoice_date ?: now();
+            $this->beleg = [
+                'invoice_date'        => $datum->format('Y-m-d'),
+                'zahlungsziel'        => $invoice->due_date
+                    ? max(0, (int) $datum->copy()->startOfDay()->diffInDays($invoice->due_date->copy()->startOfDay(), false))
+                    : 14,
+                'discount'            => (float) $invoice->discount,
+                'discount_type'       => $invoice->discount_type ?: 'percent',
+                'cash_allowance'      => $invoice->cash_allowance !== null ? (float) $invoice->cash_allowance : '',
+                'cash_allowance_days' => $invoice->cash_allowance_days ?? '',
+                'text_prefix'         => (string) $invoice->text_prefix,
+                'notes'               => (string) $invoice->notes,
+            ];
+        }
         $this->showItemsModal = true;
     }
 
@@ -257,59 +295,189 @@ class Invoices extends Component
         $this->showItemsModal = false;
     }
 
+    /** Belegdaten speichern: Datum, Zahlungsziel, Gesamtrabatt, Skonto, Texte. */
+    public function saveBeleg(): void
+    {
+        $invoice = $this->entwurf();
+        if (!$invoice) return;
+
+        $this->validate([
+            'beleg.invoice_date'        => 'required|date',
+            'beleg.zahlungsziel'        => 'required|integer|min:0|max:365',
+            'beleg.discount'            => 'nullable|numeric|min:0',
+            'beleg.discount_type'       => 'in:percent,amount',
+            'beleg.cash_allowance'      => 'nullable|numeric|min:0|max:100',
+            'beleg.cash_allowance_days' => 'nullable|integer|min:0|max:365',
+            'beleg.text_prefix'         => 'nullable|string|max:5000',
+            'beleg.notes'               => 'nullable|string|max:5000',
+        ], [], [
+            'beleg.invoice_date' => 'Rechnungsdatum', 'beleg.zahlungsziel' => 'Zahlungsziel',
+            'beleg.discount' => 'Gesamtrabatt', 'beleg.cash_allowance' => 'Skonto',
+            'beleg.cash_allowance_days' => 'Skonto-Tage',
+        ]);
+
+        $rabatt = (float) ($this->beleg['discount'] ?: 0);
+        if ($this->beleg['discount_type'] === 'percent' && $rabatt > 100) {
+            $this->addError('beleg.discount', 'Der Gesamtrabatt kann höchstens 100 % betragen.');
+            return;
+        }
+        $skonto = $this->beleg['cash_allowance'] === '' || $this->beleg['cash_allowance'] === null ? null : (float) $this->beleg['cash_allowance'];
+        $datum = \Illuminate\Support\Carbon::parse($this->beleg['invoice_date']);
+
+        $invoice->update([
+            'invoice_date'        => $datum->toDateString(),
+            'due_date'            => $datum->copy()->addDays((int) $this->beleg['zahlungsziel'])->toDateString(),
+            'discount'            => $rabatt,
+            'discount_type'       => $this->beleg['discount_type'],
+            'cash_allowance'      => $skonto ?: null,
+            'cash_allowance_days' => $skonto ? ((int) ($this->beleg['cash_allowance_days'] ?: 0) ?: null) : null,
+            'text_prefix'         => trim((string) $this->beleg['text_prefix']) ?: null,
+            'notes'               => trim((string) $this->beleg['notes']) ?: null,
+        ]);
+        $invoice->recalculate();
+
+        $this->dispatch('rechnungen-geaendert');
+    }
+
     protected function resetNewItem(): void
     {
+        $this->editItemId = null;
         $this->newItem = [
             'name' => '', 'gruppe' => '', 'description' => '',
             'quantity' => 1, 'quantity2' => 0, 'gebinde' => '',
-            'unit_price' => 0, 'mwst_rate' => 19, 'total' => 0,
+            'unit_price' => 0, 'discount' => 0, 'discount_type' => 'percent',
+            'mwst_rate' => 19, 'total' => 0,
         ];
     }
 
+    /** Position zum Bearbeiten ins Formular laden. */
+    public function editItem(int $itemId): void
+    {
+        $invoice = $this->entwurf();
+        $item = $invoice ? InvoiceItem::where('invoice_id', $invoice->id)->find($itemId) : null;
+        if (!$item) return;
+
+        $berechnet = InvoiceItem::berechne((float) $item->quantity, (float) $item->quantity2, (float) $item->unit_price, (float) $item->discount, $item->discount_type);
+        $this->resetErrorBag();
+        $this->editItemId = $item->id;
+        $this->newItem = [
+            'name' => (string) $item->name, 'gruppe' => (string) $item->gruppe, 'description' => (string) $item->description,
+            'quantity' => (float) $item->quantity, 'quantity2' => (float) $item->quantity2, 'gebinde' => (string) $item->gebinde,
+            'unit_price' => (float) $item->unit_price,
+            'discount' => (float) $item->discount, 'discount_type' => $item->discount_type ?: 'percent',
+            'mwst_rate' => (int) $item->mwst_rate,
+            // Nur ein von Hand gesetzter Gesamtbetrag bleibt stehen; sonst rechnet das Formular.
+            'total' => abs($berechnet - (float) $item->total) > 0.004 ? (float) $item->total : 0,
+        ];
+    }
+
+    public function cancelEdit(): void
+    {
+        $this->resetNewItem();
+        $this->resetErrorBag();
+    }
+
+    /**
+     * Position anlegen oder die bearbeitete speichern.
+     * Gesamt = Menge x Einzelpreis abzueglich Rabatt. Ein von Hand
+     * eingetragener Gesamtbetrag hat Vorrang (z. B. Pauschalen).
+     */
     public function addItem(): void
     {
-        if (!$this->activeInvoiceId) return;
-        $invoice = Invoice::where('event_id', $this->eventId)->find($this->activeInvoiceId);
-        if (!$invoice || !$invoice->istLokalerEntwurf()) return;
+        $invoice = $this->entwurf();
+        if (!$invoice) return;
 
-        $maxSort = (int) InvoiceItem::where('invoice_id', $invoice->id)->max('sort_order');
+        $this->validate([
+            'newItem.name'          => 'required|string|max:255',
+            'newItem.quantity'      => 'required|numeric',
+            'newItem.quantity2'     => 'nullable|numeric|min:0',
+            'newItem.unit_price'    => 'required|numeric',
+            'newItem.discount'      => 'nullable|numeric|min:0',
+            'newItem.discount_type' => 'nullable|in:percent,amount',
+            'newItem.mwst_rate'     => 'in:0,7,19',
+            'newItem.total'         => 'nullable|numeric',
+        ], [], [
+            'newItem.name' => 'Name', 'newItem.quantity' => 'Menge', 'newItem.unit_price' => 'Einzelpreis',
+            'newItem.discount' => 'Rabatt',
+        ]);
 
-        $total = (float) $this->newItem['total'];
-        if ($total <= 0) {
-            $total = (float) $this->newItem['quantity'] * (float) $this->newItem['unit_price'];
+        $rabatt = (float) (($this->newItem['discount'] ?? 0) ?: 0);
+        $rabattArt = ($this->newItem['discount_type'] ?? 'percent') === 'amount' ? 'amount' : 'percent';
+        if ($rabattArt === 'percent' && $rabatt > 100) {
+            $this->addError('newItem.discount', 'Der Rabatt kann höchstens 100 % betragen.');
+            return;
         }
 
-        InvoiceItem::create([
-            'team_id'    => $invoice->team_id,
-            'user_id'    => Auth::id(),
-            'invoice_id' => $invoice->id,
-            'gruppe'     => $this->newItem['gruppe'],
-            'name'       => $this->newItem['name'],
-            'description'=> $this->newItem['description'],
-            'quantity'   => (float) $this->newItem['quantity'],
-            'quantity2'  => (float) $this->newItem['quantity2'],
-            'gebinde'    => $this->newItem['gebinde'],
-            'unit_price' => (float) $this->newItem['unit_price'],
-            'mwst_rate'  => (int) $this->newItem['mwst_rate'],
-            'total'      => $total,
-            'sort_order' => $maxSort + 1,
-        ]);
+        $menge = (float) $this->newItem['quantity'];
+        $menge2 = (float) ($this->newItem['quantity2'] ?: 0);
+        $preis = (float) $this->newItem['unit_price'];
+        $manuell = (float) ($this->newItem['total'] ?: 0);
+        $total = $manuell != 0.0 ? $manuell : InvoiceItem::berechne($menge, $menge2, $preis, $rabatt, $rabattArt);
+
+        $daten = [
+            'gruppe'        => (string) $this->newItem['gruppe'],
+            'name'          => (string) $this->newItem['name'],
+            'description'   => (string) $this->newItem['description'],
+            'quantity'      => $menge,
+            'quantity2'     => $menge2,
+            'gebinde'       => (string) $this->newItem['gebinde'],
+            'unit_price'    => $preis,
+            'discount'      => $rabatt,
+            'discount_type' => $rabattArt,
+            'mwst_rate'     => (int) $this->newItem['mwst_rate'],
+            'total'         => $total,
+        ];
+
+        $item = $this->editItemId ? InvoiceItem::where('invoice_id', $invoice->id)->find($this->editItemId) : null;
+        if ($item) {
+            $item->update($daten);
+        } else {
+            InvoiceItem::create($daten + [
+                'team_id'    => $invoice->team_id,
+                'user_id'    => Auth::id(),
+                'invoice_id' => $invoice->id,
+                'sort_order' => (int) InvoiceItem::where('invoice_id', $invoice->id)->max('sort_order') + 1,
+            ]);
+        }
 
         $invoice->recalculate();
         $this->resetNewItem();
         $this->dispatch('rechnungen-geaendert');
     }
 
+    /** Position eine Zeile nach oben (-1) oder unten (+1) schieben. */
+    public function moveItem(int $itemId, int $richtung): void
+    {
+        $invoice = $this->entwurf();
+        if (!$invoice) return;
+
+        $items = InvoiceItem::where('invoice_id', $invoice->id)->orderBy('sort_order')->orderBy('id')->get()->values();
+        $von = $items->search(fn ($i) => $i->id === $itemId);
+        $nach = $von === false ? null : $von + ($richtung < 0 ? -1 : 1);
+        if ($nach === null || $nach < 0 || $nach >= $items->count()) return;
+
+        $liste = $items->all();
+        [$liste[$von], $liste[$nach]] = [$liste[$nach], $liste[$von]];
+        foreach ($liste as $pos => $item) {
+            if ((int) $item->sort_order !== $pos + 1) {
+                $item->update(['sort_order' => $pos + 1]);
+            }
+        }
+    }
+
     public function deleteItem(int $itemId): void
     {
-        if (!$this->activeInvoiceId) return;
-        $invoice = Invoice::where('event_id', $this->eventId)->find($this->activeInvoiceId);
-        if (!$invoice || !$invoice->istLokalerEntwurf()) return;
+        $invoice = $this->entwurf();
+        if (!$invoice) return;
 
         $item = InvoiceItem::where('invoice_id', $invoice->id)->find($itemId);
         if ($item) {
             $item->delete();
             $invoice->recalculate();
+            if ($this->editItemId === $itemId) {
+                $this->resetNewItem();
+            }
+            $this->dispatch('rechnungen-geaendert');
         }
     }
 
