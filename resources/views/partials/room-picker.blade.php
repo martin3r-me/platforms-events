@@ -69,12 +69,16 @@
              Im Ablauf stehen beide nebeneinander (Tag und Raum) - jeder
              Unterschied faellt dort sofort auf. --}}
         <button type="button" x-ref="trigger" @click="toggle()" @disabled($disabled)
-                class="flex h-9 w-full items-center justify-between gap-1.5 rounded-md border bg-[color:var(--nx-surface)] px-3 text-xs transition-colors cursor-pointer {{ $disabled ? 'opacity-60 cursor-not-allowed' : '' }}"
-                :class="val
-                    ? 'border-[color:var(--nx-accent)] font-semibold text-[color:var(--nx-text)]'
-                    : 'border-[color:var(--nx-line-strong)] text-[color:var(--nx-muted)] hover:bg-[color:var(--nx-hover)]'">
+                class="flex h-9 w-full items-center justify-between gap-1.5 rounded-md border border-[color:var(--nx-line-strong)] bg-[color:var(--nx-surface)] px-3 text-xs text-[color:var(--nx-text)] transition-colors hover:bg-[color:var(--nx-hover)] cursor-pointer {{ $disabled ? 'opacity-60 cursor-not-allowed' : '' }}"
+                {{-- Der Rahmen der Auswahl kommt per style: zwei konkurrierende
+                     border-Klassen entscheidet sonst die Reihenfolge im
+                     Stylesheet, nicht wir. Und der Grundzustand steht
+                     statisch da - sonst blitzt der Knopf ohne Rahmen auf,
+                     bis Alpine laeuft. --}}
+                :style="val ? 'border-color: var(--nx-accent)' : ''"
+                :class="val ? 'font-semibold' : ''">
             <span x-show="val" x-text="currentShort" class="truncate"></span>
-            <span x-show="!val">{{ $placeholder }}</span>
+            <span x-show="!val" class="text-[color:var(--nx-muted)]">{{ $placeholder }}</span>
             @svg('heroicon-o-chevron-down', 'w-3.5 h-3.5 shrink-0 text-[color:var(--nx-faint)]')
         </button>
     @endif
