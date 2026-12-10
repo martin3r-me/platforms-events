@@ -76,7 +76,9 @@
 
             @forelse($intakes as $intake)
                 @php $s = $statusMeta[$intake['status']] ?? $statusMeta['draft']; @endphp
-                <div class="border-b border-[color:var(--nx-line)] px-4 py-3 last:border-0" x-data="{ copied: false }">
+                {{-- Der Link steht im x-data der Zeile: in den Attributen einer
+                     Blade-Komponente (x-nx-button) werden @-Anweisungen nicht uebersetzt. --}}
+                <div class="border-b border-[color:var(--nx-line)] px-4 py-3 last:border-0" x-data="{ copied: false, link: @js((string) $intake['public_url']) }">
                     <div class="flex items-start gap-2.5">
                         <div class="flex min-w-0 flex-1 flex-col gap-1">
                             <div class="flex flex-wrap items-center gap-1.5">
@@ -107,7 +109,7 @@
                         @endif
                         @if($intake['public_url'])
                             <x-nx-button type="button"
-                                x-on:click="navigator.clipboard.writeText(@js($intake['public_url'])); copied = true; setTimeout(() => copied = false, 1500)">
+                                x-on:click="navigator.clipboard.writeText(link); copied = true; setTimeout(() => copied = false, 1500)">
                                 @svg('heroicon-o-link', 'w-3.5 h-3.5')
                                 <span x-text="copied ? 'Kopiert' : 'Link'">Link</span>
                             </x-nx-button>
