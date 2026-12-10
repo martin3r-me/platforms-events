@@ -653,17 +653,7 @@
                         </div>
                     </div>
                 <div class="space-y-0.5 p-2">
-                    <x-nx-property-row icon="heroicon-o-building-office-2" label="Rechnung an">
-                        @php $s = ($crmSlots ?? [])['invoice'] ?? []; @endphp
-                        @include('events::partials.crm-company-picker', [
-                            'slot' => 'invoice', 'available' => $crmCompanyAvailable ?? false,
-                            'options' => $s['options'] ?? [], 'label' => ($s['label'] ?? null) ?: $event->invoice_to,
-                            'url' => $s['url'] ?? null, 'currentId' => $s['currentId'] ?? null,
-                            'fallbackField' => 'invoice_to', 'placeholder' => '— CRM-Firma wählen —',
-                        ])
-                    </x-nx-property-row>
-
-                    {{-- Ist der Rechnungsempfaenger derselbe wie Veranstalter oder Besteller,
+                    {{-- Steht ueber „Rechnung an": Ist der Rechnungsempfaenger derselbe wie Veranstalter oder Besteller,
                          laesst er sich uebernehmen statt neu gesucht zu werden - samt
                          Ansprechpartner. Angeboten wird nur, was sich vom jetzigen
                          Empfaenger unterscheidet. --}}
@@ -682,7 +672,7 @@
                                 : !$event->invoice_crm_company_id && $u['name'] === trim((string) $event->invoice_to));
                     @endphp
                     @if($uebernahme->isNotEmpty())
-                        <div class="flex flex-wrap items-center gap-1.5 px-2 pb-1.5 md:pl-[11.25rem]">
+                        <div class="flex flex-wrap items-center gap-1.5 px-2 pb-1 pt-0.5 md:pl-[11.25rem]">
                             <span class="text-xs text-[color:var(--nx-muted)]">Übernehmen:</span>
                             @foreach($uebernahme as $slot => $u)
                                 <x-nx-button type="button" wire:click="rechnungsempfaengerUebernehmen('{{ $slot }}')" wire:loading.attr="disabled" wire:target="rechnungsempfaengerUebernehmen"
@@ -693,6 +683,16 @@
                             @endforeach
                         </div>
                     @endif
+
+                    <x-nx-property-row icon="heroicon-o-building-office-2" label="Rechnung an">
+                        @php $s = ($crmSlots ?? [])['invoice'] ?? []; @endphp
+                        @include('events::partials.crm-company-picker', [
+                            'slot' => 'invoice', 'available' => $crmCompanyAvailable ?? false,
+                            'options' => $s['options'] ?? [], 'label' => ($s['label'] ?? null) ?: $event->invoice_to,
+                            'url' => $s['url'] ?? null, 'currentId' => $s['currentId'] ?? null,
+                            'fallbackField' => 'invoice_to', 'placeholder' => '— CRM-Firma wählen —',
+                        ])
+                    </x-nx-property-row>
 
                     <x-nx-property-row icon="heroicon-o-user" label="Ansprechpartner">
                         @php $c = ($crmContactSlots ?? [])['invoice'] ?? []; @endphp
