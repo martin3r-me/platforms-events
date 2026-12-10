@@ -122,6 +122,10 @@
                             <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap"
                                   style="background: {{ $s['bg'] }}; color: {{ $s['color'] }};">{{ $s['label'] }}</span>
 
+                            @if($inv->hatOffeneAenderungen())
+                                <span class="shrink-0 rounded-full bg-[rgba(232,89,12,.12)] px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap text-[color:var(--nx-warning)]"
+                                      title="Hier wurde etwas geändert, das in easybill noch nicht steht">Änderungen nicht in easybill</span>
+                            @endif
                             @if($alt)
                                 <span class="shrink-0 rounded-full border border-[color:var(--nx-line)] px-1.5 py-0.5 text-[10px] font-semibold text-[color:var(--nx-muted)]"
                                       title="Vor der Umstellung lokal gestellt, nicht in easybill">Altbeleg</span>
@@ -181,7 +185,7 @@
                                     x-on:click="await $confirm(`ACHTUNG: Laut Einstellung wird der Beleg in easybill sofort ABGESCHLOSSEN. easybill vergibt eine Rechnungsnummer, der Beleg ist danach nicht mehr änderbar.\n\nNur als Entwurf übergeben? Dann abbrechen und in den Einstellungen unter Rechnungsstellung „Entwurf anlegen“ wählen.`) && $wire.uebergeben({{ $inv->id }})">An easybill übergeben und abschließen</x-nx-button>
                             @else
                                 <x-nx-button variant="primary" wire:loading.attr="disabled" wire:target="uebergeben"
-                                    x-on:click="await $confirm(`Beleg als ENTWURF an easybill übergeben?\n\nIn easybill entsteht nur ein Entwurf: keine Rechnungsnummer, nichts wird festgeschrieben oder versendet. Die Positionen lassen sich danach hier nicht mehr ändern.`) && $wire.uebergeben({{ $inv->id }})">Als Entwurf an easybill</x-nx-button>
+                                    x-on:click="await $confirm(`Beleg als ENTWURF an easybill übergeben?\n\nIn easybill entsteht nur ein Entwurf: keine Rechnungsnummer, nichts wird festgeschrieben oder versendet. Die Positionen lassen sich hier weiter ändern und erneut übertragen, solange der Beleg in easybill Entwurf ist.`) && $wire.uebergeben({{ $inv->id }})">Als Entwurf an easybill</x-nx-button>
                             @endif
                         @endif
                         <x-nx-button variant="danger" class="ml-auto"
@@ -204,8 +208,20 @@
                             <span>Stand aktualisieren</span>
                         </x-nx-button>
                         @if($zustand === 'draft')
-                            <x-nx-button variant="primary" wire:loading.attr="disabled" wire:target="abschliessen"
-                                x-on:click="await $confirm(`Beleg abschließen? easybill vergibt die Rechnungsnummer, danach ist der Beleg nicht mehr änderbar.`) && $wire.abschliessen({{ $inv->id }})">Abschließen</x-nx-button>
+                            {{-- Solange der Beleg in easybill Entwurf ist, bleibt er hier aenderbar.
+                                 Mit offenen Aenderungen ist der naechste Schritt das Uebertragen,
+                                 erst danach das Abschliessen. --}}
+                            <x-nx-button type="button" wire:click="selectInvoice({{ $inv->id }}); $wire.openItems()">Positionen</x-nx-button>
+                            @if($inv->hatOffeneAenderungen())
+                                <x-nx-button variant="primary" wire:click="aktualisieren({{ $inv->id }})" wire:loading.attr="disabled" wire:target="aktualisieren"
+                                    title="Schreibt den geänderten Stand als Entwurf nach easybill">
+                                    @svg('heroicon-o-arrow-up-tray', 'w-3.5 h-3.5')
+                                    <span>easybill aktualisieren</span>
+                                </x-nx-button>
+                            @else
+                                <x-nx-button variant="primary" wire:loading.attr="disabled" wire:target="abschliessen"
+                                    x-on:click="await $confirm(`Beleg abschließen? easybill vergibt die Rechnungsnummer, danach ist der Beleg nicht mehr änderbar.`) && $wire.abschliessen({{ $inv->id }})">Abschließen</x-nx-button>
+                            @endif
                         @endif
                         @if($zustand === 'done' && !$inv->sent_at && $inv->type !== 'storno')
                             <x-nx-button variant="primary" wire:loading.attr="disabled" wire:target="versenden"
@@ -230,7 +246,13 @@
                     <template x-if="pdfOffen">
                         <div class="mt-3 overflow-hidden rounded-[6px] border border-[color:var(--nx-line)]">
                             <div class="flex items-center justify-between gap-3 border-b border-[color:var(--nx-line)] bg-[color:var(--nx-bg)] px-3 py-1.5 text-xs text-[color:var(--nx-muted)]">
-                                <span>{{ $zustand === 'draft' ? 'Entwurf aus easybill – noch ohne Rechnungsnummer' : 'Beleg aus easybill' }}</span>
+                                <span>
+                                    @if($inv->hatOffeneAenderungen())
+                                        <span class="font-semibold text-[color:var(--nx-warning)]">Stand in easybill – die Änderungen von hier sind noch nicht übertragen</span>
+                                    @else
+                                        {{ $zustand === 'draft' ? 'Entwurf aus easybill – noch ohne Rechnungsnummer' : 'Beleg aus easybill' }}
+                                    @endif
+                                </span>
                                 <a href="{{ route('events.invoice.beleg', ['event' => $event->slug, 'invoiceId' => $inv->id]) }}" target="_blank" rel="noopener"
                                    class="inline-flex items-center gap-1 font-semibold text-[color:var(--nx-accent)] no-underline">
                                     @svg('heroicon-o-arrow-top-right-on-square', 'w-3 h-3')
@@ -273,12 +295,18 @@
     <x-nx-modal wire:model="showItemsModal" size="xl" :hideFooter="true">
         <x-slot name="header">Rechnungs-Positionen</x-slot>
         @php
-            $editierbar = $active && $active->istLokalerEntwurf();
+            // Aenderbar als lokaler Entwurf und auch noch als Entwurf in easybill
+            $editierbar = $active && $active->istBearbeitbar();
             $in = 'w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1.5 text-xs';
             $lb = 'mb-1 block text-[10px] font-semibold uppercase tracking-wider text-[color:var(--nx-faint)]';
             $zahl = fn($v) => rtrim(rtrim(number_format((float)$v, 2, ',', '.'), '0'), ',');
         @endphp
         <div class="space-y-4">
+            @if($editierbar && $active->istEntwurfInEasybill())
+                <div class="rounded-md border border-[rgba(232,89,12,.30)] bg-[rgba(232,89,12,.08)] px-3 py-2 text-xs text-[color:var(--nx-warning)]">
+                    Dieser Beleg liegt als Entwurf in easybill. Änderungen von hier gehen erst mit „easybill aktualisieren" in der Rechnungsliste hinüber.
+                </div>
+            @endif
             @if($editierbar)
                 {{-- Belegdaten --}}
                 <div class="bg-[color:var(--nx-bg)] rounded-md p-3 space-y-3">

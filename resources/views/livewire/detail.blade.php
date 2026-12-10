@@ -662,6 +662,38 @@
                             'fallbackField' => 'invoice_to', 'placeholder' => '— CRM-Firma wählen —',
                         ])
                     </x-nx-property-row>
+
+                    {{-- Ist der Rechnungsempfaenger derselbe wie Veranstalter oder Besteller,
+                         laesst er sich uebernehmen statt neu gesucht zu werden - samt
+                         Ansprechpartner. Angeboten wird nur, was sich vom jetzigen
+                         Empfaenger unterscheidet. --}}
+                    @php
+                        $uebernahme = collect(['organizer' => ['Veranstalter', 'crm_company_id', 'customer', 'organizer_crm_contact_id'],
+                                               'orderer'   => ['Besteller', 'orderer_crm_company_id', 'orderer_company', 'orderer_crm_contact_id']])
+                            ->map(fn ($f, $slot) => [
+                                'titel'   => $f[0],
+                                'id'      => $event->{$f[1]} ?: null,
+                                'name'    => trim((string) ((($crmSlots ?? [])[$slot]['label'] ?? null) ?: $event->{$f[2]})),
+                                'kontakt' => $event->{$f[3]} ?: null,
+                            ])
+                            ->filter(fn ($u) => $u['id'] || $u['name'] !== '')
+                            ->reject(fn ($u) => $u['id']
+                                ? (int) $u['id'] === (int) $event->invoice_crm_company_id && (int) $u['kontakt'] === (int) $event->invoice_crm_contact_id
+                                : !$event->invoice_crm_company_id && $u['name'] === trim((string) $event->invoice_to));
+                    @endphp
+                    @if($uebernahme->isNotEmpty())
+                        <div class="flex flex-wrap items-center gap-1.5 px-2 pb-1.5 md:pl-[11.25rem]">
+                            <span class="text-xs text-[color:var(--nx-muted)]">Übernehmen:</span>
+                            @foreach($uebernahme as $slot => $u)
+                                <x-nx-button type="button" wire:click="rechnungsempfaengerUebernehmen('{{ $slot }}')" wire:loading.attr="disabled" wire:target="rechnungsempfaengerUebernehmen"
+                                    title="{{ $u['titel'] }} samt Ansprechpartner als Rechnungsempfänger übernehmen">
+                                    @svg('heroicon-o-arrow-down-on-square', 'w-3.5 h-3.5')
+                                    <span>{{ $u['titel'] }}@if($u['name'] !== '') · <span class="font-normal">{{ \Illuminate\Support\Str::limit($u['name'], 40) }}</span>@endif</span>
+                                </x-nx-button>
+                            @endforeach
+                        </div>
+                    @endif
+
                     <x-nx-property-row icon="heroicon-o-user" label="Ansprechpartner">
                         @php $c = ($crmContactSlots ?? [])['invoice'] ?? []; @endphp
                         <div wire:key="crm-contact-invoice-{{ md5(json_encode($c['contacts'] ?? [])) }}">

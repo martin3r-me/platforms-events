@@ -204,6 +204,13 @@ class Invoices extends Component
             'Rechnung :nr in easybill storniert');
     }
 
+    /** Geaenderten Entwurf erneut nach easybill bringen (nur solange er dort noch Entwurf ist). */
+    public function aktualisieren(int $invoiceId): void
+    {
+        $this->easybill($invoiceId, fn (EasybillBridge $bridge, Invoice $invoice) => $bridge->aktualisieren($invoice, Auth::user()),
+            'Entwurf in easybill aktualisiert');
+    }
+
     /** Entwurf in easybill und hier loeschen (nur solange er dort noch Entwurf ist). */
     public function entwurfLoeschen(int $invoiceId): void
     {
@@ -255,13 +262,28 @@ class Invoices extends Component
 
     // ========== Items ==========
 
-    /** Der aktive Beleg, sofern er noch ein lokaler Entwurf ist - nur dann ist er aenderbar. */
+    /**
+     * Der aktive Beleg, sofern er noch aenderbar ist: als lokaler Entwurf und
+     * auch noch als Entwurf in easybill. Abgeschlossene Belege sind gesperrt.
+     */
     protected function entwurf(): ?Invoice
     {
         if (!$this->activeInvoiceId) return null;
         $invoice = Invoice::where('event_id', $this->eventId)->find($this->activeInvoiceId);
 
-        return $invoice && $invoice->istLokalerEntwurf() ? $invoice : null;
+        return $invoice && $invoice->istBearbeitbar() ? $invoice : null;
+    }
+
+    /**
+     * Nach jeder Aenderung an einem Entwurf, der schon in easybill liegt:
+     * merken, dass der Stand dort veraltet ist ("easybill aktualisieren").
+     */
+    protected function geaendert(Invoice $invoice): void
+    {
+        if ($invoice->istEntwurfInEasybill()) {
+            $invoice->update(['easybill_dirty_at' => now()]);
+        }
+        $this->dispatch('rechnungen-geaendert');
     }
 
     public function openItems(): void
@@ -335,7 +357,7 @@ class Invoices extends Component
         ]);
         $invoice->recalculate();
 
-        $this->dispatch('rechnungen-geaendert');
+        $this->geaendert($invoice);
     }
 
     protected function resetNewItem(): void
@@ -441,7 +463,7 @@ class Invoices extends Component
 
         $invoice->recalculate();
         $this->resetNewItem();
-        $this->dispatch('rechnungen-geaendert');
+        $this->geaendert($invoice);
     }
 
     /** Position eine Zeile nach oben (-1) oder unten (+1) schieben. */
@@ -462,6 +484,7 @@ class Invoices extends Component
                 $item->update(['sort_order' => $pos + 1]);
             }
         }
+        $this->geaendert($invoice);
     }
 
     public function deleteItem(int $itemId): void
@@ -476,7 +499,7 @@ class Invoices extends Component
             if ($this->editItemId === $itemId) {
                 $this->resetNewItem();
             }
-            $this->dispatch('rechnungen-geaendert');
+            $this->geaendert($invoice);
         }
     }
 

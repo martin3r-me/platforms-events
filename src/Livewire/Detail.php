@@ -291,6 +291,30 @@ class Detail extends Component
     }
 
     /**
+     * Veranstalter oder Besteller als Rechnungsempfaenger uebernehmen: Firma
+     * und Ansprechpartner des Slots werden in "Rechnung an" kopiert, damit
+     * dieselbe Firma nicht noch einmal gesucht werden muss.
+     */
+    public function rechnungsempfaengerUebernehmen(string $von): void
+    {
+        if (!$this->event || !in_array($von, ['organizer', 'orderer'], true)) return;
+
+        $firma = self::CRM_SLOTS[$von];
+        $kontakt = self::CRM_CONTACT_SLOTS[$von];
+        $firmaId = $this->event->{$firma['id']} ?: null;
+        $firmaName = trim((string) $this->event->{$firma['label']});
+        if (!$firmaId && $firmaName === '') return;
+
+        $this->event->invoice_crm_company_id = $firmaId;
+        $this->event->invoice_to             = $firmaName !== '' ? $firmaName : null;
+        $this->event->invoice_crm_contact_id = $this->event->{$kontakt['id']} ?: null;
+        $this->event->invoice_contact        = trim((string) $this->event->{$kontakt['label']}) ?: null;
+        $this->event->save();
+
+        $this->rechnungsanschriftMelden('invoice');
+    }
+
+    /**
      * Rechnungsempfaenger oder -Ansprechpartner (oder der Kunde, auf den die
      * Rechnung zurueckfaellt) hat sich geaendert: die Rechnungsliste ist eine
      * eigene Komponente und erfaehrt es nur ueber dieses Signal.

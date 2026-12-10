@@ -69,7 +69,65 @@ class EasybillBridge
         if (!$invoice->istLokalerEntwurf()) {
             throw new \RuntimeException('Nur ein lokaler Entwurf kann übergeben werden.');
         }
-        $invoice->loadMissing(['items', 'event']);
+
+        $this->anlegen($invoice, $user);
+
+        if ($abschliessen) {
+            $this->abschliessen($invoice, $user);
+        }
+    }
+
+    /**
+     * Geaenderten Entwurf erneut nach easybill bringen. Geht nur, solange der
+     * Beleg dort noch Entwurf ist.
+     *
+     * Der Entwurf wird drueben ERSETZT, nicht ueberschrieben: erst entsteht der
+     * neue Entwurf, dann wird der alte geloescht. So steht in easybill immer
+     * genau der Stand von hier - unabhaengig davon, wie easybill ein
+     * Ueberschreiben von Positionen behandelt. Ein Entwurf hat keine Nummer,
+     * es geht dabei also nichts verloren ausser dem, was von Hand im alten
+     * Entwurf in easybill ergaenzt wurde.
+     *
+     * Der Empfaenger wird dabei neu bestimmt: wurde die Rechnungsanschrift
+     * geaendert, geht der neue Entwurf an den neuen Kunden.
+     */
+    public function aktualisieren(Invoice $invoice, $user): void
+    {
+        if (!$invoice->istEntwurfInEasybill()) {
+            throw new \RuntimeException('Der Beleg ist in easybill kein Entwurf mehr und lässt sich nicht mehr ändern.');
+        }
+        $altId = $this->belegId($invoice);
+        $altApi = $this->api($invoice);
+
+        $alt = $this->entwurfPruefen($altApi, $altId, $user);
+        if ($alt !== null && !($alt['is_draft'] ?? false)) {
+            // easybill_dirty_at leeren, damit anwenden() die Betraege von drueben uebernimmt
+            $invoice->update(['easybill_dirty_at' => null]);
+            $this->anwenden($invoice, $alt);
+            throw new \RuntimeException('Der Beleg ist in easybill inzwischen abgeschlossen'
+                . (!empty($alt['number']) ? ' (Nr. ' . $alt['number'] . ')' : '')
+                . ' und lässt sich nicht mehr ändern. Der Stand wurde aktualisiert.');
+        }
+
+        $this->anlegen($invoice, $user);
+
+        if ($alt !== null) {
+            try {
+                $altApi->deleteDocument($user, $altId);
+            } catch (\Throwable $e) {
+                throw new \RuntimeException('Der neue Stand liegt in easybill. Der alte Entwurf (ID ' . $altId
+                    . ') konnte dort aber nicht gelöscht werden – bitte in easybill von Hand löschen. (' . $e->getMessage() . ')');
+            }
+        }
+    }
+
+    /**
+     * Beleg in easybill anlegen und am lokalen Beleg vermerken: Kunde
+     * bestimmen, Entwurf anlegen, Verweise speichern, Rueckmeldung anwenden.
+     */
+    private function anlegen(Invoice $invoice, $user): void
+    {
+        $invoice->load(['items', 'event']);
         if ($invoice->items->isEmpty()) {
             throw new \RuntimeException('Der Beleg hat keine Positionen.');
         }
@@ -80,7 +138,10 @@ class EasybillBridge
         }
         $api = app(self::API_CLASS)->forConnection((int) $connection->id);
 
-        $empfaenger = $this->empfaenger($invoice->event, (string) $invoice->customer_company);
+        // Lokaler Entwurf: der Freitext am Beleg zaehlt mit. Nach der ersten
+        // Uebergabe steht dort der festgehaltene Kunde - dann gilt wieder die
+        // Rechnungsanschrift des Events.
+        $empfaenger = $this->empfaenger($invoice->event, $invoice->easybill_document_id ? '' : (string) $invoice->customer_company);
         $customerId = $this->kunde((int) $invoice->team_id, $empfaenger, $user, $api, (int) $connection->id);
 
         $daten = $this->belegDaten($invoice, $customerId);
@@ -105,20 +166,38 @@ class EasybillBridge
             'easybill_document_id'   => (int) $doc['id'],
             'easybill_customer_id'   => $customerId,
             'easybill_connection_id' => (int) $connection->id,
+            'easybill_dirty_at'      => null,
             // Empfaenger festhalten, wie er uebergeben wurde: aendert sich danach
             // die Rechnungsanschrift am Event, bleibt der Beleg bei seinem Kunden.
             'customer_company'       => $this->firmaDaten($empfaenger)['company_name'],
         ]);
         $this->anwenden($invoice, $doc);
+    }
 
-        if ($abschliessen) {
-            $this->abschliessen($invoice, $user);
+    /**
+     * Stand eines Belegs holen, der Entwurf sein sollte. null, wenn es ihn
+     * in easybill nicht mehr gibt (404); andere Fehler gehen durch.
+     */
+    private function entwurfPruefen($api, int $id, $user): ?array
+    {
+        try {
+            return $api->getDocument($user, $id);
+        } catch (\Throwable $e) {
+            if ((int) $e->getCode() !== 404) {
+                throw $e;
+            }
+
+            return null;
         }
     }
 
     /** Entwurf drueben festschreiben: vergibt die Belegnummer. */
     public function abschliessen(Invoice $invoice, $user): void
     {
+        if ($invoice->hatOffeneAenderungen()) {
+            throw new \RuntimeException('Es gibt Änderungen, die noch nicht in easybill stehen. Bitte erst „easybill aktualisieren“, dann abschließen.');
+        }
+
         $doc = $this->api($invoice)->completeDocument($user, $this->belegId($invoice));
         // Nicht jede Antwort traegt den ganzen Beleg - dann den Stand nachladen.
         if (empty($doc['id'])) {
@@ -141,17 +220,11 @@ class EasybillBridge
         $id = $this->belegId($invoice);
         $api = $this->api($invoice);
 
-        try {
-            $doc = $api->getDocument($user, $id);
-        } catch (\Throwable $e) {
-            if ((int) $e->getCode() !== 404) {
-                throw $e;
-            }
-            $doc = null; // in easybill schon weg: dann nur noch hier aufraeumen
-        }
+        $doc = $this->entwurfPruefen($api, $id, $user); // null: in easybill schon weg, dann nur hier aufraeumen
 
         if ($doc !== null) {
             if (!($doc['is_draft'] ?? false)) {
+                $invoice->update(['easybill_dirty_at' => null]);
                 $this->anwenden($invoice, $doc);
                 throw new \RuntimeException('Der Beleg ist in easybill inzwischen abgeschlossen'
                     . (!empty($doc['number']) ? ' (Nr. ' . $doc['number'] . ')' : '')
@@ -311,7 +384,49 @@ class EasybillBridge
         if ($quote->easybill_document_id) {
             throw new \RuntimeException('Das Angebot liegt bereits in easybill.');
         }
-        $quote->loadMissing('event');
+
+        $this->angebotAnlegen($quote, $user);
+
+        if ($abschliessen) {
+            $this->angebotAbschliessen($quote, $user);
+        }
+    }
+
+    /**
+     * Angebotsstand erneut nach easybill bringen. Geht nur, solange der Beleg
+     * dort noch Entwurf ist - danach braucht es eine neue Version. Wie bei der
+     * Rechnung wird der Entwurf ersetzt: neuen anlegen, alten loeschen.
+     */
+    public function angebotAktualisieren(Quote $quote, $user): void
+    {
+        if ($quote->easybill_state !== 'draft') {
+            throw new \RuntimeException('Der Beleg ist in easybill abgeschlossen und lässt sich nicht mehr ändern. Für einen neuen Stand bitte eine neue Angebots-Version anlegen und übergeben.');
+        }
+        $altId = $this->belegId($quote);
+        $altApi = $this->api($quote);
+
+        $alt = $this->entwurfPruefen($altApi, $altId, $user);
+        if ($alt !== null && !($alt['is_draft'] ?? false)) {
+            $this->angebotAnwenden($quote, $alt);
+            throw new \RuntimeException('Das Angebot ist in easybill inzwischen abgeschlossen und lässt sich nicht mehr ändern. Der Stand wurde aktualisiert. Für einen neuen Stand bitte eine neue Angebots-Version anlegen und übergeben.');
+        }
+
+        $this->angebotAnlegen($quote, $user);
+
+        if ($alt !== null) {
+            try {
+                $altApi->deleteDocument($user, $altId);
+            } catch (\Throwable $e) {
+                throw new \RuntimeException('Der neue Stand liegt in easybill. Der alte Entwurf (ID ' . $altId
+                    . ') konnte dort aber nicht gelöscht werden – bitte in easybill von Hand löschen. (' . $e->getMessage() . ')');
+            }
+        }
+    }
+
+    /** Angebot in easybill anlegen und an der Angebots-Version vermerken. */
+    private function angebotAnlegen(Quote $quote, $user): void
+    {
+        $quote->load('event');
         $items = $this->angebotsPositionen($quote);
         if (!array_filter($items, fn ($i) => $i['type'] === 'POSITION')) {
             throw new \RuntimeException('Das Angebot hat keine Positionen mit Preis.');
@@ -336,29 +451,6 @@ class EasybillBridge
             'easybill_connection_id' => (int) $connection->id,
         ]);
         $this->angebotAnwenden($quote, $doc);
-
-        if ($abschliessen) {
-            $this->angebotAbschliessen($quote, $user);
-        }
-    }
-
-    /**
-     * Angebotsstand erneut nach easybill schreiben. Geht nur, solange der
-     * Beleg dort noch Entwurf ist - danach braucht es eine neue Version.
-     */
-    public function angebotAktualisieren(Quote $quote, $user): void
-    {
-        if ($quote->easybill_state !== 'draft') {
-            throw new \RuntimeException('Der Beleg ist in easybill abgeschlossen und lässt sich nicht mehr ändern. Für einen neuen Stand bitte eine neue Angebots-Version anlegen und übergeben.');
-        }
-        $quote->loadMissing('event');
-        $items = $this->angebotsPositionen($quote);
-        if (!array_filter($items, fn ($i) => $i['type'] === 'POSITION')) {
-            throw new \RuntimeException('Das Angebot hat keine Positionen mit Preis.');
-        }
-
-        $doc = $this->api($quote)->updateDocument($user, $this->belegId($quote), $this->angebotsDaten($quote, (int) $quote->easybill_customer_id, $items));
-        $this->angebotAnwenden($quote, $doc + ['id' => $quote->easybill_document_id, 'is_draft' => true]);
     }
 
     /** Angebot drueben festschreiben: easybill vergibt die Angebotsnummer. */
@@ -674,17 +766,22 @@ class EasybillBridge
         if (!$entwurf && !empty($doc['number'])) {
             $daten['invoice_number'] = (string) $doc['number'];
         }
-        if (isset($doc['amount'])) {
-            $daten['brutto'] = abs(self::euro($doc['amount']));
-        }
-        if (isset($doc['amount_net'])) {
-            $daten['netto'] = abs(self::euro($doc['amount_net']));
-        }
-        if (!empty($doc['document_date'])) {
-            $daten['invoice_date'] = Carbon::parse($doc['document_date'])->toDateString();
-        }
-        if (!empty($doc['due_date'])) {
-            $daten['due_date'] = Carbon::parse($doc['due_date'])->toDateString();
+        // Solange lokale Aenderungen noch nicht in easybill stehen, gelten die
+        // Betraege und Daten von hier - sonst wuerde "Stand aktualisieren" sie
+        // mit dem alten Stand von drueben ueberschreiben.
+        if (!$invoice->hatOffeneAenderungen()) {
+            if (isset($doc['amount'])) {
+                $daten['brutto'] = abs(self::euro($doc['amount']));
+            }
+            if (isset($doc['amount_net'])) {
+                $daten['netto'] = abs(self::euro($doc['amount_net']));
+            }
+            if (!empty($doc['document_date'])) {
+                $daten['invoice_date'] = Carbon::parse($doc['document_date'])->toDateString();
+            }
+            if (!empty($doc['due_date'])) {
+                $daten['due_date'] = Carbon::parse($doc['due_date'])->toDateString();
+            }
         }
 
         $bezahlt = !empty($doc['paid_at'])

@@ -30,7 +30,7 @@ class Invoice extends Model
         'cost_center', 'cost_carrier',
         'related_invoice_id',
         'easybill_document_id', 'easybill_customer_id', 'easybill_connection_id',
-        'easybill_state', 'easybill_synced_at',
+        'easybill_state', 'easybill_synced_at', 'easybill_dirty_at',
         'pdf_snapshot', 'token',
         'version', 'parent_id', 'is_current',
         'view_count', 'last_viewed_at',
@@ -47,6 +47,7 @@ class Invoice extends Model
         'reminded_at'    => 'datetime',
         'last_viewed_at' => 'datetime',
         'easybill_synced_at'     => 'datetime',
+        'easybill_dirty_at'      => 'datetime',
         'easybill_document_id'   => 'integer',
         'easybill_customer_id'   => 'integer',
         'easybill_connection_id' => 'integer',
@@ -114,6 +115,27 @@ class Invoice extends Model
     public function istLokalerEntwurf(): bool
     {
         return !$this->easybill_document_id && $this->status === 'draft';
+    }
+
+    /** In easybill angelegt, dort aber noch Entwurf (keine Nummer, nichts festgeschrieben). */
+    public function istEntwurfInEasybill(): bool
+    {
+        return (bool) $this->easybill_document_id && $this->easybill_state === 'draft';
+    }
+
+    /**
+     * Positionen und Belegdaten sind aenderbar, solange nichts festgeschrieben
+     * ist: als lokaler Entwurf und auch noch als Entwurf in easybill.
+     */
+    public function istBearbeitbar(): bool
+    {
+        return $this->istLokalerEntwurf() || $this->istEntwurfInEasybill();
+    }
+
+    /** Lokale Aenderungen, die noch nicht in easybill stehen. */
+    public function hatOffeneAenderungen(): bool
+    {
+        return $this->istEntwurfInEasybill() && $this->easybill_dirty_at !== null;
     }
 
     /**
