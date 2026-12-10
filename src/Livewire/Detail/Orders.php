@@ -52,7 +52,9 @@ class Orders extends Component
     {
         $this->eventId = $eventId;
 
-        if ($initialItemId) {
+        if ($initialView === 'versand') {
+            $this->openVersand($initialItemId);
+        } elseif ($initialItemId) {
             $this->openPositions($initialItemId);
         } elseif ($initialDayId) {
             $this->openDay($initialDayId);
@@ -75,6 +77,33 @@ class Orders extends Component
         $this->activeDayId = null;
         $this->activeItemId = null;
         $this->view = 'articles';
+    }
+
+    /**
+     * Seite „Bestellscheine": je Vorgang (Personal, Speisen, Equipment …)
+     * Empfaenger, PDF und Versand. Ein gewaehlter Vorgang ist aufgeklappt.
+     */
+    public function openVersand(?int $itemId = null): void
+    {
+        $this->activeDayId = null;
+        $this->activeItemId = null;
+        $this->view = 'versand';
+        if ($itemId) {
+            $this->selectVersand($itemId);
+        }
+    }
+
+    /** Vorgang auf der Seite Bestellscheine auf- bzw. zuklappen (Empfaenger bearbeiten). */
+    public function selectVersand(int $itemId): void
+    {
+        if ($this->activeItemId === $itemId) {
+            $this->activeItemId = null;
+            return;
+        }
+        $event = $this->event();
+        $ok = OrderItem::whereHas('eventDay', fn ($q) => $q->where('event_id', $event->id))->where('id', $itemId)->exists();
+        $this->activeItemId = $ok ? $itemId : null;
+        $this->crmSearch['recipient'] = '';
     }
 
     public function backToOverview(): void
@@ -249,8 +278,14 @@ class Orders extends Component
     }
 
     /** Versendet den Bestellschein als PDF-Mail an den Dienstleister; setzt bei Erfolg Status "Bestellt". */
-    public function sendOrderFormMail(): void
+    public function sendOrderFormMail(?int $itemId = null): void
     {
+        // Auf der Seite Bestellscheine kommt der Vorgang als Parameter mit.
+        if ($itemId) {
+            $event = $this->event();
+            if (!OrderItem::whereHas('eventDay', fn ($q) => $q->where('event_id', $event->id))->where('id', $itemId)->exists()) return;
+            $this->activeItemId = $itemId;
+        }
         $item = $this->activeOrderItem();
         if (!$item) return;
 
@@ -597,6 +632,24 @@ class Orders extends Component
 
         $activeDay = $this->activeDayId ? $event->days->firstWhere('id', $this->activeDayId) : null;
 
+        // Seite Bestellscheine: alle Vorgaenge des Events mit dem, was fuer den
+        // Versand zaehlt - braucht der Vorgang einen Bestellschein, an wen geht er.
+        $versand = collect();
+        if ($this->view === 'versand') {
+            $lookup = $this->procurementLookup((int) $event->team_id);
+            $alle = OrderItem::whereIn('event_day_id', $event->days->pluck('id'))->with('posList')->orderBy('sort_order')->get()->groupBy('event_day_id');
+            foreach ($event->days as $day) {
+                foreach ($alle->get($day->id, collect()) as $item) {
+                    $versand->push([
+                        'item'      => $item,
+                        'day'       => $day,
+                        'relevant'  => $item->isOrderFormRelevant($item->posList, $lookup),
+                        'email'     => $item->recipientEmail(),
+                    ]);
+                }
+            }
+        }
+
         $allPositions = collect();
         if ($this->view === 'articles') {
             $itemIds = $items->flatten()->pluck('id');
@@ -633,6 +686,7 @@ class Orders extends Component
             'recipientPicker' => $recipientPicker,
             'activeItemIsExternal' => $activeItemIsExternal,
             'activeItemHasKitchen' => $activeItemHasKitchen,
+            'versand'        => $versand,
         ]);
     }
 }

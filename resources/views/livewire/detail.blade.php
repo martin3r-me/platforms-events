@@ -180,8 +180,10 @@
                                         $ordersRoot = $activeTab === 'bestellungen' && !$pendingOrderView && !$pendingOrderDayId && !$pendingOrderItemId;
                                         $ordersAnyInside = $activeTab === 'bestellungen';
                                         $oArticlesActive = $ordersAnyInside && $pendingOrderView === 'articles';
+                                        $oVersandActive = $ordersAnyInside && $pendingOrderView === 'versand';
                                         $oActiveItemDayId = null;
-                                        if ($pendingOrderItemId) {
+                                        // Auf der Seite Bestellscheine markiert ein gewaehlter Vorgang nicht den Tag im Baum
+                                        if ($pendingOrderItemId && !$oVersandActive) {
                                             foreach ($orderTree as $dn) {
                                                 foreach ($dn['types'] as $tp) {
                                                     if ($tp['id'] === $pendingOrderItemId) { $oActiveItemDayId = $dn['day_id']; break 2; }
@@ -203,6 +205,13 @@
                                         </button>
 
                                         <div x-show="open" x-cloak class="ml-3 border-l border-[color:var(--nx-line)] pl-2 space-y-0.5 mt-0.5">
+                                            <button type="button" wire:click="openOrderVersand"
+                                                    class="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-xs transition
+                                                           {{ $oVersandActive ? 'bg-[color:var(--nx-accent-soft)] text-[color:var(--nx-accent)] font-semibold' : 'text-[color:var(--nx-text)] hover:bg-[color:var(--nx-hover)]' }}">
+                                                @svg('heroicon-o-paper-airplane', 'w-3.5 h-3.5 flex-shrink-0')
+                                                <span class="flex-1 text-left">Bestellscheine</span>
+                                            </button>
+
                                             <button type="button" wire:click="openOrderArticles"
                                                     class="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-xs transition
                                                            {{ $oArticlesActive ? 'bg-[color:var(--nx-accent-soft)] text-[color:var(--nx-accent)] font-semibold' : 'text-[color:var(--nx-text)] hover:bg-[color:var(--nx-hover)]' }}">
@@ -235,7 +244,7 @@
                                                     @if(count($dayNode['types']) > 0)
                                                         <div x-show="sub" x-cloak class="ml-4 space-y-0.5 mt-0.5">
                                                             @foreach($dayNode['types'] as $type)
-                                                                @php $typeActive = $ordersAnyInside && $pendingOrderItemId === $type['id']; @endphp
+                                                                @php $typeActive = $ordersAnyInside && !$oVersandActive && $pendingOrderItemId === $type['id']; @endphp
                                                                 <button type="button" wire:click="openOrderItem({{ $type['id'] }})"
                                                                         class="w-full flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[0.66rem] transition
                                                                                {{ $typeActive ? 'bg-[color:var(--nx-accent-soft)] text-[color:var(--nx-accent)] font-semibold' : 'text-[color:var(--nx-muted)] hover:bg-[color:var(--nx-hover)] hover:text-[color:var(--nx-text)]' }}">

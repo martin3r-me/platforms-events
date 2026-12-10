@@ -29,19 +29,14 @@
                 </div>
             </div>
             <div class="flex items-center gap-2">
+                {{-- Empfaenger, PDF und Versand des Bestellscheins liegen auf der eigenen
+                     Seite „Bestellscheine" - hier geht es nur um die Positionen. --}}
                 @if($activeItemIsExternal ?? false)
-                    <a href="{{ route('events.order-form.pdf', ['event' => $event->slug, 'orderItemId' => $activeItem->id]) }}"
-                       target="_blank"
-                       class="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[color:var(--nx-surface)] border border-[rgba(232,89,12,0.30)] hover:bg-[color:var(--nx-hover)] text-[color:var(--nx-warning)] text-sm font-semibold"
-                       title="Bestellschein (AUFTRAG) als PDF herunterladen">
-                        @svg('heroicon-o-document-arrow-down', 'w-3.5 h-3.5')
-                        PDF
-                    </a>
-                    <button type="button" x-on:click="await $confirm(`Bestellschein als PDF per E-Mail an den Dienstleister senden?`) && $wire.sendOrderFormMail()"
-                            class="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[color:var(--nx-warning)] border border-[rgba(232,89,12,0.30)] hover:bg-[var(--nx-warning)] text-[color:var(--nx-on-accent)] text-sm font-semibold"
-                            title="Bestellschein per E-Mail an den Dienstleister senden">
+                    <button type="button" wire:click="$parent.openOrderVersand({{ $activeItem->id }})"
+                            class="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] hover:bg-[color:var(--nx-hover)] text-[color:var(--nx-text)] text-sm font-semibold"
+                            title="Empfänger, PDF und Versand dieses Bestellscheins">
                         @svg('heroicon-o-paper-airplane', 'w-3.5 h-3.5')
-                        Per Mail senden
+                        Bestellschein &amp; Versand
                     </button>
                 @endif
                 @if(!($activeItemIsExternal ?? false) && ($activeItemHasKitchen ?? false))
@@ -59,6 +54,13 @@
             </div>
         </div>
 
+        @include('events::partials.order-positions-editor')
+
+    @elseif($view === 'versand')
+        {{-- ================= Bestellscheine ================= --}}
+        {{-- Eigene Seite unter Bestellungen: je Vorgang (Personal, Speisen,
+             Equipment …) eine Zeile mit Empfaenger, PDF und Versand. Vorher stand
+             der Empfaenger-Block ueber den Positionen des einzelnen Vorgangs. --}}
         @if(session('orderFormMailOk'))
             <div class="mb-3 px-3 py-2 rounded-md bg-[rgba(47,158,68,.12)] border border-[rgba(47,158,68,.3)] text-sm text-[color:var(--nx-success)] flex items-center gap-1.5">
                 @svg('heroicon-o-check-circle', 'w-4 h-4') {{ session('orderFormMailOk') }}
@@ -70,70 +72,136 @@
             </div>
         @endif
 
-        {{-- Empfänger des Bestellscheins (externer Dienstleister) --}}
-        @if($activeItemIsExternal ?? false)
-        <div class="bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-lg shadow-sm mb-4 p-4">
-            <div class="flex items-center gap-2 mb-3">
-                <div class="w-[3px] h-3.5 bg-[color:var(--nx-warning)] rounded-sm"></div>
-                <span class="text-sm font-bold text-[color:var(--nx-text)]">Bestellschein-Empfänger</span>
-                <span class="text-xs text-[color:var(--nx-muted)]">· Dienstleister, an den der AUFTRAG geht</span>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div>
-                    <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Firma (CRM)</label>
-                    @include('events::partials.crm-company-picker', [
-                        'slot'          => 'recipient',
-                        'available'     => $recipientPicker['company']['available'] ?? false,
-                        'options'       => $recipientPicker['company']['options']   ?? [],
-                        'label'         => $recipientPicker['company']['label']     ?? null,
-                        'url'           => $recipientPicker['company']['url']       ?? null,
-                        'currentId'     => $recipientPicker['company']['currentId'] ?? null,
-                        'fallbackField' => null,
-                        'placeholder'   => '— CRM-Firma wählen —',
-                    ])
-                </div>
-                <div>
-                    <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Ansprechpartner (CRM)</label>
-                    <div wire:key="order-recipient-contact-{{ $activeItem->id }}-{{ md5(json_encode($recipientPicker['contact']['contacts'] ?? [])) }}">
-                        @include('events::partials.crm-contact-picker', [
-                            'slot'          => 'recipient',
-                            'available'     => $recipientPicker['contact']['available']    ?? false,
-                            'contacts'      => $recipientPicker['contact']['contacts']     ?? [],
-                            'currentId'     => $recipientPicker['contact']['currentId']    ?? null,
-                            'currentLabel'  => $recipientPicker['contact']['currentLabel'] ?? null,
-                            'currentUrl'    => $recipientPicker['contact']['currentUrl']   ?? null,
-                            'hasCompany'    => $recipientPicker['contact']['hasCompany']   ?? false,
-                            'fallbackField' => null,
-                            'placeholder'   => '— Kontakt wählen —',
-                        ])
-                    </div>
-                </div>
-                <div>
-                    <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Telefon</label>
-                    <input type="text" value="{{ $activeItem->empfaenger_tel }}"
-                           wire:change="updateItemTel($event.target.value)"
-                           placeholder="— (CRM liefert kein Telefon)"
-                           class="w-full border border-[color:var(--nx-line)] rounded-md px-2 py-1 text-sm bg-[color:var(--nx-surface)]">
-                </div>
-                <div>
-                    <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">E-Mail (Versand)</label>
-                    <input type="email" value="{{ $activeItem->empfaenger_email }}"
-                           wire:change="updateItemEmail($event.target.value)"
-                           placeholder="— nutzt sonst die CRM-Kontakt-Mail"
-                           class="w-full border border-[color:var(--nx-line)] rounded-md px-2 py-1 text-sm bg-[color:var(--nx-surface)]">
-                </div>
-                <div>
-                    <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Bemerkung</label>
-                    <input type="text" value="{{ $activeItem->bemerkung }}"
-                           wire:change="updateItemBemerkung($event.target.value)"
-                           placeholder="Bemerkung auf dem Bestellschein"
-                           class="w-full border border-[color:var(--nx-line)] rounded-md px-2 py-1 text-sm bg-[color:var(--nx-surface)]">
-                </div>
-            </div>
-        </div>
-        @endif
 
-        @include('events::partials.order-positions-editor')
+        <x-events::kachel title="Bestellscheine"
+            :subtitle="$versand->count() . ($versand->count() === 1 ? ' Vorgang' : ' Vorgänge') . ' · ' . $versand->where('relevant', true)->count() . ' mit Bestellschein'">
+            @forelse($versand as $v)
+                @php
+                    $vi = $v['item'];
+                    $offen = $activeItem && $activeItem->id === $vi->id;
+                    $bestellt = $vi->status === 'Bestellt';
+                @endphp
+                <div class="border-b border-[color:var(--nx-line)] px-4 py-3 last:border-0 {{ $offen ? 'bg-[color:var(--nx-accent-soft)]' : '' }}" wire:key="versand-{{ $vi->id }}">
+                    <div class="flex items-start gap-2.5">
+                        <div class="flex min-w-0 flex-1 flex-col gap-1">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="h-2 w-2 shrink-0 rounded-full" style="background: {{ $v['day']->color ?: 'var(--nx-line-strong)' }};"></span>
+                                <span class="text-xs font-bold text-[color:var(--nx-text)]">{{ $vi->typ }}</span>
+                                @if($vi->status)
+                                    <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap {{ $bestellt ? 'bg-[rgba(47,158,68,.12)] text-[color:var(--nx-success)]' : 'bg-[color:var(--nx-bg)] text-[color:var(--nx-muted)]' }}">{{ $vi->status }}</span>
+                                @endif
+                                @if(!$v['relevant'])
+                                    <span class="rounded-full border border-[color:var(--nx-line)] px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap text-[color:var(--nx-muted)]"
+                                          title="Kein externer Dienstleister in den Positionen – es wird kein Bestellschein verschickt">kein Bestellschein</span>
+                                @endif
+                            </div>
+                            <div class="text-xs text-[color:var(--nx-muted)]">
+                                {{ $v['day']->label ?: $v['day']->day_of_week }} · <span class="tabular-nums">{{ $v['day']->datum?->format('d.m.Y') }}</span>
+                            </div>
+                            @if($v['relevant'])
+                                <div class="text-xs text-[color:var(--nx-faint)]">
+                                    an {{ $vi->lieferant ?: 'noch kein Empfänger' }}
+                                    @if($v['email'])
+                                        · <span class="text-[color:var(--nx-muted)]">{{ $v['email'] }}</span>
+                                    @else
+                                        · <span class="text-[color:var(--nx-warning)]">keine E-Mail-Adresse</span>
+                                    @endif
+                                </div>
+                            @endif
+                        </div>
+
+                        <div class="shrink-0 text-right">
+                            <div class="text-[1.05rem] font-bold leading-tight tabular-nums text-[color:var(--nx-text)]">{{ $fmt($vi->einkauf) }} €</div>
+                            <div class="mt-0.5 text-[10px] tabular-nums text-[color:var(--nx-muted)]">{{ $vi->positionen }} {{ (int) $vi->positionen === 1 ? 'Position' : 'Positionen' }}</div>
+                        </div>
+                    </div>
+
+                    <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
+                        <x-nx-button type="button" wire:click="$parent.openOrderItem({{ $vi->id }})">Positionen</x-nx-button>
+                        @if($v['relevant'])
+                            <x-nx-button type="button" wire:click="selectVersand({{ $vi->id }})">
+                                @svg('heroicon-o-user', 'w-3.5 h-3.5')
+                                <span>{{ $offen ? 'Empfänger schließen' : 'Empfänger' }}</span>
+                            </x-nx-button>
+                            <x-nx-button :href="route('events.order-form.pdf', ['event' => $event->slug, 'orderItemId' => $vi->id])" target="_blank" rel="noopener">
+                                @svg('heroicon-o-document-arrow-down', 'w-3.5 h-3.5')
+                                <span>PDF</span>
+                            </x-nx-button>
+                            <x-nx-button variant="primary" type="button" wire:loading.attr="disabled" wire:target="sendOrderFormMail" :disabled="!$v['email']"
+                                x-on:click="await $confirm(`Bestellschein „{{ $vi->typ }}“ als PDF per E-Mail an {{ $v['email'] }} senden?{{ $bestellt ? '\n\nDieser Vorgang steht bereits auf „Bestellt“ – er würde erneut verschickt.' : '' }}`) && $wire.sendOrderFormMail({{ $vi->id }})">
+                                @svg('heroicon-o-paper-airplane', 'w-3.5 h-3.5')
+                                <span>{{ $bestellt ? 'Erneut senden' : 'Per Mail senden' }}</span>
+                            </x-nx-button>
+                        @endif
+                    </div>
+
+                    @if($offen && $v['relevant'])
+                        {{-- Empfaenger des Bestellscheins: Firma und Ansprechpartner aus dem CRM,
+                             Telefon, abweichende E-Mail, Bemerkung --}}
+                        <div class="mt-3 rounded-[6px] border border-[color:var(--nx-line)] bg-[color:var(--nx-surface)] p-3">
+                            <div class="mb-2 text-[10px] font-semibold uppercase tracking-wider text-[color:var(--nx-faint)]">Empfänger · Dienstleister, an den der Auftrag geht</div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div>
+                                <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Firma (CRM)</label>
+                                @include('events::partials.crm-company-picker', [
+                                    'slot'          => 'recipient',
+                                    'available'     => $recipientPicker['company']['available'] ?? false,
+                                    'options'       => $recipientPicker['company']['options']   ?? [],
+                                    'label'         => $recipientPicker['company']['label']     ?? null,
+                                    'url'           => $recipientPicker['company']['url']       ?? null,
+                                    'currentId'     => $recipientPicker['company']['currentId'] ?? null,
+                                    'fallbackField' => null,
+                                    'placeholder'   => '— CRM-Firma wählen —',
+                                ])
+                            </div>
+                            <div>
+                                <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Ansprechpartner (CRM)</label>
+                                <div wire:key="order-recipient-contact-{{ $activeItem->id }}-{{ md5(json_encode($recipientPicker['contact']['contacts'] ?? [])) }}">
+                                    @include('events::partials.crm-contact-picker', [
+                                        'slot'          => 'recipient',
+                                        'available'     => $recipientPicker['contact']['available']    ?? false,
+                                        'contacts'      => $recipientPicker['contact']['contacts']     ?? [],
+                                        'currentId'     => $recipientPicker['contact']['currentId']    ?? null,
+                                        'currentLabel'  => $recipientPicker['contact']['currentLabel'] ?? null,
+                                        'currentUrl'    => $recipientPicker['contact']['currentUrl']   ?? null,
+                                        'hasCompany'    => $recipientPicker['contact']['hasCompany']   ?? false,
+                                        'fallbackField' => null,
+                                        'placeholder'   => '— Kontakt wählen —',
+                                    ])
+                                </div>
+                            </div>
+                            <div>
+                                <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Telefon</label>
+                                <input type="text" value="{{ $activeItem->empfaenger_tel }}"
+                                       wire:change="updateItemTel($event.target.value)"
+                                       placeholder="— (CRM liefert kein Telefon)"
+                                       class="w-full border border-[color:var(--nx-line)] rounded-md px-2 py-1 text-sm bg-[color:var(--nx-surface)]">
+                            </div>
+                            <div>
+                                <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">E-Mail (Versand)</label>
+                                <input type="email" value="{{ $activeItem->empfaenger_email }}"
+                                       wire:change="updateItemEmail($event.target.value)"
+                                       placeholder="— nutzt sonst die CRM-Kontakt-Mail"
+                                       class="w-full border border-[color:var(--nx-line)] rounded-md px-2 py-1 text-sm bg-[color:var(--nx-surface)]">
+                            </div>
+                            <div>
+                                <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Bemerkung</label>
+                                <input type="text" value="{{ $activeItem->bemerkung }}"
+                                       wire:change="updateItemBemerkung($event.target.value)"
+                                       placeholder="Bemerkung auf dem Bestellschein"
+                                       class="w-full border border-[color:var(--nx-line)] rounded-md px-2 py-1 text-sm bg-[color:var(--nx-surface)]">
+                            </div>
+                        </div>
+                        </div>
+                    @endif
+                </div>
+            @empty
+                <div class="px-4 py-10 text-center">
+                    @svg('heroicon-o-paper-airplane', 'w-8 h-8 text-[color:var(--nx-faint)] mx-auto mb-2')
+                    <p class="m-0 text-xs text-[color:var(--nx-muted)]">Noch keine Bestellungen angelegt.</p>
+                </div>
+            @endforelse
+        </x-events::kachel>
 
     @elseif($view === 'day' && $activeDay)
         {{-- ================= Tages-Übersicht ================= --}}

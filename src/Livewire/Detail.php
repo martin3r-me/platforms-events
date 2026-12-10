@@ -211,6 +211,18 @@ class Detail extends Component
         $this->activeTab = 'angebote';
     }
 
+    /**
+     * Bestellscheine: eigene Seite unter Bestellungen - je Vorgang Empfaenger,
+     * PDF und Versand. Mit $itemId ist dieser Vorgang gleich aufgeklappt.
+     */
+    public function openOrderVersand(?int $itemId = null): void
+    {
+        $this->resetPendingOrder();
+        $this->pendingOrderView = 'versand';
+        $this->pendingOrderItemId = $itemId;
+        $this->activeTab = 'bestellungen';
+    }
+
     public function resetOrderView(): void
     {
         $this->resetPendingOrder();
