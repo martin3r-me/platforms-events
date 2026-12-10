@@ -64,14 +64,18 @@
             </svg>
         </button>
     @else
+        {{-- Derselbe Knopf wie in partials/auswahl.blade.php: gleiche Hoehe,
+             gleicher Radius, gleiche Hairline, gleicher Zustand bei Auswahl.
+             Im Ablauf stehen beide nebeneinander (Tag und Raum) - jeder
+             Unterschied faellt dort sofort auf. --}}
         <button type="button" x-ref="trigger" @click="toggle()" @disabled($disabled)
-                class="w-full flex items-center justify-between gap-1 border border-[color:var(--nx-line)] rounded-[6px] px-2.5 py-1.5 text-xs bg-[color:var(--nx-surface)] hover:border-[color:var(--nx-accent)] cursor-pointer {{ $disabled ? 'opacity-60 cursor-not-allowed' : '' }}">
-            <span x-show="val" x-text="currentShort" class="truncate font-mono"></span>
-            <span x-show="!val" class="text-[color:var(--nx-faint)]">{{ $placeholder }}</span>
-            <svg class="w-3 h-3 text-[color:var(--nx-faint)] transition-transform flex-shrink-0" :class="open ? 'rotate-180' : ''"
-                 fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-            </svg>
+                class="flex h-9 w-full items-center justify-between gap-1.5 rounded-md border bg-[color:var(--nx-surface)] px-3 text-xs transition-colors cursor-pointer {{ $disabled ? 'opacity-60 cursor-not-allowed' : '' }}"
+                :class="val
+                    ? 'border-[color:var(--nx-accent)] font-semibold text-[color:var(--nx-text)]'
+                    : 'border-[color:var(--nx-line-strong)] text-[color:var(--nx-muted)] hover:bg-[color:var(--nx-hover)]'">
+            <span x-show="val" x-text="currentShort" class="truncate"></span>
+            <span x-show="!val">{{ $placeholder }}</span>
+            @svg('heroicon-o-chevron-down', 'w-3.5 h-3.5 shrink-0 text-[color:var(--nx-faint)]')
         </button>
     @endif
 
