@@ -135,6 +135,8 @@ class FinalReport extends Component
             'mrData'       => $mrData,
             'schlussNotes' => $schlussNotes,
             'roomsUnique'  => $roomsUnique,
+            // Kundenzufriedenheit kommt aus dem Feedback (Formulare-Modul), nicht mehr von Hand
+            'feedback'     => app(\Platform\Events\Services\FormsBridge::class)->zufriedenheit($event),
             'currentUserId'=> Auth::id(),
             'currentUser'  => Auth::user()?->name,
         ]);

@@ -232,28 +232,60 @@
             <span class="h-4 w-1 shrink-0 rounded-full bg-[color:var(--nx-accent)]"></span>
             <div class="min-w-0">
                 <h3 class="m-0 text-[0.82rem] font-bold leading-tight text-[color:var(--nx-text)]">Nachbewertung</h3>
-                <div class="mt-0.5 text-xs text-[color:var(--nx-muted)]">Einschätzung nach der Veranstaltung</div>
+                <div class="mt-0.5 text-xs text-[color:var(--nx-muted)]">Unsere Einschätzung und die Zufriedenheit des Kunden</div>
             </div>
         </div>
-        <div class="grid grid-cols-1 gap-x-8 gap-y-3 px-4 py-3 md:grid-cols-3">
-            {{-- Dieselbe Auswahl wie ueberall im Modul statt eines nativen <select> --}}
-            @foreach([
-                ['Interne Bewertung',       'internalRating',          $internalRating ?? '',          ['Sehr gut','Gut','Befriedigend','Verbesserungsbedarf','Nicht zufriedenstellend']],
-                ['Kundenzufriedenheit',     'customerSatisfaction',    $customerSatisfaction ?? '',    ['Sehr zufrieden','Zufrieden','Neutral','Unzufrieden','Sehr unzufrieden']],
-                ['Folgebuchung empfohlen',  'rebookingRecommendation', $rebookingRecommendation ?? '', ['Ja, unbedingt','Ja, mit Anmerkungen','Neutral','Eher nicht','Nein']],
-            ] as [$titel, $feld, $wert, $optionen])
-                <div class="min-w-0">
-                    <div class="{{ $lb }} mb-1">{{ $titel }}</div>
-                    @include('events::partials.auswahl', [
-                        'model'   => $feld,
-                        'label'   => '— bitte wählen —',
-                        'options' => $optionen,
-                        'aktiv'   => (string) $wert,
-                        'voll'    => true,
-                        'klein'   => true,
-                    ])
-                </div>
-            @endforeach
+        @php
+            $auswahlFeld = fn (string $feld, string $wert, array $optionen) => [
+                'model' => $feld, 'label' => '— bitte wählen —', 'options' => $optionen,
+                'aktiv' => $wert, 'voll' => true, 'klein' => true,
+            ];
+            $fmtWert = fn ($v) => rtrim(rtrim(number_format((float) $v, 1, ',', ''), '0'), ',');
+            $fbWerte = $feedback['werte'] ?? [];
+        @endphp
+        <div class="grid grid-cols-1 gap-x-8 gap-y-4 px-4 py-3 md:grid-cols-3">
+            {{-- Unsere Sicht: von Hand --}}
+            <div class="min-w-0">
+                <div class="{{ $lb }} mb-1">Interne Bewertung</div>
+                @include('events::partials.auswahl', $auswahlFeld('internalRating', (string) ($internalRating ?? ''),
+                    ['Sehr gut','Gut','Befriedigend','Verbesserungsbedarf','Nicht zufriedenstellend']))
+                <div class="mt-1 text-xs text-[color:var(--nx-faint)]">Wie lief die Veranstaltung aus unserer Sicht?</div>
+            </div>
+
+            {{-- Sicht des Kunden: kommt aus dem Feedback, wird hier nicht mehr von Hand gesetzt --}}
+            <div class="min-w-0">
+                <div class="{{ $lb }} mb-1">Kundenzufriedenheit</div>
+                @forelse($fbWerte as $w)
+                    <div class="{{ $loop->first ? '' : 'mt-2' }}">
+                        <div class="text-[1.05rem] font-bold leading-tight tabular-nums text-[color:var(--nx-text)]">
+                            @if($w['nps'] !== null)
+                                NPS {{ $w['nps'] }}
+                            @else
+                                {{ $fmtWert($w['avg']) }}@if($w['max'])<span class="text-xs font-medium text-[color:var(--nx-muted)]"> / {{ $w['max'] }}</span>@endif
+                            @endif
+                        </div>
+                        <div class="mt-0.5 truncate text-xs text-[color:var(--nx-muted)]" title="{{ $w['erhebung'] }} · {{ $w['label'] }}">
+                            {{ $w['label'] }} · {{ $w['teilnahmen'] }} {{ $w['teilnahmen'] === 1 ? 'Teilnahme' : 'Teilnahmen' }}
+                        </div>
+                    </div>
+                @empty
+                    <div class="flex h-7 items-center text-xs text-[color:var(--nx-muted)]">
+                        {{ ($feedback['teilnahmen'] ?? 0) > 0 ? 'Feedback ohne Bewertungsfrage' : 'Noch kein Feedback eingegangen' }}
+                    </div>
+                    @if(($customerSatisfaction ?? '') !== '')
+                        <div class="text-xs text-[color:var(--nx-muted)]">Früher von Hand eingetragen: {{ $customerSatisfaction }}</div>
+                    @endif
+                @endforelse
+                <div class="mt-1 text-xs text-[color:var(--nx-faint)]">Kommt aus dem Feedback der Veranstaltung.</div>
+            </div>
+
+            {{-- Unsere Empfehlung: von Hand --}}
+            <div class="min-w-0">
+                <div class="{{ $lb }} mb-1">Folgebuchung empfohlen</div>
+                @include('events::partials.auswahl', $auswahlFeld('rebookingRecommendation', (string) ($rebookingRecommendation ?? ''),
+                    ['Ja, unbedingt','Ja, mit Anmerkungen','Neutral','Eher nicht','Nein']))
+                <div class="mt-1 text-xs text-[color:var(--nx-faint)]">Unsere Empfehlung: Sollten wir diesen Kunden wieder annehmen?</div>
+            </div>
         </div>
     </x-nx-panel>
 

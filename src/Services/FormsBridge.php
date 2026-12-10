@@ -114,6 +114,27 @@ class FormsBridge
     }
 
     /**
+     * Kundenzufriedenheit aus dem Feedback: je Erhebung mit Teilnahmen die
+     * erste Bewertungsfrage (das ist die Kennzahl, die auch das
+     * Formulare-Modul oben anzeigt, z. B. „Gesamtbewertung").
+     *
+     * @return array{teilnahmen: int, werte: array<int, array{erhebung: string, label: string, avg: float, max: ?int, nps: ?int, teilnahmen: int}>}
+     */
+    public function zufriedenheit(Event $event): array
+    {
+        $werte = [];
+        $teilnahmen = 0;
+        foreach ($this->forEvent($event) as $intake) {
+            $teilnahmen += $intake['total'];
+            if ($intake['total'] > 0 && !empty($intake['ratings'])) {
+                $werte[] = ['erhebung' => $intake['name'], 'teilnahmen' => $intake['total']] + $intake['ratings'][0];
+            }
+        }
+
+        return ['teilnahmen' => $teilnahmen, 'werte' => $werte];
+    }
+
+    /**
      * Legt eine Erhebung zum Event an, erzeugt den oeffentlichen Link und
      * veroeffentlicht sie. Liefert die ID oder null (Modul fehlt / Vorlage
      * gehoert nicht zum Team).
