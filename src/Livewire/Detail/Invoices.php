@@ -204,6 +204,17 @@ class Invoices extends Component
             'Rechnung :nr in easybill storniert');
     }
 
+    /** Entwurf in easybill und hier loeschen (nur solange er dort noch Entwurf ist). */
+    public function entwurfLoeschen(int $invoiceId): void
+    {
+        $this->easybill($invoiceId, fn (EasybillBridge $bridge, Invoice $invoice) => $bridge->entwurfLoeschen($invoice, Auth::user()),
+            'Entwurf in easybill und hier gelöscht');
+
+        if (!Invoice::where('event_id', $this->eventId)->where('id', $this->activeInvoiceId)->exists()) {
+            $this->activeInvoiceId = Invoice::where('event_id', $this->eventId)->latest('id')->value('id');
+        }
+    }
+
     public function standHolen(int $invoiceId): void
     {
         $this->easybill($invoiceId, fn (EasybillBridge $bridge, Invoice $invoice) => $bridge->standHolen($invoice, Auth::user()),

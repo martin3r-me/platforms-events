@@ -127,6 +127,42 @@ class EasybillBridge
         $this->anwenden($invoice, $doc);
     }
 
+    /**
+     * Entwurf loeschen - in easybill und hier. Geht nur, solange der Beleg
+     * dort wirklich noch Entwurf ist: vor dem Loeschen wird der Stand frisch
+     * geholt, denn der Beleg kann in easybill inzwischen abgeschlossen sein.
+     * Ein abgeschlossener Beleg laesst sich nicht loeschen, nur stornieren.
+     */
+    public function entwurfLoeschen(Invoice $invoice, $user): void
+    {
+        if ($invoice->easybill_state !== 'draft') {
+            throw new \RuntimeException('Nur ein Entwurf kann gelöscht werden. Ein abgeschlossener Beleg lässt sich nur stornieren.');
+        }
+        $id = $this->belegId($invoice);
+        $api = $this->api($invoice);
+
+        try {
+            $doc = $api->getDocument($user, $id);
+        } catch (\Throwable $e) {
+            if ((int) $e->getCode() !== 404) {
+                throw $e;
+            }
+            $doc = null; // in easybill schon weg: dann nur noch hier aufraeumen
+        }
+
+        if ($doc !== null) {
+            if (!($doc['is_draft'] ?? false)) {
+                $this->anwenden($invoice, $doc);
+                throw new \RuntimeException('Der Beleg ist in easybill inzwischen abgeschlossen'
+                    . (!empty($doc['number']) ? ' (Nr. ' . $doc['number'] . ')' : '')
+                    . ' und kann nicht mehr gelöscht werden. Der Stand wurde aktualisiert.');
+            }
+            $api->deleteDocument($user, $id);
+        }
+
+        $invoice->delete();
+    }
+
     /** Beleg per E-Mail ueber easybill versenden. Ohne $empfaenger nimmt easybill die Adresse des Kunden. */
     public function versenden(Invoice $invoice, $user, ?string $empfaenger = null): void
     {

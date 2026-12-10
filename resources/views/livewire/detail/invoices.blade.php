@@ -211,6 +211,11 @@
                             <x-nx-button variant="primary" wire:loading.attr="disabled" wire:target="versenden"
                                 x-on:click="await $confirm(`Rechnung {{ $inv->anzeigeNummer() }} jetzt per E-Mail über easybill versenden?`) && $wire.versenden({{ $inv->id }})">Versenden</x-nx-button>
                         @endif
+                        @if($zustand === 'draft')
+                            {{-- Ein Entwurf laesst sich noch loeschen - dann auch in easybill --}}
+                            <x-nx-button variant="danger" class="ml-auto" wire:loading.attr="disabled" wire:target="entwurfLoeschen"
+                                x-on:click="await $confirm(`Entwurf wirklich löschen?\n\nEr wird auch in easybill gelöscht. Das lässt sich nicht rückgängig machen.`) && $wire.entwurfLoeschen({{ $inv->id }})">Löschen</x-nx-button>
+                        @endif
                         @if($zustand === 'done' && $inv->type !== 'storno')
                             <x-nx-button variant="danger" class="ml-auto" wire:loading.attr="disabled" wire:target="stornieren"
                                 x-on:click="await $confirm(`Rechnung {{ $inv->anzeigeNummer() }} wirklich stornieren? easybill erzeugt einen Stornobeleg. Das lässt sich nicht rückgängig machen.`) && $wire.stornieren({{ $inv->id }})">Stornieren</x-nx-button>
