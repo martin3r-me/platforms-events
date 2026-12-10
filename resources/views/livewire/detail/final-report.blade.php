@@ -1,4 +1,4 @@
-<div class="space-y-3 max-w-[960px]">
+<div class="space-y-4 max-w-[960px]">
     @php
         $fmtEur = fn($v) => number_format((float)$v, 2, ',', '.') . ' €';
         $initials = function ($name) {
@@ -25,292 +25,290 @@
         ];
         $invStatusBadge = [
             'paid'     => ['label' => 'bezahlt',    'cls' => 'bg-[rgba(47,158,68,.12)] text-[color:var(--nx-success)]'],
-            'sent'     => ['label' => 'versendet',  'cls' => 'bg-[rgba(25,113,194,.12)] text-[color:var(--nx-info)]'],
+            // 'sent' heisst seit easybill: abgeschlossen und offen
+            'sent'     => ['label' => 'offen',      'cls' => 'bg-[rgba(25,113,194,.12)] text-[color:var(--nx-info)]'],
             'draft'    => ['label' => 'Entwurf',    'cls' => 'bg-[color:var(--nx-bg)] text-[color:var(--nx-muted)]'],
             'overdue'  => ['label' => 'überfällig', 'cls' => 'bg-[rgba(224,49,49,.12)] text-[color:var(--nx-danger)]'],
             'cancelled'=> ['label' => 'storniert',  'cls' => 'bg-[color:var(--nx-bg)] text-[color:var(--nx-faint)]'],
         ];
+        // Bausteine, die in jeder Kachel gleich sind
+        $lb   = 'text-[10px] font-semibold uppercase tracking-wider text-[color:var(--nx-faint)]';
+        $th   = 'py-1.5 text-xs font-bold text-[color:var(--nx-muted)]';
+        $pill = 'rounded-full px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap';
     @endphp
 
-    {{-- Header + PDF --}}
-    <div class="flex items-center justify-between mb-4">
-        <div>
-            <p class="text-[1rem] font-bold text-[color:var(--nx-text)]">Schlussbericht</p>
-            <p class="text-xs text-[color:var(--nx-muted)]">Veranstaltung {{ $event->event_number }} · Stand {{ now()->format('d.m.Y') }}</p>
-        </div>
-        <a href="{{ route('events.final-report.pdf', ['event' => $event->slug]) }}" target="_blank"
-           class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-[color:var(--nx-accent)] hover:bg-[color:var(--nx-accent-hover)] text-[color:var(--nx-on-accent)] border-0 text-xs font-semibold">
-            @svg('heroicon-o-printer', 'w-3.5 h-3.5')
-            Drucken / PDF
-        </a>
-    </div>
+    {{-- Jeder Abschnitt ist eine Kachel wie Rechnungen, Raeume und Kalkulation:
+         Kopfzeile mit Akzentbalken und Unterzeile, darunter der Inhalt mit
+         Hairlines statt Karten in der Karte. --}}
 
-    {{-- 1. Eckdaten --}}
-    <div class="bg-[color:var(--nx-bg)] border border-[color:var(--nx-line)] rounded-lg overflow-hidden">
-        <div class="flex items-center gap-2 px-3.5 py-2.5 border-b border-[color:var(--nx-line)] bg-[color:var(--nx-surface)]">
-            <div class="w-[3px] h-3.5 bg-[color:var(--nx-accent)] rounded-sm flex-shrink-0"></div>
-            <span class="text-sm font-bold text-[color:var(--nx-text)]">Eckdaten der Veranstaltung</span>
+    {{-- 1. Schlussbericht / Eckdaten --}}
+    <x-nx-panel>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-2.5 border-b border-[color:var(--nx-line)] px-4 py-3 md:flex-nowrap">
+            <span class="h-4 w-1 shrink-0 rounded-full bg-[color:var(--nx-accent)]"></span>
+            <div class="min-w-0 flex-1">
+                <h3 class="m-0 text-[0.82rem] font-bold leading-tight text-[color:var(--nx-text)]">Schlussbericht</h3>
+                <div class="mt-0.5 truncate text-xs text-[color:var(--nx-muted)]">
+                    Veranstaltung <span class="tabular-nums">{{ $event->event_number }}</span> · Stand <span class="tabular-nums">{{ now()->format('d.m.Y') }}</span>
+                </div>
+            </div>
+            <x-nx-button class="shrink-0" variant="primary" :href="route('events.final-report.pdf', ['event' => $event->slug])" target="_blank" rel="noopener">
+                @svg('heroicon-o-printer', 'w-3.5 h-3.5')
+                <span>Drucken / PDF</span>
+            </x-nx-button>
         </div>
-        <div class="p-3.5 grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="grid grid-cols-1 gap-x-8 gap-y-3 px-4 py-3 md:grid-cols-3">
             @foreach([
                 ['label' => 'Veranstaltungsname',       'value' => $event->name ?: '—'],
-                ['label' => 'Zeitraum',                 'value' => ($event->start_date?->format('d.m.Y') ?? '—') . ($event->end_date ? ' – '.$event->end_date->format('d.m.Y') : '')],
-                ['label' => 'Projektnummer',            'value' => $event->event_number, 'mono' => true],
+                ['label' => 'Zeitraum',                 'value' => ($event->start_date?->format('d.m.Y') ?? '—') . ($event->end_date ? ' – '.$event->end_date->format('d.m.Y') : ''), 'num' => true],
+                ['label' => 'Projektnummer',            'value' => $event->event_number, 'num' => true],
                 ['label' => 'Auftraggeber',             'value' => $event->customer ?: '—'],
                 ['label' => 'Projektverantwortliche/r', 'value' => $event->responsible ?: '—'],
                 ['label' => 'Location',                 'value' => $event->location ?: '—'],
                 ['label' => 'Anlass',                   'value' => $event->event_type ?: '—'],
-                ['label' => 'Kostenstelle / Kostenträger', 'value' => ($event->cost_center ?: '—') . ' / ' . ($event->cost_carrier ?: '—'), 'mono' => true],
+                ['label' => 'Kostenstelle / Kostenträger', 'value' => ($event->cost_center ?: '—') . ' / ' . ($event->cost_carrier ?: '—'), 'num' => true],
             ] as $row)
-                <div>
-                    <p class="text-xs font-semibold text-[color:var(--nx-muted)] uppercase tracking-wider mb-1">{{ $row['label'] }}</p>
-                    <p class="text-sm text-[color:var(--nx-text)] m-0 {{ ($row['mono'] ?? false) ? 'font-mono' : '' }}">{{ $row['value'] }}</p>
+                <div class="min-w-0">
+                    <div class="{{ $lb }}">{{ $row['label'] }}</div>
+                    <div class="mt-0.5 text-xs text-[color:var(--nx-text)] {{ ($row['num'] ?? false) ? 'tabular-nums' : '' }}">{{ $row['value'] }}</div>
                 </div>
             @endforeach
             <div>
-                <p class="text-xs font-semibold text-[color:var(--nx-muted)] uppercase tracking-wider mb-1">Status</p>
-                <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-[rgba(47,158,68,.12)] text-[color:var(--nx-success)] border border-[rgba(47,158,68,.3)]">{{ $event->status ?: '—' }}</span>
+                <div class="{{ $lb }}">Status</div>
+                <div class="mt-1"><span class="{{ $pill }} bg-[rgba(47,158,68,.12)] text-[color:var(--nx-success)]">{{ $event->status ?: '—' }}</span></div>
             </div>
         </div>
-    </div>
+    </x-nx-panel>
 
     {{-- 2. Teilnehmer & Räume --}}
-    <div class="bg-[color:var(--nx-bg)] border border-[color:var(--nx-line)] rounded-lg overflow-hidden">
-        <div class="flex items-center gap-2 px-3.5 py-2.5 border-b border-[color:var(--nx-line)] bg-[color:var(--nx-surface)]">
-            <div class="w-[3px] h-3.5 bg-[color:var(--nx-accent)] rounded-sm flex-shrink-0"></div>
-            <span class="text-sm font-bold text-[color:var(--nx-text)]">Teilnehmer & Räume</span>
-        </div>
-        <div class="p-3.5">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3.5">
-                <div class="bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-md px-3 py-2.5 text-center">
-                    <p class="text-[1.4rem] font-bold text-[color:var(--nx-text)] m-0 leading-none">{{ $roomsUnique }}</p>
-                    <p class="text-xs text-[color:var(--nx-muted)] mt-1 font-medium">Räume belegt</p>
-                </div>
-                <div class="bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-md px-3 py-2.5 text-center">
-                    <p class="text-[1.4rem] font-bold text-[color:var(--nx-text)] m-0 leading-none">{{ $event->days->count() }}</p>
-                    <p class="text-xs text-[color:var(--nx-muted)] mt-1 font-medium">Veranstaltungstage</p>
-                </div>
-                <div class="bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-md px-3 py-2.5 text-center">
-                    <p class="text-[1.4rem] font-bold text-[color:var(--nx-text)] m-0 leading-none">{{ $event->bookings->count() }}</p>
-                    <p class="text-xs text-[color:var(--nx-muted)] mt-1 font-medium">Raumbuchungen</p>
+    <x-nx-panel>
+        <div class="flex items-center gap-3 border-b border-[color:var(--nx-line)] px-4 py-3">
+            <span class="h-4 w-1 shrink-0 rounded-full bg-[color:var(--nx-accent)]"></span>
+            <div class="min-w-0">
+                <h3 class="m-0 text-[0.82rem] font-bold leading-tight text-[color:var(--nx-text)]">Teilnehmer & Räume</h3>
+                <div class="mt-0.5 text-xs text-[color:var(--nx-muted)]">
+                    {{ $event->bookings->count() }} {{ $event->bookings->count() === 1 ? 'Raumbuchung' : 'Raumbuchungen' }}
                 </div>
             </div>
-
-            @if($event->bookings->isNotEmpty())
-                <table class="w-full border-collapse text-sm">
-                    <thead>
-                        <tr class="border-b border-[color:var(--nx-line)] text-xs uppercase text-[color:var(--nx-muted)]">
-                            <th class="text-left py-1.5 px-2">Datum</th>
-                            <th class="text-left py-1.5 px-2">Raum</th>
-                            <th class="text-left py-1.5 px-2">Bestuhlung</th>
-                            <th class="text-left py-1.5 px-2">Beginn</th>
-                            <th class="text-left py-1.5 px-2">Ende</th>
-                            <th class="text-right py-1.5 px-2">Pers.</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @php
-                            $byDate = $event->bookings->groupBy(fn($b) => $b->datum);
-                        @endphp
-                        @foreach($byDate as $datum => $rows)
-                            @foreach($rows as $i => $b)
-                                <tr class="border-b border-[color:var(--nx-line)]">
-                                    <td class="py-1.5 px-2 font-semibold text-[color:var(--nx-text)]">{{ $i === 0 ? $datum : '' }}</td>
-                                    <td class="py-1.5 px-2"><span class="text-xs font-mono font-bold px-1.5 py-0.5 rounded bg-[color:var(--nx-bg)] text-[color:var(--nx-text)]">{{ $b->location?->kuerzel ?: $b->raum }}</span></td>
-                                    <td class="py-1.5 px-2">{{ $b->bestuhlung ?: '—' }}</td>
-                                    <td class="py-1.5 px-2">{{ $b->start_time ?: '—' }}</td>
-                                    <td class="py-1.5 px-2">{{ $b->end_time ?: '—' }}</td>
-                                    <td class="py-1.5 px-2 text-right font-mono">{{ $b->pers ?: '—' }}</td>
-                                </tr>
-                            @endforeach
-                        @endforeach
-                    </tbody>
-                </table>
-            @endif
         </div>
-    </div>
+        <div class="flex flex-wrap gap-x-10 gap-y-2 px-4 py-3 {{ $event->bookings->isNotEmpty() ? 'border-b border-[color:var(--nx-line)]' : '' }}">
+            @foreach([['Räume belegt', $roomsUnique], ['Veranstaltungstage', $event->days->count()], ['Raumbuchungen', $event->bookings->count()]] as [$titel, $wert])
+                <div>
+                    <div class="{{ $lb }}">{{ $titel }}</div>
+                    <div class="mt-0.5 text-[1.05rem] font-bold leading-tight tabular-nums text-[color:var(--nx-text)]">{{ $wert }}</div>
+                </div>
+            @endforeach
+        </div>
+
+        @if($event->bookings->isNotEmpty())
+            <table class="w-full border-collapse">
+                <thead>
+                    <tr class="border-b border-[color:var(--nx-line)] bg-[color:var(--nx-bg)]">
+                        <th class="{{ $th }} px-4 text-left">Datum</th>
+                        <th class="{{ $th }} px-2 text-left">Raum</th>
+                        <th class="{{ $th }} px-2 text-left">Bestuhlung</th>
+                        <th class="{{ $th }} px-2 text-left">Beginn</th>
+                        <th class="{{ $th }} px-2 text-left">Ende</th>
+                        <th class="{{ $th }} px-4 text-right">Pers.</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @php
+                        $byDate = $event->bookings->groupBy(fn($b) => $b->datum);
+                    @endphp
+                    @foreach($byDate as $datum => $rows)
+                        @foreach($rows as $i => $b)
+                            <tr class="border-b border-[color:var(--nx-line)] last:border-0">
+                                <td class="px-4 py-1.5 text-xs font-semibold tabular-nums text-[color:var(--nx-text)]">{{ $i === 0 ? $datum : '' }}</td>
+                                <td class="px-2 py-1.5 text-xs font-semibold text-[color:var(--nx-text)]">{{ $b->location?->kuerzel ?: $b->raum }}</td>
+                                <td class="px-2 py-1.5 text-xs text-[color:var(--nx-muted)]">{{ $b->bestuhlung ?: '—' }}</td>
+                                <td class="px-2 py-1.5 text-xs tabular-nums text-[color:var(--nx-muted)]">{{ $b->start_time ?: '—' }}</td>
+                                <td class="px-2 py-1.5 text-xs tabular-nums text-[color:var(--nx-muted)]">{{ $b->end_time ?: '—' }}</td>
+                                <td class="px-4 py-1.5 text-right text-xs tabular-nums text-[color:var(--nx-text)]">{{ $b->pers ?: '—' }}</td>
+                            </tr>
+                        @endforeach
+                    @endforeach
+                </tbody>
+            </table>
+        @endif
+    </x-nx-panel>
 
     {{-- 3. Umsatz & Finanzen --}}
-    <div class="bg-[color:var(--nx-bg)] border border-[color:var(--nx-line)] rounded-lg overflow-hidden">
-        <div class="flex items-center gap-2 px-3.5 py-2.5 border-b border-[color:var(--nx-line)] bg-[color:var(--nx-surface)]">
-            <div class="w-[3px] h-3.5 bg-[color:var(--nx-success)] rounded-sm flex-shrink-0"></div>
-            <span class="text-sm font-bold text-[color:var(--nx-text)]">Umsatz & Finanzen</span>
-        </div>
-        <div class="p-3.5 grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div class="md:pr-5 md:border-r border-[color:var(--nx-line)]">
-                <p class="text-xs font-semibold text-[color:var(--nx-muted)] uppercase tracking-wider mb-2">Umsatzübersicht nach Angebot</p>
-                <table class="w-full border-collapse">
-                    @foreach($quotes as $q)
-                        <tr class="border-b border-[color:var(--nx-line)]">
-                            <td class="py-1.5 text-sm text-[color:var(--nx-muted)]">{{ $q->title ?? ('Angebot #'.$q->id) }}</td>
-                            <td class="py-1.5 text-sm font-semibold text-[color:var(--nx-text)] text-right font-mono">{{ $fmtEur($quoteSums[$q->id] ?? 0) }}</td>
-                        </tr>
-                    @endforeach
-                    <tr class="bg-[rgba(47,158,68,.12)]">
-                        <td class="py-2 px-1.5 text-sm font-bold text-[color:var(--nx-success)]">Gesamtumsatz</td>
-                        <td class="py-2 px-1.5 text-sm font-bold text-[color:var(--nx-success)] text-right font-mono">{{ $fmtEur($totalRevenue) }}</td>
-                    </tr>
-                </table>
+    <x-nx-panel>
+        <div class="flex items-center gap-3 border-b border-[color:var(--nx-line)] px-4 py-3">
+            <span class="h-4 w-1 shrink-0 rounded-full bg-[color:var(--nx-accent)]"></span>
+            <div class="min-w-0 flex-1">
+                <h3 class="m-0 text-[0.82rem] font-bold leading-tight text-[color:var(--nx-text)]">Umsatz & Finanzen</h3>
+                <div class="mt-0.5 text-xs text-[color:var(--nx-muted)]">
+                    {{ $invoices->count() }} {{ $invoices->count() === 1 ? 'Beleg' : 'Belege' }}
+                </div>
             </div>
-            <div class="md:pl-0">
-                <p class="text-xs font-semibold text-[color:var(--nx-muted)] uppercase tracking-wider mb-2">Rechnungsstatus</p>
-                <div class="flex flex-col gap-1.5">
-                    @forelse($invoices as $inv)
-                        @php $s = $invStatusBadge[$inv->status] ?? ['label' => $inv->status, 'cls' => 'bg-[color:var(--nx-bg)] text-[color:var(--nx-muted)]']; @endphp
-                        <div class="flex items-center justify-between px-2.5 py-2 bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-md">
-                            <div>
-                                <p class="text-sm font-semibold text-[color:var(--nx-text)] m-0">{{ $invTypeLabel[$inv->type] ?? $inv->type }}</p>
-                                <p class="text-xs text-[color:var(--nx-muted)] m-0 font-mono">{{ $inv->invoice_number }}</p>
-                            </div>
-                            <div class="text-right">
-                                <p class="text-sm font-semibold text-[color:var(--nx-text)] m-0 font-mono">{{ $fmtEur($inv->brutto) }}</p>
-                                <span class="text-xs font-bold px-1.5 py-0.5 rounded-full {{ $s['cls'] }}">{{ $s['label'] }}</span>
-                            </div>
+            <div class="shrink-0 text-right">
+                <div class="text-[1.05rem] font-bold leading-tight tabular-nums text-[color:var(--nx-text)]">{{ $fmtEur($totalRevenue) }}</div>
+                <div class="mt-0.5 text-[10px] text-[color:var(--nx-muted)]">Gesamtumsatz</div>
+            </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2">
+            <div class="border-b border-[color:var(--nx-line)] px-4 py-3 md:border-b-0 md:border-r">
+                <div class="{{ $lb }} mb-1.5">Umsatzübersicht nach Angebot</div>
+                @forelse($quotes as $q)
+                    <div class="flex items-center justify-between gap-3 border-b border-[color:var(--nx-line)] py-1.5 text-xs last:border-0">
+                        <span class="truncate text-[color:var(--nx-muted)]">{{ $q->title ?? ('Angebot #'.$q->id) }}</span>
+                        <span class="shrink-0 font-semibold tabular-nums text-[color:var(--nx-text)]">{{ $fmtEur($quoteSums[$q->id] ?? 0) }}</span>
+                    </div>
+                @empty
+                    <p class="m-0 py-1.5 text-xs text-[color:var(--nx-faint)]">Keine Angebote vorhanden</p>
+                @endforelse
+            </div>
+            <div class="px-4 py-3">
+                <div class="{{ $lb }} mb-1.5">Rechnungsstatus</div>
+                @forelse($invoices as $inv)
+                    @php $s = $invStatusBadge[$inv->status] ?? ['label' => $inv->status, 'cls' => 'bg-[color:var(--nx-bg)] text-[color:var(--nx-muted)]']; @endphp
+                    <div class="flex items-center justify-between gap-3 border-b border-[color:var(--nx-line)] py-1.5 text-xs">
+                        <div class="flex min-w-0 flex-wrap items-center gap-1.5">
+                            <span class="{{ $pill }} {{ $s['cls'] }}">{{ $s['label'] }}</span>
+                            <span class="font-semibold text-[color:var(--nx-text)]">{{ $invTypeLabel[$inv->type] ?? $inv->type }}</span>
+                            <span class="tabular-nums text-[color:var(--nx-muted)]">{{ $inv->invoice_number ?: 'Entwurf' }}</span>
                         </div>
-                    @empty
-                        <p class="text-xs text-[color:var(--nx-faint)] text-center py-3">Keine Rechnungen vorhanden</p>
-                    @endforelse
-                    <div class="flex items-center justify-between px-2.5 py-2 bg-[rgba(25,113,194,.12)] border border-[rgba(25,113,194,.25)] rounded-md mt-1">
-                        <p class="text-sm font-bold text-[color:var(--nx-info)] m-0">Bereits bezahlt</p>
-                        <p class="text-sm font-bold text-[color:var(--nx-info)] m-0 font-mono">{{ $fmtEur($paid) }}</p>
+                        <span class="shrink-0 font-semibold tabular-nums text-[color:var(--nx-text)]">{{ $fmtEur($inv->brutto) }}</span>
                     </div>
-                    <div class="flex items-center justify-between px-2.5 py-2 bg-[rgba(224,49,49,.12)] border border-[rgba(224,49,49,.3)] rounded-md">
-                        <p class="text-sm font-bold text-[color:var(--nx-danger)] m-0">Offener Restbetrag</p>
-                        <p class="text-sm font-bold text-[color:var(--nx-danger)] m-0 font-mono">{{ $fmtEur($open) }}</p>
-                    </div>
+                @empty
+                    <p class="m-0 border-b border-[color:var(--nx-line)] py-1.5 text-xs text-[color:var(--nx-faint)]">Keine Rechnungen vorhanden</p>
+                @endforelse
+                <div class="flex items-center justify-between gap-3 py-1.5 text-xs">
+                    <span class="text-[color:var(--nx-muted)]">Bereits bezahlt</span>
+                    <span class="font-semibold tabular-nums text-[color:var(--nx-success)]">{{ $fmtEur($paid) }}</span>
+                </div>
+                <div class="flex items-center justify-between gap-3 text-xs">
+                    <span class="font-semibold text-[color:var(--nx-text)]">Offener Restbetrag</span>
+                    <span class="font-bold tabular-nums {{ (float) $open > 0 ? 'text-[color:var(--nx-danger)]' : 'text-[color:var(--nx-text)]' }}">{{ $fmtEur($open) }}</span>
                 </div>
             </div>
         </div>
-    </div>
+    </x-nx-panel>
 
     {{-- 4. Management Report Status --}}
-    <div class="bg-[color:var(--nx-bg)] border border-[color:var(--nx-line)] rounded-lg overflow-hidden">
-        <div class="flex items-center gap-2 px-3.5 py-2.5 border-b border-[color:var(--nx-line)] bg-[color:var(--nx-surface)]">
-            <div class="w-[3px] h-3.5 bg-[color:var(--nx-warning)] rounded-sm flex-shrink-0"></div>
-            <span class="text-sm font-bold text-[color:var(--nx-text)]">Management Report Status</span>
-        </div>
-        <div class="p-3.5">
-            @if($mrConfigs->isEmpty())
-                <p class="text-xs text-[color:var(--nx-muted)] italic">Noch keine Report-Felder konfiguriert.</p>
-            @else
-                <div class="grid gap-1.5" style="grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));">
-                    @foreach($mrConfigs as $cfg)
-                        @php
-                            $options = is_array($cfg->options) ? $cfg->options : [];
-                            $val = $mrData[(string)$cfg->id] ?? ($options[0]['label'] ?? '—');
-                            $matching = collect($options)->firstWhere('label', $val);
-                            $color = $matching['color'] ?? 'gray';
-                            $cls = match ($color) {
-                                'red'    => 'bg-[rgba(224,49,49,.12)] text-[color:var(--nx-danger)]',
-                                'yellow' => 'bg-[rgba(232,89,12,.12)] text-[color:var(--nx-warning)]',
-                                'green'  => 'bg-[rgba(47,158,68,.12)] text-[color:var(--nx-success)]',
-                                default  => 'bg-[color:var(--nx-bg)] text-[color:var(--nx-muted)]',
-                            };
-                        @endphp
-                        <div class="bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-md px-2.5 py-1.5">
-                            <p class="text-xs font-semibold text-[color:var(--nx-muted)] m-0 mb-0.5">{{ $cfg->label }}</p>
-                            <span class="text-xs font-bold px-1.5 py-0.5 rounded-full {{ $cls }}">{{ $val }}</span>
-                        </div>
-                    @endforeach
+    <x-nx-panel>
+        <div class="flex items-center gap-3 border-b border-[color:var(--nx-line)] px-4 py-3">
+            <span class="h-4 w-1 shrink-0 rounded-full bg-[color:var(--nx-accent)]"></span>
+            <div class="min-w-0">
+                <h3 class="m-0 text-[0.82rem] font-bold leading-tight text-[color:var(--nx-text)]">Management Report Status</h3>
+                <div class="mt-0.5 text-xs text-[color:var(--nx-muted)]">
+                    {{ $mrConfigs->count() }} {{ $mrConfigs->count() === 1 ? 'Feld' : 'Felder' }}
                 </div>
-            @endif
+            </div>
         </div>
-    </div>
+        @if($mrConfigs->isEmpty())
+            <div class="px-4 py-10 text-center">
+                @svg('heroicon-o-clipboard-document-check', 'w-8 h-8 text-[color:var(--nx-faint)] mx-auto mb-2')
+                <p class="m-0 text-xs text-[color:var(--nx-muted)]">Noch keine Report-Felder konfiguriert.</p>
+            </div>
+        @else
+            <div class="grid gap-x-8 gap-y-3 px-4 py-3" style="grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));">
+                @foreach($mrConfigs as $cfg)
+                    @php
+                        $options = is_array($cfg->options) ? $cfg->options : [];
+                        $val = $mrData[(string)$cfg->id] ?? ($options[0]['label'] ?? '—');
+                        $matching = collect($options)->firstWhere('label', $val);
+                        $color = $matching['color'] ?? 'gray';
+                        $cls = match ($color) {
+                            'red'    => 'bg-[rgba(224,49,49,.12)] text-[color:var(--nx-danger)]',
+                            'yellow' => 'bg-[rgba(232,89,12,.12)] text-[color:var(--nx-warning)]',
+                            'green'  => 'bg-[rgba(47,158,68,.12)] text-[color:var(--nx-success)]',
+                            default  => 'bg-[color:var(--nx-bg)] text-[color:var(--nx-muted)]',
+                        };
+                    @endphp
+                    <div class="min-w-0">
+                        <div class="{{ $lb }} truncate" title="{{ $cfg->label }}">{{ $cfg->label }}</div>
+                        <div class="mt-1"><span class="{{ $pill }} {{ $cls }}">{{ $val }}</span></div>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+    </x-nx-panel>
 
     {{-- 5. Nachbewertung --}}
-    <div class="bg-[color:var(--nx-bg)] border border-[color:var(--nx-line)] rounded-lg overflow-hidden">
-        <div class="flex items-center gap-2 px-3.5 py-2.5 border-b border-[color:var(--nx-line)] bg-[color:var(--nx-surface)]">
-            <div class="w-[3px] h-3.5 bg-[color:var(--nx-accent)] rounded-sm flex-shrink-0"></div>
-            <span class="text-sm font-bold text-[color:var(--nx-text)]">Nachbewertung</span>
+    <x-nx-panel>
+        <div class="flex items-center gap-3 border-b border-[color:var(--nx-line)] px-4 py-3">
+            <span class="h-4 w-1 shrink-0 rounded-full bg-[color:var(--nx-accent)]"></span>
+            <div class="min-w-0">
+                <h3 class="m-0 text-[0.82rem] font-bold leading-tight text-[color:var(--nx-text)]">Nachbewertung</h3>
+                <div class="mt-0.5 text-xs text-[color:var(--nx-muted)]">Einschätzung nach der Veranstaltung</div>
+            </div>
         </div>
-        <div class="p-3.5 grid grid-cols-1 md:grid-cols-3 gap-3.5">
-            <div>
-                <p class="text-xs font-semibold text-[color:var(--nx-muted)] uppercase tracking-wider mb-1">Interne Bewertung</p>
-                <select wire:model.live="internalRating"
-                        class="w-full bg-[color:var(--nx-surface)] border border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1 text-xs text-[color:var(--nx-text)] cursor-pointer">
-                    <option value="">— bitte wählen —</option>
-                    @foreach(['Sehr gut','Gut','Befriedigend','Verbesserungsbedarf','Nicht zufriedenstellend'] as $opt)
-                        <option value="{{ $opt }}">{{ $opt }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div>
-                <p class="text-xs font-semibold text-[color:var(--nx-muted)] uppercase tracking-wider mb-1">Kundenzufriedenheit</p>
-                <select wire:model.live="customerSatisfaction"
-                        class="w-full bg-[color:var(--nx-surface)] border border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1 text-xs text-[color:var(--nx-text)] cursor-pointer">
-                    <option value="">— bitte wählen —</option>
-                    @foreach(['Sehr zufrieden','Zufrieden','Neutral','Unzufrieden','Sehr unzufrieden'] as $opt)
-                        <option value="{{ $opt }}">{{ $opt }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div>
-                <p class="text-xs font-semibold text-[color:var(--nx-muted)] uppercase tracking-wider mb-1">Folgebuchung empfohlen</p>
-                <select wire:model.live="rebookingRecommendation"
-                        class="w-full bg-[color:var(--nx-surface)] border border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1 text-xs text-[color:var(--nx-text)] cursor-pointer">
-                    <option value="">— bitte wählen —</option>
-                    @foreach(['Ja, unbedingt','Ja, mit Anmerkungen','Neutral','Eher nicht','Nein'] as $opt)
-                        <option value="{{ $opt }}">{{ $opt }}</option>
-                    @endforeach
-                </select>
-            </div>
-
-            {{-- Kommentar / Empfehlung --}}
-            <div class="md:col-span-3">
-                <div class="flex items-center justify-between mb-2">
-                    <div class="flex items-center gap-1.5">
-                        <div class="w-[3px] h-3.5 bg-[color:var(--nx-accent)] rounded-sm"></div>
-                        <span class="text-sm font-bold text-[color:var(--nx-text)]">Kommentar / Empfehlung</span>
-                    </div>
-                    <span class="text-xs font-medium text-[color:var(--nx-muted)] bg-[color:var(--nx-bg)] px-1.5 py-0.5 rounded-full">{{ $schlussNotes->count() }} Einträge</span>
+        <div class="grid grid-cols-1 gap-x-8 gap-y-3 px-4 py-3 md:grid-cols-3">
+            {{-- Dieselbe Auswahl wie ueberall im Modul statt eines nativen <select> --}}
+            @foreach([
+                ['Interne Bewertung',       'internalRating',          $internalRating ?? '',          ['Sehr gut','Gut','Befriedigend','Verbesserungsbedarf','Nicht zufriedenstellend']],
+                ['Kundenzufriedenheit',     'customerSatisfaction',    $customerSatisfaction ?? '',    ['Sehr zufrieden','Zufrieden','Neutral','Unzufrieden','Sehr unzufrieden']],
+                ['Folgebuchung empfohlen',  'rebookingRecommendation', $rebookingRecommendation ?? '', ['Ja, unbedingt','Ja, mit Anmerkungen','Neutral','Eher nicht','Nein']],
+            ] as [$titel, $feld, $wert, $optionen])
+                <div class="min-w-0">
+                    <div class="{{ $lb }} mb-1">{{ $titel }}</div>
+                    @include('events::partials.auswahl', [
+                        'model'   => $feld,
+                        'label'   => '— bitte wählen —',
+                        'options' => $optionen,
+                        'aktiv'   => (string) $wert,
+                        'voll'    => true,
+                        'klein'   => true,
+                    ])
                 </div>
+            @endforeach
+        </div>
+    </x-nx-panel>
 
-                <div class="flex flex-col gap-0.5 mb-2.5 max-h-[200px] overflow-y-auto">
-                    @forelse($schlussNotes as $note)
-                        @php
-                            $name = $note->user?->name ?? 'Unbekannt';
-                            $canEdit = $note->user_id === $currentUserId;
-                        @endphp
-                        <div class="group flex gap-2 px-2 py-1.5 rounded-md bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] relative">
-                            <div class="w-[22px] h-[22px] rounded-full flex items-center justify-center flex-shrink-0" style="background: {{ $avatarColor($name) }}">
-                                <span class="text-xs font-bold text-[color:var(--nx-on-accent)]">{{ $initials($name) }}</span>
-                            </div>
-                            <div class="flex-1 min-w-0">
-                                <div class="flex items-center gap-1.5 mb-0.5">
-                                    <span class="text-xs font-semibold text-[color:var(--nx-text)]">{{ $name }}</span>
-                                    <span class="text-xs text-[color:var(--nx-muted)] bg-[color:var(--nx-bg)] px-1.5 rounded-full">
-                                        {{ $note->created_at->format('d.m.Y · H:i') }}h
-                                    </span>
-                                </div>
-                                <p class="text-xs text-[color:var(--nx-muted)] leading-snug whitespace-pre-wrap m-0">{{ $note->text }}</p>
-                            </div>
-                            @if($canEdit)
-                                <button x-on:click="await $confirm(`Eintrag löschen?`) && $wire.deleteNote('{{ $note->uuid }}')"
-                                        class="absolute top-1 right-1 w-[18px] h-[18px] rounded bg-[rgba(224,49,49,.12)] text-[color:var(--nx-danger)] hover:bg-[rgba(224,49,49,.08)] flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
-                                    @svg('heroicon-o-trash', 'w-2.5 h-2.5')
-                                </button>
-                            @endif
-                        </div>
-                    @empty
-                        <div class="flex items-center justify-center py-5 border border-dashed border-[color:var(--nx-line)] rounded-md bg-[color:var(--nx-surface)]">
-                            <span class="text-xs text-[color:var(--nx-faint)]">Noch kein Kommentar</span>
-                        </div>
-                    @endforelse
-                </div>
-
-                <div class="flex gap-1.5 items-start bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-md px-2 py-1.5">
-                    <div class="w-[22px] h-[22px] rounded-full flex items-center justify-center flex-shrink-0" style="background: {{ $avatarColor($currentUser) }}">
-                        <span class="text-xs font-bold text-[color:var(--nx-on-accent)]">{{ $initials($currentUser) }}</span>
-                    </div>
-                    <textarea wire:model="newNote" wire:keydown.ctrl.enter="addNote" rows="2"
-                              placeholder="Kommentar oder Empfehlung... (Ctrl+Enter)"
-                              class="flex-1 border-0 bg-transparent resize-none text-xs text-[color:var(--nx-text)] outline-none leading-snug py-0.5"></textarea>
-                    <button type="button" wire:click="addNote"
-                            class="bg-[color:var(--nx-accent)] hover:bg-[color:var(--nx-accent-hover)] text-[color:var(--nx-on-accent)] border-0 rounded px-2 py-0.5 text-xs font-semibold whitespace-nowrap">
-                        Speichern
-                    </button>
+    {{-- 6. Kommentar / Empfehlung --}}
+    <x-nx-panel>
+        <div class="flex items-center gap-3 border-b border-[color:var(--nx-line)] px-4 py-3">
+            <span class="h-4 w-1 shrink-0 rounded-full bg-[color:var(--nx-accent)]"></span>
+            <div class="min-w-0">
+                <h3 class="m-0 text-[0.82rem] font-bold leading-tight text-[color:var(--nx-text)]">Kommentar / Empfehlung</h3>
+                <div class="mt-0.5 text-xs text-[color:var(--nx-muted)]">
+                    {{ $schlussNotes->count() }} {{ $schlussNotes->count() === 1 ? 'Eintrag' : 'Einträge' }}
                 </div>
             </div>
         </div>
-    </div>
+
+        <div class="max-h-[260px] overflow-y-auto">
+            @forelse($schlussNotes as $note)
+                @php
+                    $name = $note->user?->name ?? 'Unbekannt';
+                    $canEdit = $note->user_id === $currentUserId;
+                @endphp
+                <div class="group flex gap-2.5 border-b border-[color:var(--nx-line)] px-4 py-2.5">
+                    <div class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full" style="background: {{ $avatarColor($name) }}">
+                        <span class="text-[10px] font-bold text-[color:var(--nx-on-accent)]">{{ $initials($name) }}</span>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-xs font-semibold text-[color:var(--nx-text)]">{{ $name }}</span>
+                            <span class="text-xs tabular-nums text-[color:var(--nx-faint)]">{{ $note->created_at->format('d.m.Y · H:i') }} Uhr</span>
+                        </div>
+                        <p class="m-0 mt-0.5 whitespace-pre-wrap text-xs leading-snug text-[color:var(--nx-muted)]">{{ $note->text }}</p>
+                    </div>
+                    @if($canEdit)
+                        <button type="button" title="Eintrag löschen"
+                                x-on:click="await $confirm(`Eintrag löschen?`) && $wire.deleteNote('{{ $note->uuid }}')"
+                                class="h-5 shrink-0 border-0 bg-transparent p-0 text-[color:var(--nx-danger)] opacity-0 transition group-hover:opacity-100">
+                            @svg('heroicon-o-trash', 'w-3 h-3')
+                        </button>
+                    @endif
+                </div>
+            @empty
+                <div class="border-b border-[color:var(--nx-line)] px-4 py-8 text-center">
+                    <p class="m-0 text-xs text-[color:var(--nx-muted)]">Noch kein Kommentar.</p>
+                </div>
+            @endforelse
+        </div>
+
+        <div class="flex items-start gap-2.5 px-4 py-3">
+            <div class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full" style="background: {{ $avatarColor($currentUser) }}">
+                <span class="text-[10px] font-bold text-[color:var(--nx-on-accent)]">{{ $initials($currentUser) }}</span>
+            </div>
+            <textarea wire:model="newNote" wire:keydown.ctrl.enter="addNote" rows="2"
+                      placeholder="Kommentar oder Empfehlung … (Strg+Enter speichert)"
+                      class="min-w-0 flex-1 resize-none rounded-[6px] border border-[color:var(--nx-line-strong)] bg-[color:var(--nx-surface)] px-2.5 py-1.5 text-xs leading-snug text-[color:var(--nx-text)] focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]"></textarea>
+            <x-nx-button class="shrink-0" variant="primary" type="button" wire:click="addNote">Speichern</x-nx-button>
+        </div>
+    </x-nx-panel>
 </div>
