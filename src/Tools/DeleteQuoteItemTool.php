@@ -14,7 +14,7 @@ use Platform\Events\Services\ActivityLogger;
  * QuotePositions werden via posList-Cascade ebenfalls soft-deleted.
  *
  * Nicht angefasst werden:
- *   - FlatRateApplications / LocationPricingApplications, die auf das Item
+ *   - LocationPricingApplications, die auf das Item
  *     verweisen — sie bleiben fuer den Audit-Trail erhalten (ihr `*_item_id`
  *     zeigt dann auf ein soft-deleted Item).
  *   - OrderItems, die per Convert/Sync aus diesem QuoteItem erzeugt wurden.
@@ -30,7 +30,7 @@ class DeleteQuoteItemTool implements ToolContract, ToolMetadataContract
     {
         return 'DELETE /events/quote-items/{id} - Soft-Delete eines Angebots-Vorgangs (QuoteItem). '
             . 'Identifikation: quote_item_id ODER uuid (Alias: item_id). Alle QuotePositions des Vorgangs '
-            . 'werden kaskadiert soft-deleted. Applications (FlatRate, LocationPricing) bleiben fuer '
+            . 'werden kaskadiert soft-deleted. LocationPricing-Applications bleiben fuer '
             . 'den Audit-Trail erhalten.';
     }
 

@@ -122,7 +122,7 @@
                                         @endphp
                                         <div x-show="open" x-cloak class="ml-3 border-l border-[color:var(--nx-line)] pl-2 space-y-0.5 mt-0.5">
                                             <button type="button" wire:click="openQuoteArticles"
-                                                    class="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-sm transition
+                                                    class="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-xs transition
                                                            {{ $qArticlesActive ? 'bg-[color:var(--nx-accent-soft)] text-[color:var(--nx-accent)] font-semibold' : 'text-[color:var(--nx-text)] hover:bg-[color:var(--nx-hover)]' }}">
                                                 @svg('heroicon-o-list-bullet', 'w-3.5 h-3.5 flex-shrink-0')
                                                 <span class="flex-1 text-left">Alle Positionen</span>
@@ -139,10 +139,10 @@
                                                 <div x-data="{ sub: @js($dayActive) }">
                                                     <button type="button" @click="sub = !sub"
                                                             wire:click="openQuoteDay({{ $dayNode['day_id'] }})"
-                                                            class="w-full flex items-center gap-1.5 px-2 py-1 rounded-md text-sm transition
+                                                            class="w-full flex items-center gap-1.5 px-2 py-1 rounded-md text-xs transition
                                                                    {{ $dayIsDirect ? 'bg-[color:var(--nx-accent-soft)] text-[color:var(--nx-accent)] font-semibold' : ($dayActive ? 'text-[color:var(--nx-text)]' : 'text-[color:var(--nx-text)] hover:bg-[color:var(--nx-hover)]') }}">
                                                         <span class="w-1.5 h-1.5 rounded-full flex-shrink-0" style="background: {{ $dayNode['color'] }}"></span>
-                                                        <span class="flex-1 text-left whitespace-nowrap font-mono text-sm">{{ $dayNode['datum'] ?? $dayNode['label'] }}</span>
+                                                        <span class="flex-1 text-left whitespace-nowrap tabular-nums">{{ $dayNode['datum'] ?? $dayNode['label'] }}</span>
                                                         @if($dayNode['positions'] > 0)
                                                             <span class="text-xs font-bold px-1.5 py-0.5 rounded-full bg-[color:var(--nx-line)] text-[color:var(--nx-text)]">{{ $dayNode['positions'] }}</span>
                                                         @endif
@@ -200,7 +200,7 @@
 
                                         <div x-show="open" x-cloak class="ml-3 border-l border-[color:var(--nx-line)] pl-2 space-y-0.5 mt-0.5">
                                             <button type="button" wire:click="openOrderArticles"
-                                                    class="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-sm transition
+                                                    class="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-xs transition
                                                            {{ $oArticlesActive ? 'bg-[color:var(--nx-accent-soft)] text-[color:var(--nx-accent)] font-semibold' : 'text-[color:var(--nx-text)] hover:bg-[color:var(--nx-hover)]' }}">
                                                 @svg('heroicon-o-list-bullet', 'w-3.5 h-3.5 flex-shrink-0')
                                                 <span class="flex-1 text-left">Alle Positionen</span>
@@ -217,10 +217,10 @@
                                                 <div x-data="{ sub: @js($dayActive) }">
                                                     <button type="button" @click="sub = !sub"
                                                             wire:click="openOrderDay({{ $dayNode['day_id'] }})"
-                                                            class="w-full flex items-center gap-1.5 px-2 py-1 rounded-md text-sm transition
+                                                            class="w-full flex items-center gap-1.5 px-2 py-1 rounded-md text-xs transition
                                                                    {{ $dayIsDirect ? 'bg-[color:var(--nx-accent-soft)] text-[color:var(--nx-accent)] font-semibold' : ($dayActive ? 'text-[color:var(--nx-text)]' : 'text-[color:var(--nx-text)] hover:bg-[color:var(--nx-hover)]') }}">
                                                         <span class="w-1.5 h-1.5 rounded-full flex-shrink-0" style="background: {{ $dayNode['color'] }}"></span>
-                                                        <span class="flex-1 text-left whitespace-nowrap font-mono text-sm">{{ $dayNode['datum'] ?? $dayNode['label'] }}</span>
+                                                        <span class="flex-1 text-left whitespace-nowrap tabular-nums">{{ $dayNode['datum'] ?? $dayNode['label'] }}</span>
                                                         @if($dayNode['positions'] > 0)
                                                             <span class="text-xs font-bold px-1.5 py-0.5 rounded-full bg-[color:var(--nx-line)] text-[color:var(--nx-text)]">{{ $dayNode['positions'] }}</span>
                                                         @endif
@@ -347,7 +347,7 @@
     <x-slot name="activity">
         <x-ui-page-sidebar title="Aktivitäten" width="w-80" :defaultOpen="false" storeKey="activityOpen" side="right">
             <div class="p-4 space-y-4">
-                <div class="text-sm text-[color:var(--nx-muted)]">Letzte Aktivitäten</div>
+                <div class="text-xs text-[color:var(--nx-muted)]">Letzte Aktivitäten</div>
             </div>
         </x-ui-page-sidebar>
     </x-slot>
@@ -568,7 +568,7 @@
                                                         <button type="button"
                                                                 wire:click="setMrField('{{ $f['key'] }}', @js($opt))"
                                                                 @click="open = false"
-                                                                class="w-full flex items-center gap-2 px-2 py-1.5 text-sm text-[color:var(--nx-text)] hover:bg-[color:var(--nx-hover)] rounded text-left">
+                                                                class="w-full flex items-center gap-2 px-2 py-1.5 text-xs text-[color:var(--nx-text)] hover:bg-[color:var(--nx-hover)] rounded text-left">
                                                             <span class="w-1.5 h-1.5 rounded-full flex-shrink-0 {{ $badgeFor($f['options'], $opt) }}"></span>
                                                             <span class="flex-1 truncate">{{ $opt }}</span>
                                                             @if($opt === $value)

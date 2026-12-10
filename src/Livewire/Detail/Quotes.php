@@ -8,14 +8,11 @@ use Livewire\Component;
 use Platform\Core\Contracts\CatalogArticleResolverInterface;
 use Platform\Core\Contracts\CatalogListProviderInterface;
 use Platform\Events\Models\Event;
-use Platform\Events\Models\FlatRateApplication;
-use Platform\Events\Models\FlatRateRule;
 use Platform\Events\Models\Quote;
 use Platform\Events\Models\QuoteItem;
 use Platform\Events\Models\QuotePosition;
 use Platform\Events\Services\ActivityLogger;
 use Platform\Events\Services\ArticleSearchService;
-use Platform\Events\Services\FlatRateApplicator;
 use Platform\Events\Services\LocationPricingApplicator;
 use Platform\Events\Services\MultiSelectHelper;
 use Platform\Events\Services\PositionCalculator;
@@ -66,8 +63,6 @@ class Quotes extends Component
     public ?int $catalogFilter = null;
 
     // Pauschal-Regel-Picker
-    public bool $showFlatRateModal = false;
-    public ?int $flatRateTargetItemId = null;
 
     // Location-Pricing-Picker
     public bool $showLocationPricingModal = false;
@@ -544,52 +539,6 @@ class Quotes extends Component
     public function updatedNewPosition($value, $key): void
     {
         $this->newPosition = PositionCalculator::apply($this->newPosition, (string) $key, 'preis');
-    }
-
-    // ========== Pauschal-Regeln anwenden ==========
-
-    public function openFlatRatePicker(int $itemId): void
-    {
-        $this->flatRateTargetItemId = $itemId;
-        $this->showFlatRateModal = true;
-    }
-
-    public function closeFlatRatePicker(): void
-    {
-        $this->showFlatRateModal = false;
-        $this->flatRateTargetItemId = null;
-    }
-
-    public function applyFlatRate(int $ruleId): void
-    {
-        $event = $this->event();
-        $itemId = $this->flatRateTargetItemId ?? $this->activeItemId;
-        if (!$itemId) return;
-
-        $item = QuoteItem::whereHas('eventDay', fn ($q) => $q->where('event_id', $event->id))->find($itemId);
-        if (!$item) return;
-
-        $rule = FlatRateRule::where('team_id', $event->team_id)->where('is_active', true)->find($ruleId);
-        if (!$rule) {
-            session()->flash('positionError', 'Pauschal-Regel nicht gefunden oder inaktiv.');
-            return;
-        }
-
-        try {
-            $result = FlatRateApplicator::apply($rule, $item);
-        } catch (\RuntimeException $e) {
-            session()->flash('positionError', $e->getMessage());
-            return;
-        }
-
-        ActivityLogger::log(
-            $event,
-            'quote',
-            'Pauschale "' . $rule->name . '" angewendet: ' . number_format($result['value'], 2, ',', '.') . ' € auf Vorgang "' . $item->typ . '"'
-        );
-
-        $this->showFlatRateModal = false;
-        $this->flatRateTargetItemId = null;
     }
 
     // ========== Location-Pricing einbuchen ==========
@@ -1085,25 +1034,6 @@ class Quotes extends Component
 
         $allowedGruppen = PositionValidator::allowedGruppen($event->team_id);
 
-        // Pauschal-Regeln, die zum aktiven Vorgang passen, + aktuelle Applications
-        $eligibleFlatRates = collect();
-        $activeFlatRateApplications = collect();
-        if ($activeItem) {
-            $eligibleFlatRates = FlatRateRule::where('team_id', $event->team_id)
-                ->where('is_active', true)
-                ->orderBy('priority')
-                ->orderBy('name')
-                ->get()
-                ->filter(fn (FlatRateRule $r) => $r->matches((string) $activeItem->typ, (string) $event->event_type))
-                ->values();
-
-            $activeFlatRateApplications = FlatRateApplication::where('quote_item_id', $activeItem->id)
-                ->whereNull('superseded_at')
-                ->with(['rule:id,name', 'quotePosition'])
-                ->get()
-                ->keyBy('rule_id');
-        }
-
         // Raum-Grundrisse: wie viele gebuchte Raeume haben einen Grundriss?
         $bookedLocations = $event->bookings()
             ->whereNotNull('location_id')
@@ -1135,8 +1065,6 @@ class Quotes extends Component
             'catalogs'       => $catalogs,
             'teamUsers'      => $teamUsers,
             'currentUserId'  => Auth::id(),
-            'eligibleFlatRates' => $eligibleFlatRates,
-            'activeFlatRateApplications' => $activeFlatRateApplications,
             'floorPlanRoomCount'     => $floorPlanRoomCount,
             'floorPlanReadyCount'    => $floorPlanReadyCount,
             'floorPlansTeamDefault'  => $floorPlansTeamDefault,

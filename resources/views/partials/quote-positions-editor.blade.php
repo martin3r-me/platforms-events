@@ -68,17 +68,6 @@
             <span class="text-xs text-[color:var(--nx-muted)]">· {{ $totalArticles }} Artikel · {{ $fmt($totalGesamt) }} €</span>
         </div>
         <div class="flex items-center gap-2">
-            @if(($eligibleFlatRates ?? collect())->isNotEmpty())
-                <button wire:click="openFlatRatePicker({{ $activeItem->id }})" type="button"
-                        class="flex items-center gap-1 px-2 py-1 rounded border border-[rgba(47,158,68,.3)] bg-[rgba(47,158,68,.12)] hover:bg-[color:var(--nx-hover)] text-[color:var(--nx-success)] text-xs font-bold cursor-pointer"
-                        title="Pauschal-Kalkulation anwenden">
-                    @svg('heroicon-o-calculator', 'w-3 h-3')
-                    Pauschale
-                    @if(($activeFlatRateApplications ?? collect())->isNotEmpty())
-                        <span class="ml-1 px-1 rounded bg-[color:var(--nx-success)] text-[color:var(--nx-on-accent)] text-[10px]">{{ ($activeFlatRateApplications)->count() }}</span>
-                    @endif
-                </button>
-            @endif
             @php
                 $itemLocations = $this->locationsForItem($activeItem);
             @endphp

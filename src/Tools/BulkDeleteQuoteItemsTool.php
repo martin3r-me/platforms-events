@@ -22,7 +22,7 @@ use Platform\Events\Tools\Concerns\ResolvesEvent;
  *   - event_id|event_uuid|event_number + confirm_event_wide=true: alle QuoteItems
  *     des Events.
  *
- * Applications (FlatRate / LocationPricing) bleiben fuer den Audit-Trail erhalten.
+ * LocationPricing-Applications bleiben fuer den Audit-Trail erhalten.
  */
 class BulkDeleteQuoteItemsTool implements ToolContract, ToolMetadataContract
 {
@@ -43,7 +43,7 @@ class BulkDeleteQuoteItemsTool implements ToolContract, ToolMetadataContract
             . 'Jeder Delete cascadet alle QuotePositions des Vorgangs (posList()->delete()). '
             . 'Atomic-Modus: atomic=true (Default) → alle Deletes in einer Transaction; '
             . 'atomic=false → pro Item eigene Transaction, Teil-Erfolge moeglich. '
-            . 'Applications (FlatRate, LocationPricing) bleiben fuer Audit-Trail erhalten.';
+            . 'LocationPricing-Applications bleiben fuer Audit-Trail erhalten.';
     }
 
     public function getSchema(): array

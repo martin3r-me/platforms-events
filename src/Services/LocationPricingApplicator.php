@@ -16,7 +16,7 @@ use Platform\Locations\Models\LocationPricing;
 /**
  * Buchen von Location-Pricings + optionalen Add-ons in einen QuoteItem.
  *
- * Pattern analog FlatRateApplicator:
+ * Muster:
  *  - idempotent: pro (quote_item_id, location_id) gibt es genau eine
  *    aktive (non-superseded) Application. Beim Re-Apply werden alte
  *    QuotePositions geloescht (Soft-Delete) und die alte Application
@@ -433,7 +433,7 @@ class LocationPricingApplicator
     }
 
     /**
-     * Gleiche Logik wie in FlatRateApplicator::recalculateItem().
+     * Summiert die Positionen des Vorgangs neu auf.
      */
     protected static function recalculateItem(QuoteItem $item): void
     {

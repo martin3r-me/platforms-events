@@ -141,9 +141,8 @@ class EventsServiceProvider extends ServiceProvider
             $registry->register(new \Platform\Events\Tools\BulkCreateQuotePositionsTool());
             $registry->register(new \Platform\Events\Tools\BulkUpdateQuotePositionsTool());
             $registry->register(new \Platform\Events\Tools\BulkDeleteQuotePositionsTool());
-            // Quote-Actions (Versionen, Pauschalen, Location-Preise, Order-Konversion)
+            // Quote-Actions (Versionen, Location-Preise, Order-Konversion)
             $registry->register(new \Platform\Events\Tools\CreateQuoteVersionTool());
-            $registry->register(new \Platform\Events\Tools\ApplyFlatRateTool());
             $registry->register(new \Platform\Events\Tools\ApplyLocationPricingTool());
             $registry->register(new \Platform\Events\Tools\ConvertQuoteItemToOrderTool());
             $registry->register(new \Platform\Events\Tools\SyncQuoteItemToOrderTool());
