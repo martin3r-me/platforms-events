@@ -20,9 +20,14 @@ class ContractPdfController extends Controller
 
         $contract = Contract::where('event_id', $eventModel->id)->findOrFail($contractId);
 
-        return PdfService::render('events::pdf.contract', [
-            'event'    => $eventModel,
-            'contract' => $contract,
-        ], 'Vertrag-' . $eventModel->slug . '-v' . $contract->version . '.pdf');
+        $daten = ['event' => $eventModel, 'contract' => $contract];
+        $filename = 'Vertrag-' . $eventModel->slug . '-v' . $contract->version . '.pdf';
+
+        // ?preview=1: im Browser anzeigen statt herunterladen (Vorschau im Tab Vertraege)
+        if ($request->boolean('preview')) {
+            return PdfService::stream('events::pdf.contract', $daten, $filename);
+        }
+
+        return PdfService::render('events::pdf.contract', $daten, $filename);
     }
 }

@@ -11,6 +11,7 @@ use Platform\Events\Models\Contract;
 use Platform\Events\Models\DocumentTemplate;
 use Platform\Events\Models\Event;
 use Platform\Events\Services\ActivityLogger;
+use Platform\Events\Services\OrderFormRenderer;
 
 class Contracts extends Component
 {
@@ -53,6 +54,11 @@ class Contracts extends Component
 
     public function createContract(string $type = 'nutzungsvertrag'): void
     {
+        // Bestellscheine entstehen unter Bestellungen, nicht als Vertrag.
+        if ($type === OrderFormRenderer::SLUG) {
+            return;
+        }
+
         $event = $this->event();
         $text = '';
         $logNote = $type;
@@ -230,6 +236,9 @@ class Contracts extends Component
 
         $templates = DocumentTemplate::where('team_id', $event->team_id)
             ->where('is_active', true)
+            // Der Bestellschein ist die Vorlage der Seite „Bestellscheine" – hier
+            // stehen nur Vertraege (Nutzungsvertrag, Optionsbestaetigung, …).
+            ->where('slug', '!=', OrderFormRenderer::SLUG)
             ->orderBy('sort_order')
             ->orderBy('label')
             ->get();
