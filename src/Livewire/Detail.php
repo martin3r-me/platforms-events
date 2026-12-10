@@ -58,7 +58,7 @@ class Detail extends Component
 
     public ?Event $event = null;
 
-    #[Url(as: 'tab', except: 'basis')]
+    #[Url(as: 'tab', history: true, except: 'basis')]
     public string $activeTab = 'basis';
 
     // Day-Modal
@@ -113,11 +113,28 @@ class Detail extends Component
     public array $noteForm = [];
 
     // Drilldown aus Sidebar: Initial-State für die Angebote-/Bestellungen-Child-Components.
+    //
+    // Alle in der Adresse, und zwar mit history: true. Sonst ersetzt Livewire
+    // den Eintrag im Verlauf, und "Zurueck" im Browser verlaesst die
+    // Veranstaltung, statt dorthin zurueckzugehen, wo man herkam - aus einem
+    // Vorgang zurueck in die Kalkulation zum Beispiel. Nebenbei wird damit
+    // jede Stelle im Detail verlinkbar.
+    #[Url(as: 'angebot_vorgang', history: true)]
     public ?int $pendingQuoteItemId = null;
+
+    #[Url(as: 'bestellung_vorgang', history: true)]
     public ?int $pendingOrderItemId = null;
+
+    #[Url(as: 'angebot_tag', history: true)]
     public ?int $pendingQuoteDayId  = null;
+
+    #[Url(as: 'bestellung_tag', history: true)]
     public ?int $pendingOrderDayId  = null;
+
+    #[Url(as: 'angebot_ansicht', history: true)]
     public ?string $pendingQuoteView = null;
+
+    #[Url(as: 'bestellung_ansicht', history: true)]
     public ?string $pendingOrderView = null;
 
     protected function resetPendingQuote(): void
