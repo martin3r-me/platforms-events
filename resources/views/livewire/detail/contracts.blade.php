@@ -32,6 +32,17 @@
         $anzahl = count($currentByGroup);
     @endphp
 
+    @if(session('contractMailOk'))
+        <div class="px-3 py-2 rounded-md bg-[rgba(47,158,68,.12)] border border-[rgba(47,158,68,.3)] text-sm text-[color:var(--nx-success)] flex items-center gap-1.5">
+            @svg('heroicon-o-check-circle', 'w-4 h-4') {{ session('contractMailOk') }}
+        </div>
+    @endif
+    @if(session('contractMailError'))
+        <div class="px-3 py-2 rounded-md bg-[rgba(224,49,49,.12)] border border-[rgba(224,49,49,.3)] text-sm text-[color:var(--nx-danger)] flex items-center gap-1.5">
+            @svg('heroicon-o-exclamation-triangle', 'w-4 h-4') {{ session('contractMailError') }}
+        </div>
+    @endif
+
     {{-- Eine Kachel wie Rechnungen, Feedback und Packliste: Kopfzeile mit
          Akzentbalken, darunter je Dokument eine Zeile mit Hairline. --}}
     <x-events::kachel title="Verträge"
@@ -78,6 +89,7 @@
                     $versionHistory = collect($versionGroups[$rootId])->reject(fn($x) => $x->id === $ct->id)->sortByDesc('version')->values();
                     $pdfUrl = route('events.contract.pdf', ['event' => $event->slug, 'contractId' => $ct->id]);
                     $titel = $typeLabels[$ct->type] ?? ($legacyLabels[$ct->type] ?? $ct->type);
+                    $versandOffen = ($versandId ?? null) === $ct->id;
                 @endphp
                 <div wire:key="contract-{{ $ct->id }}" class="border-b border-[color:var(--nx-line)] px-4 py-3 last:border-0"
                      x-data="{ pdfOffen: false, kopiert: false, historyOpen: false, link: @js(route('events.public.contract', ['token' => $ct->token])),
@@ -114,10 +126,14 @@
                             @svg('heroicon-o-link', 'w-3.5 h-3.5')
                             <span>Link</span>
                         </x-nx-button>
+                        <x-nx-button variant="primary" type="button" wire:click="openVersand({{ $ct->id }})">
+                            @svg('heroicon-o-paper-airplane', 'w-3.5 h-3.5')
+                            <span>{{ $versandOffen ? 'Versand schließen' : ($ct->sent_at ? 'Erneut senden' : 'Per Mail senden') }}</span>
+                        </x-nx-button>
                         @if($ct->status === 'draft')
-                            <x-nx-button variant="primary" type="button"
-                                x-on:click="await $confirm(`„{{ $titel }}“ als versendet markieren?\n\nDas setzt nur den Status. Der Vertrag geht über den Link oder das PDF an den Kunden und ist danach hier nicht mehr änderbar – für Änderungen gibt es dann „Neue Version“.`) && ($wire.selectContract({{ $ct->id }}), $wire.setStatus('sent'))">
-                                @svg('heroicon-o-paper-airplane', 'w-3.5 h-3.5')
+                            {{-- Fuer Vertraege, die auf anderem Weg rausgegangen sind: setzt nur den Status --}}
+                            <x-nx-button type="button"
+                                x-on:click="await $confirm(`„{{ $titel }}“ ohne Mail als versendet markieren?\n\nDas setzt nur den Status, es geht nichts raus. Der Vertrag ist danach hier nicht mehr änderbar – für Änderungen gibt es dann „Neue Version“.`) && ($wire.selectContract({{ $ct->id }}), $wire.setStatus('sent'))">
                                 <span>Als versendet markieren</span>
                             </x-nx-button>
                         @endif
@@ -131,6 +147,38 @@
                         <x-nx-button variant="danger" class="ml-auto" type="button"
                             x-on:click="await $confirm(`„{{ $titel }}“ (v{{ $ct->version ?? 1 }}) wirklich löschen?`) && $wire.deleteContract({{ $ct->id }})">Löschen</x-nx-button>
                     </div>
+
+                    @if($versandOffen)
+                        {{-- Versand wie bei den Bestellscheinen: PDF im Anhang, dazu der Link
+                             zur Kundenansicht. Die Adresse kommt als Vorschlag aus dem Event. --}}
+                        <div class="mt-3 rounded-[6px] border border-[color:var(--nx-line)] bg-[color:var(--nx-bg)] p-3">
+                            <div class="mb-2 text-[10px] font-semibold uppercase tracking-wider text-[color:var(--nx-faint)]">Per Mail senden · PDF im Anhang, Link zur Kundenansicht im Text</div>
+                            <label class="mb-1 block text-xs font-semibold text-[color:var(--nx-muted)]">Empfänger</label>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <input type="email" wire:model="versandAn" wire:keydown.enter.prevent placeholder="name@firma.de"
+                                       class="h-9 min-w-[240px] flex-1 rounded-[6px] border border-[color:var(--nx-line-strong)] bg-[color:var(--nx-surface)] px-3 text-sm">
+                                <x-nx-button variant="primary" type="button" wire:loading.attr="disabled" wire:target="sendMail"
+                                    x-on:click="await $confirm(`„{{ $titel }}“ (v{{ $ct->version ?? 1 }}) als PDF per E-Mail an ${$wire.versandAn || '—'} senden?{{ $ct->status === 'draft' ? '\n\nDer Vertrag gilt danach als versendet und ist hier nicht mehr änderbar.' : '' }}{{ $ct->sent_at ? '\n\nEr wurde am ' . $ct->sent_at->format('d.m.Y') . ' schon einmal versendet.' : '' }}`) && $wire.sendMail()">
+                                    @svg('heroicon-o-paper-airplane', 'w-3.5 h-3.5')
+                                    <span>Senden</span>
+                                </x-nx-button>
+                            </div>
+                            @if(!empty($versandVorschlaege))
+                                <div class="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-[color:var(--nx-muted)]">
+                                    <span>Aus dem Event:</span>
+                                    @foreach($versandVorschlaege as $vs)
+                                        <button type="button" wire:click="$set('versandAn', '{{ $vs['email'] }}')" title="{{ $vs['email'] }}"
+                                                class="cursor-pointer rounded-full border px-2 py-0.5 text-xs transition {{ strcasecmp($versandAn, $vs['email']) === 0 ? 'border-[color:var(--nx-accent)] bg-[color:var(--nx-surface)] font-semibold text-[color:var(--nx-text)]' : 'border-[color:var(--nx-line)] bg-[color:var(--nx-surface)] text-[color:var(--nx-muted)] hover:bg-[color:var(--nx-hover)]' }}">
+                                            {{ $vs['label'] }}
+                                        </button>
+                                    @endforeach
+                                </div>
+                            @else
+                                <div class="mt-2 text-xs text-[color:var(--nx-warning)]">Am Event ist keine E-Mail-Adresse hinterlegt (Besteller, Veranstalter oder Firma im CRM) – bitte von Hand eintragen.</div>
+                            @endif
+                            <div class="mt-2 text-xs text-[color:var(--nx-faint)]">Betreff: {{ $versandBetreff }}</div>
+                        </div>
+                    @endif
 
                     {{-- Link erscheint erst nach dem Klick und liegt dann schon in der Zwischenablage --}}
                     <div x-show="kopiert" x-cloak style="display: none"

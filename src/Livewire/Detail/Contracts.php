@@ -11,6 +11,7 @@ use Platform\Events\Models\Contract;
 use Platform\Events\Models\DocumentTemplate;
 use Platform\Events\Models\Event;
 use Platform\Events\Services\ActivityLogger;
+use Platform\Events\Services\ContractMailer;
 use Platform\Events\Services\OrderFormRenderer;
 
 class Contracts extends Component
@@ -27,6 +28,10 @@ class Contracts extends Component
 
     /** Toggle im Edit-Modal: false = TinyMCE-Editor, true = Vorschau mit aufgelösten Platzhaltern. */
     public bool $contractPreviewMode = false;
+
+    /** Zeile, in der gerade der Mail-Versand aufgeklappt ist, und die Adresse dafuer. */
+    public ?int $versandId = null;
+    public string $versandAn = '';
 
     public function insertImageMarkdown(string $markdown): void
     {
@@ -214,11 +219,45 @@ class Contracts extends Component
         }
     }
 
+    /** Klappt den Mail-Versand einer Zeile auf bzw. zu und schlaegt die Adresse aus dem Event vor. */
+    public function openVersand(int $contractId): void
+    {
+        if ($this->versandId === $contractId) {
+            $this->versandId = null;
+            return;
+        }
+        if (!Contract::where('event_id', $this->eventId)->where('id', $contractId)->exists()) return;
+
+        $this->versandId = $contractId;
+        $this->versandAn = ContractMailer::empfaengerVorschlaege($this->event())[0]['email'] ?? '';
+    }
+
+    /** Verschickt den Vertrag als PDF mit Link zur Kundenansicht. Ein Entwurf gilt danach als versendet. */
+    public function sendMail(): void
+    {
+        $event = $this->event();
+        $c = $this->versandId ? Contract::where('event_id', $event->id)->find($this->versandId) : null;
+        if (!$c) return;
+
+        $result = ContractMailer::send($c, $event, $this->versandAn);
+
+        if ($result['ok']) {
+            $payload = ['sent_at' => now()];
+            if ($c->status === 'draft') $payload['status'] = 'sent';
+            $c->update($payload);
+            $this->versandId = null;
+            session()->flash('contractMailOk', $result['message']);
+        } else {
+            session()->flash('contractMailError', $result['message']);
+        }
+    }
+
     public function deleteContract(int $contractId): void
     {
         $c = Contract::where('event_id', $this->eventId)->find($contractId);
         if ($c) {
             $c->delete();
+            if ($this->versandId === $contractId) $this->versandId = null;
             if ($this->activeContractId === $contractId) {
                 $this->activeContractId = Contract::where('event_id', $this->eventId)
                     ->where('is_current', true)->latest('version')->value('id');
@@ -259,6 +298,9 @@ class Contracts extends Component
             'activeContract'      => $activeContract,
             'templates'           => $templates,
             'contractPreviewHtml' => $contractPreviewHtml,
+            // CRM-Abfragen nur, wenn der Versand einer Zeile offen ist
+            'versandVorschlaege'  => $this->versandId ? ContractMailer::empfaengerVorschlaege($event) : [],
+            'versandBetreff'      => ($vc = $this->versandId ? $contracts->firstWhere('id', $this->versandId) : null) ? ContractMailer::betreff($vc, $event) : '',
         ]);
     }
 }
