@@ -168,83 +168,82 @@
         ])
 
     @elseif($view === 'articles')
-        {{-- ================= Alle Artikel (flach) ================= --}}
-        <div class="flex items-center justify-between mb-4 flex-wrap gap-3">
-            <div>
-                <p class="text-[1rem] font-bold text-[color:var(--nx-text)] m-0">Alle Bestell-Artikel</p>
-                <p class="text-xs text-[color:var(--nx-muted)] m-0">{{ $allPositions->count() }} Positionen über alle Tage</p>
+        {{-- Alle Artikel - derselbe Bausatz wie Ablauf, Raeume und Kalkulation:
+             eine Kachel, Kopfzeile mit Akzentbalken, Spaltenkopf als grauer
+             Streifen, darunter flache Zeilen mit Hairline. --}}
+        <x-nx-panel>
+            <div class="flex items-center gap-2 border-b border-[color:var(--nx-line)] px-4 py-3">
+                <span class="h-4 w-1 shrink-0 rounded-full bg-[color:var(--nx-accent)]"></span>
+                <div class="min-w-0">
+                    <h3 class="m-0 text-[0.82rem] font-bold leading-tight text-[color:var(--nx-text)]">Alle Bestell-Artikel</h3>
+                    <div class="mt-0.5 text-xs text-[color:var(--nx-muted)]">
+                        {{ $allPositions->count() }} {{ $allPositions->count() === 1 ? 'Position' : 'Positionen' }} über alle Tage
+                    </div>
+                </div>
+                <x-nx-button class="ml-auto" wire:click="backToOverview">
+                    @svg('heroicon-o-arrow-left', 'w-3.5 h-3.5')
+                    <span>Übersicht</span>
+                </x-nx-button>
             </div>
-            <button wire:click="backToOverview"
-                    class="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] hover:bg-[color:var(--nx-hover)] text-[color:var(--nx-muted)] text-sm font-semibold">
-                @svg('heroicon-o-arrow-left', 'w-3.5 h-3.5')
-                Übersicht
-            </button>
-        </div>
 
-        <div class="bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-lg overflow-hidden">
             @if($allPositions->isEmpty())
-                <div class="p-10 text-center">
-                    @svg('heroicon-o-squares-2x2', 'w-10 h-10 text-[color:var(--nx-faint)] mx-auto mb-3')
-                    <p class="text-sm text-[color:var(--nx-muted)] m-0">Noch keine Artikel angelegt.</p>
+                <div class="px-4 py-10 text-center">
+                    @svg('heroicon-o-squares-2x2', 'w-8 h-8 text-[color:var(--nx-faint)] mx-auto mb-2')
+                    <p class="m-0 text-xs text-[color:var(--nx-muted)]">Noch keine Artikel angelegt.</p>
                 </div>
             @else
-                <table class="w-full border-collapse text-xs">
-                    <thead>
-                        <tr class="bg-[color:var(--nx-bg)] border-b border-[color:var(--nx-line)]">
-                            <th class="text-left py-1.5 px-2.5 text-xs font-semibold text-[color:var(--nx-muted)] uppercase tracking-wider">Tag</th>
-                            <th class="text-left py-1.5 px-2 text-xs font-semibold text-[color:var(--nx-muted)] uppercase tracking-wider">Vorgang</th>
-                            <th class="text-left py-1.5 px-2 text-xs font-semibold text-[color:var(--nx-muted)] uppercase tracking-wider">Gruppe</th>
-                            <th class="text-left py-1.5 px-2 text-xs font-semibold text-[color:var(--nx-muted)] uppercase tracking-wider">Name</th>
-                            <th class="text-right py-1.5 px-2 text-xs font-semibold text-[color:var(--nx-muted)] uppercase tracking-wider">Anz</th>
-                            <th class="text-left py-1.5 px-2 text-xs font-semibold text-[color:var(--nx-muted)] uppercase tracking-wider">Gebinde</th>
-                            <th class="text-right py-1.5 px-2 text-xs font-semibold text-[color:var(--nx-muted)] uppercase tracking-wider">EK</th>
-                            <th class="text-center py-1.5 px-2 text-xs font-semibold text-[color:var(--nx-muted)] uppercase tracking-wider">MwSt</th>
-                            <th class="text-right py-1.5 px-2 text-xs font-semibold text-[color:var(--nx-muted)] uppercase tracking-wider">Gesamt</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @php
-                            $allItemsById = $items->flatten()->keyBy('id');
-                            $daysById     = $days->keyBy('id');
-                        @endphp
-                        @foreach($allPositions as $p)
-                            @php
-                                $oi = $allItemsById->get($p->order_item_id);
-                                $d  = $oi ? $daysById->get($oi->event_day_id) : null;
-                            @endphp
-                            <tr class="border-b border-[color:var(--nx-line)] hover:bg-[color:var(--nx-hover)]">
-                                <td class="py-1.5 px-2.5">
-                                    @if($d)
-                                        <button wire:click="openDay({{ $d->id }})"
-                                                class="text-xs font-semibold text-[color:var(--nx-text)] hover:text-[color:var(--nx-warning)] bg-transparent border-0 cursor-pointer p-0 flex items-center gap-1">
-                                            <span class="w-1.5 h-1.5 rounded-full flex-shrink-0" style="background: {{ $d->color ?? 'var(--nx-tone-amber)' }};"></span>
-                                            {{ $d->datum?->format('d.m.') }}
-                                        </button>
-                                    @else —
-                                    @endif
-                                </td>
-                                <td class="py-1.5 px-2">
-                                    @if($oi)
-                                        <button wire:click="openPositions({{ $oi->id }})"
-                                                class="text-xs font-semibold text-[color:var(--nx-warning)] hover:text-[color:var(--nx-warning)] bg-transparent border-0 cursor-pointer p-0">
-                                            {{ $oi->typ }}
-                                        </button>
-                                    @else — @endif
-                                </td>
-                                <td class="py-1.5 px-2 text-[color:var(--nx-muted)]">{{ $p->gruppe }}</td>
-                                <td class="py-1.5 px-2 text-[color:var(--nx-text)]">{{ $p->name }}</td>
-                                <td class="py-1.5 px-2 text-right font-mono">{{ $p->anz }}</td>
-                                <td class="py-1.5 px-2 text-[color:var(--nx-muted)]">{{ $p->gebinde }}</td>
-                                <td class="py-1.5 px-2 text-right font-mono">{{ $fmt($p->ek) }}</td>
-                                <td class="py-1.5 px-2 text-center text-[color:var(--nx-muted)]">{{ $p->mwst }}</td>
-                                <td class="py-1.5 px-2 text-right font-mono font-semibold">{{ $fmt($p->gesamt) }}</td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            @endif
-        </div>
+                <div class="flex items-center gap-2 border-b border-[color:var(--nx-line)] bg-[color:var(--nx-bg)] px-4 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[color:var(--nx-faint)]">
+                    <span class="w-[70px] shrink-0">Tag</span>
+                    <span class="w-[110px] shrink-0">Vorgang</span>
+                    <span class="w-[110px] shrink-0">Gruppe</span>
+                    <span class="flex-1">Name</span>
+                    <span class="w-[60px] shrink-0 text-right">Anz</span>
+                    <span class="w-[70px] shrink-0">Gebinde</span>
+                    <span class="w-[110px] shrink-0 text-right">EK</span>
+                    <span class="w-[60px] shrink-0 text-center">MwSt</span>
+                    <span class="w-[110px] shrink-0 text-right">Gesamt</span>
+                </div>
 
+                @php
+                    $allItemsById = $items->flatten()->keyBy('id');
+                    $daysById     = $days->keyBy('id');
+                @endphp
+                @foreach($allPositions as $p)
+                    @php
+                        $oi = $allItemsById->get($p->order_item_id);
+                        $d  = $oi ? $daysById->get($oi->event_day_id) : null;
+                    @endphp
+                    <div class="flex items-center gap-2 border-b border-[color:var(--nx-line)] px-4 py-2 text-xs transition-colors last:border-0 hover:bg-[color:var(--nx-hover)]">
+                        <span class="w-[70px] shrink-0">
+                            @if($d)
+                                <button wire:click="openDay({{ $d->id }})" type="button"
+                                        class="flex items-center gap-1 border-0 bg-transparent p-0 text-xs font-semibold tabular-nums text-[color:var(--nx-text)] hover:text-[color:var(--nx-warning)]">
+                                    <span class="h-1.5 w-1.5 shrink-0 rounded-full" style="background: {{ $d->color ?? 'var(--nx-tone-amber)' }};"></span>
+                                    {{ $d->datum?->format('d.m.') }}
+                                </button>
+                            @else
+                                <span class="text-[color:var(--nx-faint)]">—</span>
+                            @endif
+                        </span>
+                        <span class="w-[110px] shrink-0 truncate">
+                            @if($oi)
+                                <button wire:click="openPositions({{ $oi->id }})" type="button"
+                                        class="border-0 bg-transparent p-0 text-xs font-semibold text-[color:var(--nx-warning)]">{{ $oi->typ }}</button>
+                            @else
+                                <span class="text-[color:var(--nx-faint)]">—</span>
+                            @endif
+                        </span>
+                        <span class="w-[110px] shrink-0 truncate text-[color:var(--nx-muted)]">{{ $p->gruppe }}</span>
+                        <span class="min-w-0 flex-1 text-[color:var(--nx-text)]">{{ $p->name }}</span>
+                        <span class="w-[60px] shrink-0 text-right tabular-nums">{{ $p->anz }}</span>
+                        <span class="w-[70px] shrink-0 truncate text-[color:var(--nx-muted)]">{{ $p->gebinde }}</span>
+                        <span class="w-[110px] shrink-0 text-right tabular-nums">{{ $fmt($p->ek) }}</span>
+                        <span class="w-[60px] shrink-0 text-center text-[color:var(--nx-muted)]">{{ $p->mwst }}</span>
+                        <span class="w-[110px] shrink-0 text-right tabular-nums font-semibold">{{ $fmt($p->gesamt) }}</span>
+                    </div>
+                @endforeach
+            @endif
+        </x-nx-panel>
     @else
         {{-- ================= Gesamt-Übersicht ================= --}}
         <div class="flex items-center justify-between mb-4">
