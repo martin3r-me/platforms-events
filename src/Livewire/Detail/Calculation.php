@@ -25,6 +25,18 @@ class Calculation extends Component
         $this->openKat[$key] = !($this->openKat[$key] ?? false);
     }
 
+    /**
+     * Alle Bereiche auf einmal auf- oder zuklappen. Die Schluessel kommen aus
+     * der Ansicht - dort stehen sie schon, und render() baut sie ohnehin aus
+     * den Vorgaengen zusammen.
+     */
+    public function setAlleKat(array $keys, bool $offen): void
+    {
+        foreach ($keys as $key) {
+            $this->openKat[(string) $key] = $offen;
+        }
+    }
+
     protected function event(): Event
     {
         $event = Event::findOrFail($this->eventId);

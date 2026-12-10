@@ -38,15 +38,32 @@
                     {{ count($kategorien) }} {{ count($kategorien) === 1 ? 'Kostenbereich' : 'Kostenbereiche' }}
                 </div>
             </div>
+            @if (count($kategorien) > 0)
+                @php
+                    $katKeys   = array_column($kategorien, 'key');
+                    $alleOffen = ! in_array(false, array_column($kategorien, 'open'), true);
+                @endphp
+                <x-nx-button class="ml-auto" wire:click="setAlleKat({{ \Illuminate\Support\Js::from($katKeys) }}, {{ $alleOffen ? 'false' : 'true' }})"
+                    title="{{ $alleOffen ? 'Alle Kostenbereiche zuklappen' : 'Alle Kostenbereiche aufklappen' }}">
+                    @svg($alleOffen ? 'heroicon-o-chevron-double-up' : 'heroicon-o-chevron-double-down', 'w-3.5 h-3.5')
+                    <span>{{ $alleOffen ? 'Alles einklappen' : 'Alles ausklappen' }}</span>
+                </x-nx-button>
+            @endif
         </div>
 
         @forelse ($kategorien as $kat)
             {{-- Gruppenstreifen wie die Tageszeile im Ablauf: anklickbar, klappt
                  die Tage des Bereichs darunter auf. --}}
+            {{-- Ab dem zweiten Bereich eine kraeftige Linie darueber: die
+                 Hairline der Zeilen reicht nicht, um einen Bereich vom
+                 naechsten zu trennen. Die Farbe steht im style-Attribut, weil
+                 eine zweite border-Klasse auch die untere Hairline faerben
+                 wuerde. --}}
             <button type="button" wire:click="toggleKat('{{ $kat['key'] }}')"
-                class="flex w-full items-center gap-2 border-b border-[color:var(--nx-line)] bg-[color:var(--nx-bg)] px-4 py-1.5 text-left transition-colors hover:bg-[color:var(--nx-hover)]">
+                @style(['border-top-color: var(--nx-line-strong)' => ! $loop->first])
+                class="flex w-full items-center gap-2 {{ $loop->first ? '' : 'border-t-2' }} border-b border-[color:var(--nx-line)] bg-[color:var(--nx-bg)] px-4 py-2 text-left transition-colors hover:bg-[color:var(--nx-hover)]">
                 <span class="h-1.5 w-1.5 shrink-0 rounded-full" style="background: {{ $kat['color'] }}"></span>
-                <span class="text-xs font-semibold text-[color:var(--nx-muted)]">{{ $kat['label'] }}</span>
+                <span class="text-xs font-bold text-[color:var(--nx-text)]">{{ $kat['label'] }}</span>
                 <span class="ml-auto flex items-center gap-3 text-xs tabular-nums text-[color:var(--nx-muted)]">
                     <span class="hidden sm:inline">Umsatz {{ $fmt($kat['umsatz']) }} €</span>
                     <span class="hidden md:inline">EK {{ $fmt($kat['ek']) }} €</span>
@@ -84,7 +101,7 @@
                     </div>
                 @endforelse
 
-                <div class="flex items-center gap-3 border-b border-[color:var(--nx-line)] bg-[color:var(--nx-bg)] px-4 py-2 text-xs">
+                <div class="flex items-center gap-3 border-b border-[color:var(--nx-line)] px-4 py-2 text-xs">
                     <span class="w-[140px] shrink-0 font-semibold text-[color:var(--nx-text)]">{{ $kat['label'] }} gesamt</span>
                     <span class="w-[110px] shrink-0"></span>
                     <span class="w-[70px] shrink-0"></span>
