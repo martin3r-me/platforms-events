@@ -79,6 +79,7 @@
                             'contacts' => $c['contacts'] ?? [], 'currentId' => $c['currentId'] ?? null,
                             'currentLabel' => $c['currentLabel'] ?? $event->organizer_contact,
                             'currentUrl' => $c['currentUrl'] ?? null, 'hasCompany' => $c['hasCompany'] ?? false,
+                            'companyUrl' => $c['companyUrl'] ?? null,
                             'fallbackField' => 'organizer_contact', 'placeholder' => '— Kontakt wählen —',
                         ])
                     </div>
@@ -91,6 +92,7 @@
                             'contacts' => $c['contacts'] ?? [], 'currentId' => $c['currentId'] ?? null,
                             'currentLabel' => $c['currentLabel'] ?? $event->organizer_contact_onsite,
                             'currentUrl' => $c['currentUrl'] ?? null, 'hasCompany' => $c['hasCompany'] ?? false,
+                            'companyUrl' => $c['companyUrl'] ?? null,
                             'fallbackField' => 'organizer_contact_onsite', 'placeholder' => '— Kontakt wählen —',
                         ])
                     </div>
@@ -117,6 +119,7 @@
                             'contacts' => $c['contacts'] ?? [], 'currentId' => $c['currentId'] ?? null,
                             'currentLabel' => $c['currentLabel'] ?? $event->orderer_contact,
                             'currentUrl' => $c['currentUrl'] ?? null, 'hasCompany' => $c['hasCompany'] ?? false,
+                            'companyUrl' => $c['companyUrl'] ?? null,
                             'fallbackField' => 'orderer_contact', 'placeholder' => '— Kontakt wählen —',
                         ])
                     </div>

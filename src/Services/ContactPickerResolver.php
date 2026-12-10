@@ -16,6 +16,7 @@ use Platform\Events\Models\Event;
  *  - currentLabel: Anzeige-Label
  *  - currentUrl:   URL zum Kontakt im CRM
  *  - hasCompany:   ob der Slot eine Firma hat (direkt oder via Veranstalter-Fallback)
+ *  - companyUrl:   URL der Firma im CRM - dort wird eine fehlende Person angelegt
  *  - fallback:     reiner Text-Wert aus dem Event (wenn kein CRM)
  *
  * Slot-Struktur identisch zu Detail::CRM_CONTACT_SLOTS.
@@ -36,6 +37,10 @@ class ContactPickerResolver
         $contactsProvider = $available ? app(CrmCompanyContactsProviderInterface::class) : null;
         $contactResolver  = app()->bound(CrmContactResolverInterface::class)
             ? app(CrmContactResolverInterface::class)
+            : null;
+
+        $companyResolver = app()->bound(\Platform\Core\Contracts\CrmCompanyResolverInterface::class)
+            ? app(\Platform\Core\Contracts\CrmCompanyResolverInterface::class)
             : null;
 
         $slots = [];
@@ -74,6 +79,7 @@ class ContactPickerResolver
                 'currentLabel' => $currentLabel ?: $event->{$cfg['label']},
                 'currentUrl'   => $currentUrl,
                 'hasCompany'   => (bool) $companyId,
+                'companyUrl'   => $companyId && $companyResolver ? $companyResolver->url((int) $companyId) : null,
                 'fallback'     => $event->{$cfg['label']},
             ];
         }

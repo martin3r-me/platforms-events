@@ -675,6 +675,7 @@
                                 'contacts' => $c['contacts'] ?? [], 'currentId' => $c['currentId'] ?? null,
                                 'currentLabel' => $c['currentLabel'] ?? $event->invoice_contact,
                                 'currentUrl' => $c['currentUrl'] ?? null, 'hasCompany' => $c['hasCompany'] ?? false,
+                            'companyUrl' => $c['companyUrl'] ?? null,
                                 'fallbackField' => 'invoice_contact', 'placeholder' => '— Kontakt wählen —',
                             ])
                         </div>

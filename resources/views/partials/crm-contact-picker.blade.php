@@ -6,6 +6,7 @@
     'currentLabel'  => null,
     'currentUrl'    => null,
     'hasCompany'    => false,
+    'companyUrl'    => null,   // Firma im CRM: dort wird eine fehlende Person angelegt
     'fallbackField' => null,
     'placeholder'   => '— Kontakt wählen —',
 ])
@@ -153,6 +154,23 @@
                         <p class="text-xs text-[color:var(--nx-faint)] m-0" x-text="search ? 'Keine Treffer' : 'Keine Kontakte bei dieser Firma'"></p>
                     </div>
                 </div>
+
+                {{-- Wie im Firmen-Picker, aber fuer eine Person: Der Kontakt muss zur
+                     Firma gehoeren, damit er hier erscheint - deshalb fuehrt der Link
+                     auf die Firma im CRM (dort „Kontakt hinzufuegen"). Ohne Firmen-
+                     Adresse geht es zur Kontaktliste. --}}
+                @php
+                    $personAnlegenUrl = $companyUrl
+                        ?: (\Illuminate\Support\Facades\Route::has('crm.contacts.index') ? route('crm.contacts.index') : null);
+                @endphp
+                @if($personAnlegenUrl)
+                    <a href="{{ $personAnlegenUrl }}" target="_blank" rel="noopener"
+                       class="flex items-center justify-center gap-1.5 px-3 py-2 border-t border-[color:var(--nx-line)] bg-[color:var(--nx-bg)] hover:bg-[color:var(--nx-hover)] text-xs text-[color:var(--nx-info)] no-underline transition">
+                        @svg('heroicon-o-plus-circle', 'w-3.5 h-3.5')
+                        <span>Nicht dabei? Person im CRM anlegen</span>
+                        @svg('heroicon-o-arrow-top-right-on-square', 'w-3 h-3 opacity-60')
+                    </a>
+                @endif
             </div>
         </template>
     </div>
