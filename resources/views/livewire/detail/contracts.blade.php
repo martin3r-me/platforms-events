@@ -130,13 +130,6 @@
                             @svg('heroicon-o-paper-airplane', 'w-3.5 h-3.5')
                             <span>{{ $versandOffen ? 'Versand schließen' : ($ct->sent_at ? 'Erneut senden' : 'Per Mail senden') }}</span>
                         </x-nx-button>
-                        @if($ct->status === 'draft')
-                            {{-- Fuer Vertraege, die auf anderem Weg rausgegangen sind: setzt nur den Status --}}
-                            <x-nx-button type="button"
-                                x-on:click="await $confirm(`„{{ $titel }}“ ohne Mail als versendet markieren?\n\nDas setzt nur den Status, es geht nichts raus. Der Vertrag ist danach hier nicht mehr änderbar – für Änderungen gibt es dann „Neue Version“.`) && ($wire.selectContract({{ $ct->id }}), $wire.setStatus('sent'))">
-                                <span>Als versendet markieren</span>
-                            </x-nx-button>
-                        @endif
                         @if(in_array($ct->status, ['sent', 'signed', 'rejected']) && $ct->is_current)
                             <x-nx-button type="button"
                                 x-on:click="await $confirm(`Neue Version anlegen?`) && ($wire.selectContract({{ $ct->id }}), $wire.newVersion())">
