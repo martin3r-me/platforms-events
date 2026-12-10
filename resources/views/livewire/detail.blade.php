@@ -276,7 +276,7 @@
             ['label' => 'Veranstaltungen', 'route' => 'events.manage'],
             ['label' => $event->name ?: $event->event_number],
         ]">
-            <span class="inline-flex items-center px-2.5 py-1 rounded-md border border-[color:var(--nx-line)] bg-[color:var(--nx-hover)] text-sm font-bold font-mono text-[color:var(--nx-accent)]">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md border border-[color:var(--nx-line)] bg-[color:var(--nx-hover)] text-xs font-semibold tabular-nums text-[color:var(--nx-accent)]">
                 {{ $event->event_number }}
             </span>
             <button type="button"
@@ -317,27 +317,27 @@
             @endphp
 
             @if($event->start_date)
-                <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 text-sm text-[color:var(--nx-muted)] border-l border-[color:var(--nx-line)] pl-3">
+                <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 text-xs text-[color:var(--nx-muted)] border-l border-[color:var(--nx-line)] pl-3">
                     @svg('heroicon-o-calendar', 'w-3 h-3')
-                    <span class="font-medium text-[color:var(--nx-text)] font-mono">{{ $event->start_date->format('d.m.Y') }}@if($event->end_date && $event->end_date != $event->start_date) – {{ $event->end_date->format('d.m.Y') }}@endif</span>
+                    <span class="font-medium text-[color:var(--nx-text)] tabular-nums">{{ $event->start_date->format('d.m.Y') }}@if($event->end_date && $event->end_date != $event->start_date) – {{ $event->end_date->format('d.m.Y') }}@endif</span>
                 </span>
             @endif
             @if($event->customer)
-                <span class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 text-sm text-[color:var(--nx-muted)]">
+                <span class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 text-xs text-[color:var(--nx-muted)]">
                     @svg('heroicon-o-user', 'w-3 h-3')
                     <span class="font-medium text-[color:var(--nx-text)] max-w-[10rem] truncate">{{ $event->customer }}</span>
                 </span>
             @endif
             @if($event->responsible)
-                <span class="hidden lg:inline-flex items-center gap-1 px-2 py-0.5 text-sm text-[color:var(--nx-muted)]">
+                <span class="hidden lg:inline-flex items-center gap-1 px-2 py-0.5 text-xs text-[color:var(--nx-muted)]">
                     @svg('heroicon-o-user-circle', 'w-3 h-3')
                     <span class="font-medium text-[color:var(--nx-text)] max-w-[8rem] truncate">{{ $event->responsible }}</span>
                 </span>
             @endif
             @if($persAny)
-                <span class="hidden lg:inline-flex items-center gap-1 px-2 py-0.5 text-sm text-[color:var(--nx-muted)]">
+                <span class="hidden lg:inline-flex items-center gap-1 px-2 py-0.5 text-xs text-[color:var(--nx-muted)]">
                     @svg('heroicon-o-user-group', 'w-3 h-3')
-                    <span class="font-medium text-[color:var(--nx-text)] font-mono">{{ $persMin === $persMax ? $persMax : $persMin . '–' . $persMax }}</span>
+                    <span class="font-medium text-[color:var(--nx-text)] tabular-nums">{{ $persMin === $persMax ? $persMax : $persMin . '–' . $persMax }}</span>
                 </span>
             @endif
 

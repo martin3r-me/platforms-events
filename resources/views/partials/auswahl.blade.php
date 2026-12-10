@@ -64,8 +64,15 @@
             // Der scrollt waagerecht (overflow-x-auto) und schnitt die Liste
             // nach zwei Eintraegen ab.
             const r = this.$refs.knopf.getBoundingClientRect();
-            this.oben = r.bottom + 4;
-            this.links = r.left;
+            const hoehe = 300;               // max-h-64 plus Suchfeld und Rahmen
+            const platzUnten = window.innerHeight - r.bottom;
+
+            // Nach oben aufklappen, wenn unten kein Platz mehr ist - sonst
+            // haengt die Liste unter dem Fensterrand.
+            this.oben = platzUnten < hoehe && r.top > platzUnten
+                ? Math.max(8, r.top - hoehe - 4)
+                : r.bottom + 4;
+            this.links = Math.min(r.left, window.innerWidth - 272);
             this.mindestbreite = r.width;
             this.offen = true;
         },
@@ -95,8 +102,11 @@
     </button>
 
     <div x-show="offen" x-cloak x-transition.opacity.duration.100ms
-         :style="`top:${oben}px; left:${links}px; min-width:${mindestbreite}px`"
-         style="position: fixed"
+         {{-- position MUSS in die gebundene Zeichenkette: Alpine schreibt bei
+              :style die komplette style-Eigenschaft neu und loescht ein
+              danebenstehendes style="position: fixed". Ohne Position steht das
+              Panel wieder im Textfluss und schiebt die Karte darunter auf. --}}
+         :style="`position: fixed; top:${oben}px; left:${links}px; min-width:${mindestbreite}px`"
          class="z-50 {{ $breite }} overflow-hidden rounded-[8px] border border-[color:var(--nx-line)] bg-[color:var(--nx-surface)] shadow-[var(--nx-shadow-pop)]">
 
         @if ($suchbar)
