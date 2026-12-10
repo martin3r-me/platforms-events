@@ -8,8 +8,8 @@
 
     Gleiche Funktionen wie vorher: Tag, Zeiten, Personen, Raum, Bestuhlung,
     Optionsrang und Absprache bearbeiten, Reihenfolge ziehen, auswaehlen,
-    loeschen, unten anlegen (auch "taeglich"), Function Sheet, alle Tage
-    uebernehmen.
+    loeschen, unten anlegen (auch "taeglich" mit "Zeiten je Tag"),
+    Function Sheet.
 
     Erwartet: $event, $bookings, $days, $tagOptionen, $inlineBookings,
     $selectedBookingUuids, $locations, $seatingByLocation, $settings,
@@ -52,12 +52,6 @@
                 @svg('heroicon-o-document-arrow-down', 'w-3.5 h-3.5')
                 <span>Function Sheet</span>
             </x-nx-button>
-            @if ($days->isNotEmpty())
-                <x-nx-button wire:click="openBulkBooking">
-                    @svg('heroicon-o-calendar-days', 'w-3.5 h-3.5')
-                    <span>Alle Tage übernehmen</span>
-                </x-nx-button>
-            @endif
         </div>
 
         <x-events::bulk-actionbar
@@ -208,7 +202,10 @@
         <div class="border-t border-[color:var(--nx-line)] bg-[color:var(--nx-hover)] px-4 py-3">
             <div class="flex items-start gap-3">
                 <div class="w-[140px] shrink-0 space-y-1">
-                    <div class="flex items-center gap-1">
+                    @php $vomTag = ($newBookingInline['taeglich'] ?? false) && ($newBookingInline['zeiten_je_tag'] ?? false); @endphp
+                    {{-- Kommen die Zeiten vom Tag, waeren die Felder hier ohne
+                         Wirkung - dann lieber sagen, woher sie kommen. --}}
+                    <div class="flex items-center gap-1 {{ $vomTag ? 'pointer-events-none opacity-40' : '' }}">
                         <div class="w-[60px]" wire:key="bk-beginn-{{ $newBookingInline['datum'] ?: 'none' }}">
                             @include('events::partials.time-input', [
                                 'model' => 'newBookingInline.start_time', 'modifier' => 'defer', 'placeholder' => 'Von',
@@ -223,30 +220,17 @@
                             ])
                         </div>
                     </div>
-                    @include('events::partials.auswahl', [
-                        'model'   => 'newBookingInline.datum',
-                        'label'   => $days->isEmpty() ? '— erst Tage anlegen —' : '— Tag wählen —',
-                        'options' => $tagOptionen,
-                        'aktiv'   => $newBookingInline['datum'] ?? '',
-                        'breite'  => 'w-48',
-                    ])
-                    <button type="button" wire:click="$toggle('newBookingInline.taeglich')"
-                        class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors
-                            {{ ($newBookingInline['taeglich'] ?? false)
-                                ? 'border-[color:var(--nx-accent)] bg-[color:var(--nx-accent-soft)] text-[color:var(--nx-text)]'
-                                : 'border-[color:var(--nx-line-strong)] bg-[color:var(--nx-surface)] text-[color:var(--nx-muted)] hover:bg-[color:var(--nx-hover)]' }}"
-                        title="Legt diese Zeile auf jedem Tag der Veranstaltung an – mit diesen Zeiten für alle Tage">
-                        {{-- Kalender statt Sync-Pfeilen: Hier wird nichts
-                             abgeglichen, es geht um die Tage. Gefuellt, wenn
-                             der Schalter an ist - gleiches Symbol, klarer
-                             Zustand. --}}
-                        @if ($newBookingInline['taeglich'] ?? false)
-                            @svg('heroicon-s-calendar-days', 'w-3.5 h-3.5')
-                        @else
-                            @svg('heroicon-o-calendar-days', 'w-3.5 h-3.5')
-                        @endif
-                        <span>täglich</span>
-                    </button>
+                    {{-- Bei "taeglich" zaehlt jeder Tag - die Einzelauswahl
+                         waere dann ohne Wirkung. --}}
+                    <div class="{{ ($newBookingInline['taeglich'] ?? false) ? 'pointer-events-none opacity-40' : '' }}">
+                        @include('events::partials.auswahl', [
+                            'model'   => 'newBookingInline.datum',
+                            'label'   => $days->isEmpty() ? '— erst Tage anlegen —' : '— Tag wählen —',
+                            'options' => $tagOptionen,
+                            'aktiv'   => $newBookingInline['datum'] ?? '',
+                            'breite'  => 'w-48',
+                        ])
+                    </div>
                 </div>
 
                 <div class="w-[220px] shrink-0 space-y-1">
@@ -277,7 +261,8 @@
 
                 <div class="w-[120px] shrink-0 space-y-1">
                     <input wire:model.defer="newBookingInline.pers" type="text" placeholder="Pers."
-                        class="{{ $neuFeld }} text-center font-mono">
+                        @disabled($vomTag ?? false)
+                        class="{{ $neuFeld }} text-center font-mono {{ ($vomTag ?? false) ? 'opacity-40' : '' }}">
                     @include('events::partials.auswahl', [
                         'model'   => 'newBookingInline.optionsrang',
                         'label'   => 'Optionsrang',
@@ -294,15 +279,56 @@
                 </x-nx-button>
             </div>
 
+            {{-- Die Schalter gelten fuer die ganze Zeile, nicht fuer die
+                 Zeitspur - deshalb stehen sie darunter und nicht darin.
+                 In der 140px-Spur brach "Zeiten je Tag" ausserdem um. --}}
+            <div class="mt-2 flex flex-wrap items-center gap-2">
+                <button type="button" wire:click="$toggle('newBookingInline.taeglich')"
+                    class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors
+                        {{ ($newBookingInline['taeglich'] ?? false)
+                            ? 'border-[color:var(--nx-accent)] bg-[color:var(--nx-accent-soft)] text-[color:var(--nx-text)]'
+                            : 'border-[color:var(--nx-line-strong)] bg-[color:var(--nx-surface)] text-[color:var(--nx-muted)] hover:bg-[color:var(--nx-hover)]' }}"
+                    title="Legt diese Zeile auf jedem Tag der Veranstaltung an – mit diesen Zeiten für alle Tage">
+                    {{-- Kalender statt Sync-Pfeilen: Hier wird nichts
+                         abgeglichen, es geht um die Tage. Gefuellt, wenn
+                         der Schalter an ist - gleiches Symbol, klarer
+                         Zustand. --}}
+                    @if ($newBookingInline['taeglich'] ?? false)
+                        @svg('heroicon-s-calendar-days', 'w-3.5 h-3.5')
+                    @else
+                        @svg('heroicon-o-calendar-days', 'w-3.5 h-3.5')
+                    @endif
+                    <span>täglich</span>
+                </button>
+
+                {{-- Der zweite Schalter loest den frueheren Dialog "Alle
+                     Tage uebernehmen" ab. Er ergibt nur zusammen mit
+                     "taeglich" Sinn und erscheint deshalb erst dann. --}}
+                @if (($newBookingInline['taeglich'] ?? false) && $days->isNotEmpty())
+                    <button type="button" wire:click="$toggle('newBookingInline.zeiten_je_tag')"
+                        class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors
+                            {{ ($newBookingInline['zeiten_je_tag'] ?? false)
+                                ? 'border-[color:var(--nx-accent)] bg-[color:var(--nx-accent-soft)] text-[color:var(--nx-text)]'
+                                : 'border-[color:var(--nx-line-strong)] bg-[color:var(--nx-surface)] text-[color:var(--nx-muted)] hover:border-[color:var(--nx-accent)]' }}"
+                        title="Beginn, Ende und Personenzahl kommen aus dem jeweiligen Tag im Tab Basis statt aus dieser Zeile">
+                        @if ($newBookingInline['zeiten_je_tag'] ?? false)
+                            @svg('heroicon-s-clock', 'w-3.5 h-3.5')
+                        @else
+                            @svg('heroicon-o-clock', 'w-3.5 h-3.5')
+                        @endif
+                        <span>Zeiten je Tag</span>
+                    </button>
+                @endif
+            </div>
+
             <p class="m-0 mt-2 text-xs text-[color:var(--nx-muted)]">
-                Enter im Absprache-Feld oder Knopf zum Hinzufügen. „täglich" belegt automatisch alle Tage der Veranstaltung.
+                Enter im Absprache-Feld oder Knopf zum Hinzufügen.
             </p>
-            {{-- Derselbe Hinweis-Stil wie im Ablauf. Die beiden Wege sehen
-                 gleich aus und sind es fast - der Unterschied sind die
-                 Zeiten, und der stand nirgends. --}}
+            {{-- Zwei Schalter statt zweier Knoepfe: Was sie zusammen tun,
+                 stand nirgends - man musste es ausprobieren. --}}
             <p class="m-0 mt-1 flex items-start gap-1.5 text-xs text-[color:var(--nx-muted)]">
                 @svg('heroicon-o-information-circle', 'w-3.5 h-3.5 shrink-0 mt-0.5 text-[color:var(--nx-info)]')
-                <span>Beide Wege legen pro Tag der Veranstaltung eine Buchung an. <strong class="font-semibold text-[color:var(--nx-text)]">Alle Tage übernehmen</strong> (oben) holt Beginn, Ende und Personenzahl aus dem jeweiligen Tag im Tab <strong class="font-semibold text-[color:var(--nx-text)]">Basis</strong>; <strong class="font-semibold text-[color:var(--nx-text)]">täglich</strong> nimmt die Zeiten aus dieser Zeile – für alle Tage dieselben.</span>
+                <span><strong class="font-semibold text-[color:var(--nx-text)]">täglich</strong> legt die Buchung auf jedem Tag der Veranstaltung an – mit den Zeiten aus dieser Zeile für alle. Mit <strong class="font-semibold text-[color:var(--nx-text)]">Zeiten je Tag</strong> kommen Beginn, Ende und Personenzahl stattdessen aus dem jeweiligen Tag im Tab <strong class="font-semibold text-[color:var(--nx-text)]">Basis</strong>.</span>
             </p>
         </div>
     </x-nx-panel>

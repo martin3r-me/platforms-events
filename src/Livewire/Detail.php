@@ -77,16 +77,6 @@ class Detail extends Component
     /** Live-Warnung im Booking-Modal, sobald Location + Datum gewaehlt sind. */
     public ?string $bookingModalWarning = null;
 
-    // Bulk-Booking: fuer jeden Termin eine Buchung anlegen mit Daten des Tages
-    public bool $showBulkBookingModal = false;
-    public array $bulkBookingForm = [
-        'location_id' => null,
-        'raum'        => '',
-        'bestuhlung'  => '',
-        'optionsrang' => '1. Option',
-        'absprache'   => '',
-    ];
-
     // Inline-Edit: Bookings (Raeume) – Map UUID → Felder
     public array $inlineBookings = [];
 
@@ -97,6 +87,9 @@ class Detail extends Component
         'pers'        => '', 'location_id' => null, 'raum' => '',
         'bestuhlung'  => '', 'optionsrang' => '1. Option', 'absprache' => '',
         'taeglich'    => false,
+        // Nur zusammen mit 'taeglich': Zeiten und Personenzahl kommen dann
+        // aus dem jeweiligen Tag im Basis-Tab statt aus dieser Zeile.
+        'zeiten_je_tag' => false,
     ];
 
     // Schedule-Modal
@@ -842,12 +835,36 @@ class Detail extends Component
             return;
         }
 
-        $targetDates = [];
+        // Zwei Schalter, ein Weg: "taeglich" bestimmt, auf wie vielen Tagen
+        // gebucht wird, "Zeiten je Tag" bestimmt, woher Beginn, Ende und
+        // Personenzahl kommen - aus dieser Zeile oder aus dem jeweiligen Tag
+        // im Basis-Tab. Frueher war der zweite Fall ein eigener Dialog.
+        $jeTag = $taeglich && !empty($data['zeiten_je_tag']);
+
+        // je Ziel: [datum, start, end, pers]
+        $ziele = [];
+
         if ($taeglich) {
-            foreach ($this->event->days as $d) {
-                $targetDates[] = $d->datum?->format('Y-m-d');
+            foreach ($this->event->days()->orderBy('sort_order')->get() as $d) {
+                $datum = $d->datum?->format('Y-m-d');
+                if (!$datum) {
+                    continue;
+                }
+
+                $ziele[] = $jeTag
+                    ? [
+                        'datum' => $datum,
+                        'start' => $d->start_time ?: null,
+                        'end'   => $d->end_time ?: null,
+                        'pers'  => ($d->pers_bis ?: $d->pers_von) ? (string) ($d->pers_bis ?: $d->pers_von) : null,
+                    ]
+                    : [
+                        'datum' => $datum,
+                        'start' => $data['start_time'] ?: null,
+                        'end'   => $data['end_time'] ?: null,
+                        'pers'  => $data['pers'] ?: null,
+                    ];
             }
-            $targetDates = array_values(array_filter($targetDates));
         } else {
             // Fallback: kein Datum → ersten Event-Tag nehmen, sonst start_date
             $datum = $data['datum'] ?: null;
@@ -856,12 +873,17 @@ class Detail extends Component
                 $datum = $firstDay?->datum?->format('Y-m-d')
                     ?? $this->event->start_date?->format('Y-m-d');
             }
-            $targetDates = [$datum];
+            $ziele = [[
+                'datum' => $datum,
+                'start' => $data['start_time'] ?: null,
+                'end'   => $data['end_time'] ?: null,
+                'pers'  => $data['pers'] ?: null,
+            ]];
         }
 
         $maxSort = (int) Booking::where('event_id', $this->event->id)->max('sort_order');
 
-        foreach ($targetDates as $dt) {
+        foreach ($ziele as $ziel) {
             $maxSort++;
             Booking::create([
                 'event_id'    => $this->event->id,
@@ -869,10 +891,10 @@ class Detail extends Component
                 'user_id'     => Auth::id(),
                 'location_id' => !empty($data['location_id']) ? (int) $data['location_id'] : null,
                 'raum'        => $data['raum'] ?: null,
-                'datum'       => $dt,
-                'start_time'      => $data['start_time'] ?: null,
-                'end_time'        => $data['end_time'] ?: null,
-                'pers'        => $data['pers'] ?: null,
+                'datum'       => $ziel['datum'],
+                'start_time'  => $ziel['start'],
+                'end_time'    => $ziel['end'],
+                'pers'        => $ziel['pers'],
                 'bestuhlung'  => $data['bestuhlung'] ?: null,
                 'optionsrang' => $data['optionsrang'] ?: '1. Option',
                 'absprache'   => $data['absprache'] ?: null,
@@ -880,7 +902,8 @@ class Detail extends Component
             ]);
         }
 
-        $count = count($targetDates);
+        $targetDates = array_column($ziele, 'datum');
+        $count = count($ziele);
         $label = self::bookingLabel(['location_id' => $data['location_id'] ?? null, 'raum' => $data['raum'] ?? '']);
         ActivityLogger::log($this->event, 'booking', $count > 1
             ? "{$count} Raumbuchungen angelegt ({$label})"
@@ -896,83 +919,8 @@ class Detail extends Component
             'datum'       => '', 'start_time' => '', 'end_time' => '',
             'pers'        => '', 'location_id' => null, 'raum' => '',
             'bestuhlung'  => '', 'optionsrang' => '1. Option', 'absprache' => '',
-            'taeglich'    => false,
+            'taeglich'    => false, 'zeiten_je_tag' => false,
         ];
-    }
-
-    public function openBulkBooking(): void
-    {
-        $this->bulkBookingForm = [
-            'location_id' => null,
-            'raum'        => '',
-            'bestuhlung'  => '',
-            'optionsrang' => '1. Option',
-            'absprache'   => '',
-        ];
-        $this->resetErrorBag('bulkBookingForm.raum');
-        $this->showBulkBookingModal = true;
-    }
-
-    public function closeBulkBooking(): void
-    {
-        $this->showBulkBookingModal = false;
-    }
-
-    /**
-     * Legt pro EventDay eine Buchung an und uebernimmt dabei die Uhrzeiten
-     * und Personenzahlen des jeweiligen Tages. Raum/Bestuhlung/Optionsrang/
-     * Absprache kommen aus dem Bulk-Formular.
-     */
-    public function submitBulkBooking(): void
-    {
-        $data = $this->bulkBookingForm;
-
-        if (empty($data['location_id']) && empty($data['raum'])) {
-            $this->addError('bulkBookingForm.raum', 'Bitte einen Raum waehlen.');
-            return;
-        }
-
-        $days = $this->event->days()->orderBy('sort_order')->get();
-        if ($days->isEmpty()) {
-            $this->showBulkBookingModal = false;
-            return;
-        }
-
-        $maxSort = (int) Booking::where('event_id', $this->event->id)->max('sort_order');
-
-        foreach ($days as $day) {
-            $datum = $day->datum?->format('Y-m-d');
-            if (!$datum) continue;
-
-            $pers = $day->pers_bis ?: $day->pers_von;
-            $maxSort++;
-
-            Booking::create([
-                'event_id'    => $this->event->id,
-                'team_id'     => $this->event->team_id,
-                'user_id'     => Auth::id(),
-                'location_id' => !empty($data['location_id']) ? (int) $data['location_id'] : null,
-                'raum'        => $data['raum'] ?: null,
-                'datum'       => $datum,
-                'start_time'      => $day->start_time ?: null,
-                'end_time'        => $day->end_time ?: null,
-                'pers'        => $pers ? (string) $pers : null,
-                'bestuhlung'  => $data['bestuhlung'] ?: null,
-                'optionsrang' => $data['optionsrang'] ?: '1. Option',
-                'absprache'   => $data['absprache'] ?: null,
-                'sort_order'  => $maxSort,
-            ]);
-        }
-
-        $label = self::bookingLabel(['location_id' => $data['location_id'] ?? null, 'raum' => $data['raum'] ?? '']);
-        ActivityLogger::log($this->event, 'booking', $days->count() . ' Raumbuchungen aus den Tagen uebernommen (' . $label . ')');
-
-        $this->bookingWarnings = $this->availabilityWarnings(
-            !empty($data['location_id']) ? (int) $data['location_id'] : null,
-            $days->map(fn ($d) => $d->datum?->format('Y-m-d'))->all(),
-        );
-
-        $this->showBulkBookingModal = false;
     }
 
     // ========== Ablaufplan ==========

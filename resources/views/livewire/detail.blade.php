@@ -788,66 +788,6 @@
             </form>
         </x-nx-modal>
 
-        {{-- ================= Modal: Bulk-Booking (alle Termine uebernehmen) ================= --}}
-        <x-nx-modal wire:model="showBulkBookingModal" size="md" :hideFooter="true">
-            <x-slot name="header">Alle Tage übernehmen</x-slot>
-
-            <form wire:submit.prevent="submitBulkBooking" class="space-y-4">
-                <p class="text-sm text-[color:var(--nx-muted)] -mt-1">
-                    Es wird pro Tag aus dem Tab „Basis" eine Buchung angelegt. Beginn, Ende und Personenzahl stehen dort je Tag und werden von dort übernommen – deshalb fragt dieser Dialog nur nach Raum, Bestuhlung, Optionsrang und Absprache; die gelten dann für alle Tage.
-                </p>
-
-                <div>
-                    <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Raum</label>
-                    @include('events::partials.location-picker', [
-                        'model'       => 'bulkBookingForm.location_id',
-                        'locations'   => $locations,
-                        'current'     => $bulkBookingForm['location_id'] ?? '',
-                        'placeholder' => 'Raum wählen …',
-                    ])
-                    <input wire:model="bulkBookingForm.raum" type="text" placeholder="…oder Raum-Kürzel als Freitext"
-                           class="mt-2 w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
-                    @error('bulkBookingForm.raum') <p class="mt-1 text-xs text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                    <div wire:key="bulk-bestuhlung-{{ $bulkBookingForm['location_id'] ?? 'none' }}">
-                        <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Bestuhlung</label>
-                        @include('events::partials.bestuhlung-select', [
-                            'model'             => 'bulkBookingForm.bestuhlung',
-                            'modifier'          => null,
-                            'locationId'        => $bulkBookingForm['location_id'] ?? null,
-                            'current'           => $bulkBookingForm['bestuhlung'] ?? '',
-                            'seatingByLocation' => $seatingByLocation,
-                            'fallback'          => $settings['bestuhlung'] ?? [],
-                            'placeholder'       => '—',
-                            'class'             => 'w-full border border-[color:var(--nx-line)] rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[color:var(--nx-accent)]',
-                        ])
-                    </div>
-                    <div>
-                        <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Optionsrang</label>
-                        <select wire:model="bulkBookingForm.optionsrang"
-                                class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
-                            @foreach($bookingRangs as $r)
-                                <option value="{{ $r }}">{{ $r }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                </div>
-
-                <div>
-                    <label class="text-xs font-semibold text-[color:var(--nx-muted)] block mb-1">Absprache</label>
-                    <input wire:model="bulkBookingForm.absprache" type="text"
-                           class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
-                </div>
-
-                <div class="flex justify-end gap-2 pt-4 border-t border-[color:var(--nx-line)]">
-                    <x-nx-button type="button" variant="secondary" wire:click="closeBulkBooking">Abbrechen</x-nx-button>
-                    <x-nx-button type="submit" variant="primary">Übernehmen</x-nx-button>
-                </div>
-            </form>
-        </x-nx-modal>
-
         {{-- ================= Modal: Schedule ================= --}}
         <x-nx-modal wire:model="showScheduleModal" size="md" :hideFooter="true">
             <x-slot name="header">{{ $editingScheduleUuid ? 'Ablauf-Eintrag bearbeiten' : 'Neuer Ablauf-Eintrag' }}</x-slot>
