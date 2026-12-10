@@ -64,6 +64,46 @@ class QuoteInvoiceConverter
      */
     public static function fillFromEvent(Invoice $invoice, Event $event): array
     {
+        ['zeilen' => $zeilen, 'skipped' => $skipped] = self::zeilen($event);
+
+        $maxSort = (int) InvoiceItem::where('invoice_id', $invoice->id)->max('sort_order');
+        foreach ($zeilen as $zeile) {
+            InvoiceItem::create($zeile + [
+                'team_id'    => $invoice->team_id,
+                'user_id'    => Auth::id(),
+                'invoice_id' => $invoice->id,
+                'sort_order' => ++$maxSort,
+            ]);
+        }
+
+        $invoice->recalculate();
+
+        return ['items' => count($zeilen), 'skipped_bausteine' => $skipped];
+    }
+
+    /**
+     * Netto des aktuellen Angebotsstands je Steuersatz - Grundlage fuer eine
+     * Abschlagsrechnung ("50 % vom Angebot").
+     *
+     * @return array<int, float> [Steuersatz => Netto]
+     */
+    public static function summenJeSteuersatz(Event $event): array
+    {
+        return collect(self::zeilen($event)['zeilen'])
+            ->groupBy('mwst_rate')
+            ->map(fn ($gruppe) => round((float) $gruppe->sum('total'), 2))
+            ->sortKeys()
+            ->all();
+    }
+
+    /**
+     * Abrechenbare Angebots-Positionen des Events als Rechnungszeilen (netto),
+     * in der Reihenfolge Tag, Vorgang, Position. Text-Bausteine fallen weg.
+     *
+     * @return array{zeilen: array<int, array<string, mixed>>, skipped: int}
+     */
+    protected static function zeilen(Event $event): array
+    {
         $dayIds = $event->days()->orderBy('sort_order')->pluck('id');
 
         $quoteItems = QuoteItem::whereIn('event_day_id', $dayIds)
@@ -86,8 +126,7 @@ class QuoteInvoiceConverter
         // Brutto-Modus, werden Preis und Gesamt hier zurueckgerechnet.
         $brutto = (string) ($event->quote_price_mode ?? 'netto') === 'brutto';
 
-        $maxSort = (int) InvoiceItem::where('invoice_id', $invoice->id)->max('sort_order');
-        $created = 0;
+        $zeilen = [];
         $skipped = 0;
 
         foreach ($quoteItems as $quoteItem) {
@@ -100,11 +139,7 @@ class QuoteInvoiceConverter
                 $rate = self::mwstRate($pos->mwst);
                 $teiler = $brutto && $rate > 0 ? 1 + $rate / 100 : 1;
 
-                $maxSort++;
-                InvoiceItem::create([
-                    'team_id'     => $invoice->team_id,
-                    'user_id'     => Auth::id(),
-                    'invoice_id'  => $invoice->id,
+                $zeilen[] = [
                     'gruppe'      => (string) ($pos->gruppe ?? ''),
                     'name'        => (string) ($pos->name ?? ''),
                     'description' => (string) ($pos->inhalt ?? ''),
@@ -114,15 +149,11 @@ class QuoteInvoiceConverter
                     'unit_price'  => round((float) ($pos->preis ?? 0) / $teiler, 2),
                     'mwst_rate'   => $rate,
                     'total'       => round((float) ($pos->gesamt ?? 0) / $teiler, 2),
-                    'sort_order'  => $maxSort,
-                ]);
-                $created++;
+                ];
             }
         }
 
-        $invoice->recalculate();
-
-        return ['items' => $created, 'skipped_bausteine' => $skipped];
+        return ['zeilen' => $zeilen, 'skipped' => $skipped];
     }
 
     /**

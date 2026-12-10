@@ -52,11 +52,14 @@
                 </x-nx-button>
                 <div x-show="dropOpen" @click.outside="dropOpen = false" x-cloak
                      class="absolute right-0 top-[calc(100%+4px)] z-[100] min-w-[220px] rounded-[8px] border border-[color:var(--nx-line)] bg-[color:var(--nx-surface)] p-1 shadow-[var(--nx-shadow-pop)]">
-                    @foreach([
+                    @foreach(array_merge([
                         ['type' => 'rechnung',        'label' => 'Rechnung',         'color' => 'var(--nx-info)'],
-                        ['type' => 'teilrechnung',    'label' => 'Teilrechnung',     'color' => 'var(--nx-tone-indigo)'],
+                        ['type' => 'teilrechnung',    'label' => 'Teilrechnung (Abschlag)', 'color' => 'var(--nx-tone-indigo)'],
                         ['type' => 'schlussrechnung', 'label' => 'Schlussrechnung',  'color' => 'var(--nx-success)'],
-                    ] as $opt)
+                    ], ($gutschriftFrei ?? false) ? [
+                        // Nur wenn die Einstellung freie Gutschriften erlaubt
+                        ['type' => 'gutschrift',      'label' => 'Gutschrift (ohne Bezug)', 'color' => 'var(--nx-warning)'],
+                    ] : []) as $opt)
                         <button type="button" wire:click="$set('newType', '{{ $opt['type'] }}'); $wire.createInvoice()" @click="dropOpen = false"
                                 class="flex w-full items-center gap-2 rounded px-2.5 py-2 text-left text-xs text-[color:var(--nx-text)] transition-colors hover:bg-[color:var(--nx-hover)]">
                             <span class="h-2 w-2 shrink-0 rounded-full" style="background: {{ $opt['color'] }};"></span>
@@ -77,6 +80,13 @@
                             @svg('heroicon-o-arrow-down-on-square', 'w-3 h-3 ml-auto text-[color:var(--nx-faint)]')
                         </button>
                     @endforeach
+                    {{-- Abschlag (a conto): Teilrechnung ueber einen Prozentsatz des Angebots --}}
+                    <button type="button" wire:click="openAbschlag" @click="dropOpen = false"
+                            class="flex w-full items-center gap-2 rounded px-2.5 py-2 text-left text-xs text-[color:var(--nx-text)] transition-colors hover:bg-[color:var(--nx-hover)]">
+                        <span class="h-2 w-2 shrink-0 rounded-full" style="background: var(--nx-tone-indigo);"></span>
+                        <span class="font-semibold">Abschlag aus Angebot …</span>
+                        @svg('heroicon-o-receipt-percent', 'w-3 h-3 ml-auto text-[color:var(--nx-faint)]')
+                    </button>
                 </div>
             </div>
         </div>
@@ -158,6 +168,9 @@
                             <span class="tabular-nums">{{ $inv->invoice_date?->format('d.m.Y') ?? '—' }}</span>
                             · fällig <span class="tabular-nums">{{ $inv->due_date?->format('d.m.Y') ?? '—' }}</span>
                             @if($inv->created_by) · von {{ $inv->created_by }} @endif
+                            @if($inv->type === 'gutschrift' && $inv->related_invoice_id)
+                                · zu {{ $invoices->firstWhere('id', $inv->related_invoice_id)?->anzeigeNummer() ?? 'Rechnung' }}
+                            @endif
                             @if($inv->sent_at) · versendet <span class="tabular-nums">{{ $inv->sent_at->format('d.m.Y') }}</span> @endif
                             @if($inv->easybill_synced_at) · Stand <span class="tabular-nums">{{ $inv->easybill_synced_at->format('d.m.Y H:i') }}</span> @endif
                         </div>
@@ -232,6 +245,11 @@
                             <x-nx-button variant="danger" class="ml-auto" wire:loading.attr="disabled" wire:target="entwurfLoeschen"
                                 x-on:click="await $confirm(`Entwurf wirklich löschen?\n\nEr wird auch in easybill gelöscht. Das lässt sich nicht rückgängig machen.`) && $wire.entwurfLoeschen({{ $inv->id }})">Löschen</x-nx-button>
                         @endif
+                        @if($inv->istAbgeschlossen() && !in_array($inv->type, ['gutschrift', 'storno'], true))
+                            {{-- Legt nur einen lokalen Entwurf an; uebergeben und abschliessen bleiben eigene Schritte --}}
+                            <x-nx-button type="button" wire:loading.attr="disabled" wire:target="createGutschrift"
+                                x-on:click="await $confirm(`Gutschrift zu {{ $inv->anzeigeNummer() }} als Entwurf anlegen?\n\nDie Positionen der Rechnung werden übernommen und lassen sich für eine Teilgutschrift kürzen. In easybill passiert dabei noch nichts.`) && $wire.createGutschrift({{ $inv->id }})">Gutschrift</x-nx-button>
+                        @endif
                         @if($zustand === 'done' && $inv->type !== 'storno')
                             <x-nx-button variant="danger" class="ml-auto" wire:loading.attr="disabled" wire:target="stornieren"
                                 x-on:click="await $confirm(`Rechnung {{ $inv->anzeigeNummer() }} wirklich stornieren? easybill erzeugt einen Stornobeleg. Das lässt sich nicht rückgängig machen.`) && $wire.stornieren({{ $inv->id }})">Stornieren</x-nx-button>
@@ -289,6 +307,33 @@
             </div>
         @endforelse
     </x-nx-panel>
+
+    {{-- Modal: Abschlag (a conto) aus dem Angebot --}}
+    <x-nx-modal wire:model="showAbschlagModal" size="md" :hideFooter="true">
+        <x-slot name="header">Abschlag aus Angebot</x-slot>
+        <form wire:submit.prevent="createAbschlag" class="space-y-4">
+            <p class="m-0 text-xs text-[color:var(--nx-muted)]">
+                Legt eine Teilrechnung als Entwurf an: je Steuersatz eine Position über den gewählten Anteil des aktuellen Angebots (netto). In easybill passiert dabei noch nichts.
+            </p>
+            <div>
+                <label class="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-[color:var(--nx-faint)]">Abschlag in Prozent</label>
+                <div class="flex items-center gap-2">
+                    <input wire:model="abschlagProzent" type="number" min="1" max="100" step="0.01"
+                           class="w-28 border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1.5 text-xs font-mono">
+                    <span class="text-xs text-[color:var(--nx-muted)]">% vom Angebot</span>
+                    @foreach([30, 50, 70] as $p)
+                        <button type="button" wire:click="$set('abschlagProzent', {{ $p }})"
+                                class="rounded-[6px] border border-[color:var(--nx-line-strong)] bg-[color:var(--nx-surface)] px-2 py-1 text-xs text-[color:var(--nx-muted)] hover:bg-[color:var(--nx-hover)]">{{ $p }} %</button>
+                    @endforeach
+                </div>
+                @error('abschlagProzent') <p class="mt-1.5 mb-0 text-xs text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
+            </div>
+            <div class="flex justify-end gap-2 border-t border-[color:var(--nx-line)] pt-4">
+                <x-nx-button type="button" variant="secondary" wire:click="$set('showAbschlagModal', false)">Abbrechen</x-nx-button>
+                <x-nx-button type="submit" variant="primary">Abschlag anlegen</x-nx-button>
+            </div>
+        </form>
+    </x-nx-modal>
 
     {{-- Modal: Belegdaten + Positionen. Aenderbar nur, solange der Beleg ein
          lokaler Entwurf ist - danach fuehrt easybill den Beleg. --}}
@@ -360,6 +405,26 @@
                 </div>
             @endif
 
+            @if($editierbar && $active->type === 'schlussrechnung')
+                {{-- Schlussrechnung: abgeschlossene Teilrechnungen als Abzugspositionen.
+                     Der Knopf baut nur diese Abzuege neu auf, alles andere bleibt stehen. --}}
+                @php $abzuege = $active->items->whereNotNull('related_invoice_id')->pluck('related_invoice_id')->unique()->count(); @endphp
+                <div class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[color:var(--nx-line)] bg-[color:var(--nx-bg)] px-3 py-2">
+                    <span class="text-xs text-[color:var(--nx-muted)]">
+                        @if($abzuege > 0)
+                            {{ $abzuege }} {{ $abzuege === 1 ? 'Teilrechnung ist' : 'Teilrechnungen sind' }} abgezogen.
+                        @else
+                            Keine Teilrechnung abgezogen.
+                        @endif
+                        Abgezogen werden nur abgeschlossene, nicht stornierte Teilrechnungen{{ ($abzugAktiv ?? true) ? '' : ' (automatischer Abzug ist in den Einstellungen aus)' }}.
+                    </span>
+                    <x-nx-button type="button" wire:click="teilrechnungenAbziehen" wire:loading.attr="disabled" wire:target="teilrechnungenAbziehen">
+                        @svg('heroicon-o-arrow-path', 'w-3.5 h-3.5')
+                        <span>Teilrechnungen abziehen</span>
+                    </x-nx-button>
+                </div>
+            @endif
+
             {{-- Positionen --}}
             @if($active && $active->items->isEmpty())
                 <p class="text-xs text-[color:var(--nx-muted)] text-center py-4">Noch keine Positionen.</p>
@@ -384,6 +449,9 @@
                                 <td class="px-2 py-1 text-xs text-[color:var(--nx-muted)] align-top">{{ $it->gruppe }}</td>
                                 <td class="px-2 py-1 text-xs text-[color:var(--nx-text)] align-top">
                                     {{ $it->name }}
+                                    @if($it->related_invoice_id)
+                                        <span class="ml-1 rounded-full bg-[color:var(--nx-bg)] px-1.5 py-0.5 text-[10px] font-semibold text-[color:var(--nx-muted)]" title="Automatisch aus einer Teilrechnung – wird mit „Teilrechnungen abziehen“ neu aufgebaut">Abzug</span>
+                                    @endif
                                     @if(trim((string) $it->description) !== '')
                                         <div class="mt-0.5 whitespace-pre-line text-[11px] text-[color:var(--nx-muted)]">{{ $it->description }}</div>
                                     @endif

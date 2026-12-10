@@ -314,6 +314,28 @@
                             </p>
                         </div>
 
+                        <div class="border-t border-[color:var(--nx-line)] pt-4">
+                            <label class="block text-xs font-semibold text-[color:var(--nx-text)] mb-1">Schlussrechnung und Teilrechnungen</label>
+                            <select wire:model.live="schlussrechnungAbzug" class="w-full max-w-md border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                                <option value="positions">Teilrechnungen als Abzugspositionen auf der Schlussrechnung</option>
+                                <option value="none">Kein automatischer Abzug</option>
+                            </select>
+                            <p class="mt-1 text-xs text-[color:var(--nx-muted)]">
+                                Mit Abzug bekommt eine neue Schlussrechnung je abgeschlossener Teilrechnung eine negative Position (netto je Steuersatz), sodass nur der Rest berechnet wird. Ohne Abzug steht die Schlussrechnung über den vollen Betrag und der Abzug wird von Hand eingetragen.
+                            </p>
+                        </div>
+
+                        <div class="border-t border-[color:var(--nx-line)] pt-4">
+                            <label class="block text-xs font-semibold text-[color:var(--nx-text)] mb-1">Gutschriften</label>
+                            <select wire:model.live="gutschriftModus" class="w-full max-w-md border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                                <option value="related">Nur mit Bezug auf eine abgeschlossene Rechnung</option>
+                                <option value="free">Auch frei anlegbar (ohne Bezug)</option>
+                            </select>
+                            <p class="mt-1 text-xs text-[color:var(--nx-muted)]">
+                                Mit Bezug entsteht die Gutschrift über den Knopf „Gutschrift" an einer abgeschlossenen Rechnung und übernimmt deren Positionen (kürzbar für eine Teilgutschrift). „Frei" bietet sie zusätzlich unter „Neue Rechnung" an.
+                            </p>
+                        </div>
+
                     </div>
                 </x-nx-panel>
             </div>

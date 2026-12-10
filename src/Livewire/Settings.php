@@ -48,6 +48,8 @@ class Settings extends Component
     // Rechnungsstellung ueber easybill
     public bool $easybillEnabled = false;
     public string $easybillMode = 'draft';
+    public string $schlussrechnungAbzug = 'positions';
+    public string $gutschriftModus = 'related';
 
     public string $newCostCenter  = '';
     public string $newCostCarrier = '';
@@ -119,6 +121,8 @@ class Settings extends Component
         $this->initialInfoSubject        = SettingsService::initialInfoSubject($teamId);
         $this->easybillEnabled           = SettingsService::easybillEnabled($teamId);
         $this->easybillMode              = SettingsService::easybillMode($teamId);
+        $this->schlussrechnungAbzug      = SettingsService::schlussrechnungAbzug($teamId);
+        $this->gutschriftModus           = SettingsService::gutschriftModus($teamId);
     }
 
     public function updatedInitialInfoEnabled(bool $value): void
@@ -161,6 +165,18 @@ class Settings extends Component
         $mode = in_array($value, ['draft', 'complete'], true) ? $value : 'draft';
         $this->easybillMode = $mode;
         SettingsService::setEasybillMode($this->teamId(), $mode);
+    }
+
+    public function updatedSchlussrechnungAbzug(string $value): void
+    {
+        SettingsService::setSchlussrechnungAbzug($this->teamId(), $value);
+        $this->schlussrechnungAbzug = SettingsService::schlussrechnungAbzug($this->teamId());
+    }
+
+    public function updatedGutschriftModus(string $value): void
+    {
+        SettingsService::setGutschriftModus($this->teamId(), $value);
+        $this->gutschriftModus = SettingsService::gutschriftModus($this->teamId());
     }
 
     public function updatedQuoteDefaultValidityDays(int|string $value): void

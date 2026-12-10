@@ -15,7 +15,7 @@ class InvoiceItem extends Model
 
     protected $fillable = [
         'uuid', 'user_id', 'team_id',
-        'invoice_id', 'article_id',
+        'invoice_id', 'article_id', 'related_invoice_id',
         'gruppe', 'name', 'description',
         'quantity', 'quantity2', 'gebinde',
         'unit_price', 'discount', 'discount_type', 'mwst_rate', 'total',
@@ -30,6 +30,7 @@ class InvoiceItem extends Model
         'discount'   => 'decimal:2',
         'total'      => 'decimal:2',
         'mwst_rate'  => 'integer',
+        'related_invoice_id' => 'integer',
     ];
 
     protected static function booted(): void

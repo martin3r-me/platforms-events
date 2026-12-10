@@ -173,24 +173,50 @@ class Invoice extends Model
     }
 
     /**
-     * Totale aus Items neu berechnen. Ein Gesamtrabatt verteilt sich
-     * anteilig auf die Steuersaetze - so rechnet auch easybill.
+     * In easybill festgeschrieben und nicht storniert - eine echte Forderung.
+     * Altbelege zaehlen mit, wenn sie gestellt (nicht Entwurf, nicht storniert) sind.
      */
-    public function recalculate(): void
+    public function istAbgeschlossen(): bool
+    {
+        if ($this->easybill_document_id) {
+            return $this->easybill_state === 'done' && $this->status !== 'cancelled';
+        }
+
+        return in_array($this->status, ['sent', 'paid', 'overdue'], true);
+    }
+
+    /**
+     * Netto je Steuersatz, nach dem Gesamtrabatt des Belegs.
+     * Ein Gesamtrabatt verteilt sich anteilig auf die Steuersaetze - so
+     * rechnet auch easybill.
+     *
+     * @return array<int, float> [Steuersatz => Netto]
+     */
+    public function nettoJeSteuersatz(): array
     {
         $items = $this->items()->get();
         $summe = round((float) $items->sum('total'), 2);
-        $faktor = $summe > 0 ? ($summe - $this->gesamtrabatt($summe)) / $summe : 1.0;
+        $faktor = $summe != 0.0 ? ($summe - $this->gesamtrabatt($summe)) / $summe : 1.0;
 
-        $netto0  = round((float) $items->where('mwst_rate', 0)->sum('total') * $faktor, 2);
-        $netto7  = round((float) $items->where('mwst_rate', 7)->sum('total') * $faktor, 2);
-        $netto19 = round((float) $items->where('mwst_rate', 19)->sum('total') * $faktor, 2);
+        return $items->groupBy(fn ($i) => (int) $i->mwst_rate)
+            ->map(fn ($gruppe) => round((float) $gruppe->sum('total') * $faktor, 2))
+            ->sortKeys()
+            ->all();
+    }
+
+    /** Totale aus Items neu berechnen (siehe nettoJeSteuersatz). */
+    public function recalculate(): void
+    {
+        $netto = $this->nettoJeSteuersatz();
+        $netto7  = (float) ($netto[7] ?? 0);
+        $netto19 = (float) ($netto[19] ?? 0);
+        $gesamt  = round(array_sum($netto), 2);
 
         $this->update([
-            'netto'   => $netto0 + $netto7 + $netto19,
+            'netto'   => $gesamt,
             'mwst_7'  => round($netto7 * 0.07, 2),
             'mwst_19' => round($netto19 * 0.19, 2),
-            'brutto'  => round($netto0 + $netto7 * 1.07 + $netto19 * 1.19, 2),
+            'brutto'  => round($gesamt + $netto7 * 0.07 + $netto19 * 0.19, 2),
         ]);
     }
 }

@@ -11,6 +11,7 @@ use Platform\Events\Models\InvoiceItem;
 use Platform\Events\Services\ActivityLogger;
 use Platform\Events\Services\EasybillBridge;
 use Platform\Events\Services\QuoteInvoiceConverter;
+use Platform\Events\Services\RechnungsAufbau;
 use Platform\Events\Services\SettingsService;
 
 class Invoices extends Component
@@ -20,6 +21,10 @@ class Invoices extends Component
 
     public bool $showCreateModal = false;
     public string $newType = 'rechnung';
+
+    /** Abschlag (a conto) aus dem Angebot: Dialog und Prozentsatz. */
+    public bool $showAbschlagModal = false;
+    public $abschlagProzent = 50;
 
     /** Rueckmeldung der letzten easybill-Aktion (Fehler bleiben stehen, bis die naechste Aktion laeuft). */
     public ?string $meldung = null;
@@ -85,33 +90,96 @@ class Invoices extends Component
     public function createInvoice(): void
     {
         $event = $this->event();
-        $user = Auth::user();
 
-        if (!in_array($this->newType, ['rechnung', 'teilrechnung', 'schlussrechnung'], true)) {
+        $erlaubt = ['rechnung', 'teilrechnung', 'schlussrechnung'];
+        if (SettingsService::gutschriftModus($event->team_id) === 'free') {
+            $erlaubt[] = 'gutschrift';
+        }
+        if (!in_array($this->newType, $erlaubt, true)) {
             $this->newType = 'rechnung';
         }
 
-        $invoice = Invoice::create([
-            'team_id'          => $event->team_id,
-            'user_id'          => $user->id,
-            'event_id'         => $event->id,
-            'type'             => $this->newType,
-            'status'           => 'draft',
-            'customer_company' => $event->invoice_to ?: $event->customer ?: '',
-            'customer_contact' => $event->invoice_contact ?: '',
-            'invoice_date'     => now(),
-            'due_date'         => now()->addDays(14),
-            'cost_center'      => $event->cost_center ?: '',
-            'cost_carrier'     => $event->cost_carrier ?: '',
-            'version'          => 1,
-            'is_current'       => true,
-            'created_by'       => $user->name ?? null,
-        ]);
+        $invoice = app(RechnungsAufbau::class)->entwurf($event, $this->newType);
+        $abgezogen = $this->abzugBeiSchlussrechnung($invoice);
 
         $this->activeInvoiceId = $invoice->id;
         $this->showCreateModal = false;
-        ActivityLogger::log($event, 'invoice', "Rechnungsentwurf ({$invoice->type}) angelegt");
+        ActivityLogger::log($event, 'invoice', "Rechnungsentwurf ({$invoice->type}) angelegt"
+            . ($abgezogen > 0 ? " — {$abgezogen} Teilrechnung(en) abgezogen" : ''));
 
+        $this->dispatch('rechnungen-geaendert');
+    }
+
+    /**
+     * Neue Schlussrechnung: abgeschlossene Teilrechnungen abziehen, wenn die
+     * Einstellung das vorsieht. Liefert die Anzahl abgezogener Teilrechnungen.
+     */
+    protected function abzugBeiSchlussrechnung(Invoice $invoice): int
+    {
+        if ($invoice->type !== 'schlussrechnung' || SettingsService::schlussrechnungAbzug($invoice->team_id) !== 'positions') {
+            return 0;
+        }
+
+        return app(RechnungsAufbau::class)->teilrechnungenAbziehen($invoice);
+    }
+
+    /** Abzugspositionen der Schlussrechnung neu aufbauen (Knopf im Positions-Dialog). */
+    public function teilrechnungenAbziehen(): void
+    {
+        $invoice = $this->entwurf();
+        if (!$invoice || $invoice->type !== 'schlussrechnung') return;
+
+        app(RechnungsAufbau::class)->teilrechnungenAbziehen($invoice);
+        $this->geaendert($invoice);
+    }
+
+    // ========== Abschlag / Gutschrift ==========
+
+    public function openAbschlag(): void
+    {
+        $this->resetErrorBag();
+        $this->abschlagProzent = 50;
+        $this->showAbschlagModal = true;
+    }
+
+    /** Abschlagsrechnung (a conto) ueber einen Prozentsatz des Angebots anlegen. */
+    public function createAbschlag(): void
+    {
+        $this->validate(['abschlagProzent' => 'required|numeric|gt:0|max:100'], [], ['abschlagProzent' => 'Abschlag']);
+        $event = $this->event();
+
+        try {
+            $invoice = app(RechnungsAufbau::class)->abschlagAusAngebot($event, (float) $this->abschlagProzent);
+        } catch (\RuntimeException $e) {
+            $this->addError('abschlagProzent', $e->getMessage());
+            return;
+        }
+
+        $this->activeInvoiceId = $invoice->id;
+        $this->showAbschlagModal = false;
+        ActivityLogger::log($event, 'invoice', 'Abschlagsrechnung ueber ' . (float) $this->abschlagProzent . ' % des Angebots als Entwurf angelegt');
+        $this->dispatch('rechnungen-geaendert');
+    }
+
+    /** Gutschrift zu einer abgeschlossenen Rechnung als Entwurf anlegen. */
+    public function createGutschrift(int $invoiceId): void
+    {
+        $this->meldung = null;
+        $this->fehler = null;
+        $event = $this->event();
+        $rechnung = Invoice::where('event_id', $event->id)->find($invoiceId);
+        if (!$rechnung) return;
+
+        try {
+            $gutschrift = app(RechnungsAufbau::class)->gutschriftZu($rechnung);
+        } catch (\RuntimeException $e) {
+            $this->fehler = $e->getMessage();
+            return;
+        }
+
+        $this->activeInvoiceId = $gutschrift->id;
+        $this->meldung = 'Gutschrift zu ' . $rechnung->anzeigeNummer() . ' als Entwurf angelegt – bitte Positionen prüfen und dann übergeben';
+        ActivityLogger::log($event, 'invoice', 'Gutschrift zu ' . $rechnung->anzeigeNummer() . ' als Entwurf angelegt');
         $this->dispatch('rechnungen-geaendert');
     }
 
@@ -128,6 +196,7 @@ class Invoices extends Component
         }
 
         $result = QuoteInvoiceConverter::createFromEvent($event, $type);
+        $this->abzugBeiSchlussrechnung($result['invoice']);
 
         $this->activeInvoiceId = $result['invoice']->id;
         ActivityLogger::log($event, 'invoice', sprintf(
@@ -516,6 +585,8 @@ class Invoices extends Component
             'easybill' => app(EasybillBridge::class)->verfuegbar(Auth::user()),
             // Entwurf oder gleich abschliessen? Steht im Knopf und in der Rueckfrage.
             'easybillAbschliessen' => SettingsService::easybillMode($event->team_id) === 'complete',
+            'gutschriftFrei'       => SettingsService::gutschriftModus($event->team_id) === 'free',
+            'abzugAktiv'           => SettingsService::schlussrechnungAbzug($event->team_id) === 'positions',
             // Empfaenger der lokalen Entwuerfe: folgt der Rechnungsanschrift des Events
             'empfaenger' => app(EasybillBridge::class)->rechnungsanschrift($event)['company_name'],
         ]);

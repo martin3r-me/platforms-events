@@ -307,7 +307,7 @@ class EasybillBridge
 
         return [
             'inhalt' => base64_decode((string) ($pdf['data_base64'] ?? '')),
-            'name'   => 'Rechnung-' . ($invoice->invoice_number ?: 'Entwurf-' . $invoice->id) . '.pdf',
+            'name'   => ($invoice->type === 'gutschrift' ? 'Gutschrift-' : 'Rechnung-') . ($invoice->invoice_number ?: 'Entwurf-' . $invoice->id) . '.pdf',
             'mime'   => (string) ($pdf['mime'] ?? 'application/pdf'),
         ];
     }
@@ -1080,12 +1080,21 @@ class EasybillBridge
     }
 
     /**
-     * Angebot in easybill, auf das sich die Rechnung bezieht: die
-     * Angebots-Version, aus der sie entstanden ist - sofern sie ueber
-     * dieselbe Verbindung dort liegt.
+     * Beleg in easybill, auf den sich dieser bezieht - sofern er ueber dieselbe
+     * Verbindung dort liegt:
+     *   - Gutschrift: die Rechnung, zu der sie gehoert
+     *   - sonst: die Angebots-Version, aus der die Rechnung entstanden ist
      */
     private function angebotsBezug(Invoice $invoice, int $connectionId): ?int
     {
+        if ($invoice->type === 'gutschrift' && $invoice->related_invoice_id) {
+            $rechnung = Invoice::find($invoice->related_invoice_id);
+
+            return $rechnung && $rechnung->easybill_document_id && (int) $rechnung->easybill_connection_id === $connectionId
+                ? (int) $rechnung->easybill_document_id
+                : null;
+        }
+
         $quote = $invoice->quote_id ? Quote::find($invoice->quote_id) : null;
 
         return $quote && $quote->easybill_document_id && (int) $quote->easybill_connection_id === $connectionId

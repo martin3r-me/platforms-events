@@ -31,6 +31,8 @@ class SettingsService
     protected const KEY_INITIAL_INFO_SUBJECT          = 'initial_info_subject';
     protected const KEY_EASYBILL_ENABLED              = 'easybill_enabled';
     protected const KEY_EASYBILL_MODE                 = 'easybill_mode';
+    protected const KEY_INVOICE_FINAL_DEDUCTION       = 'invoice_final_deduction';
+    protected const KEY_INVOICE_CREDIT_MODE           = 'invoice_credit_mode';
     protected const KEY_ORDER_FORM_MAIL_SUBJECT       = 'order_form_mail_subject';
 
     public const ORDER_FORM_MAIL_DEFAULT_SUBJECT = 'Auftrag {ORDER_NR} – {EVENT_NAME}';
@@ -354,6 +356,41 @@ class SettingsService
     public static function setEasybillMode(?int $teamId, string $mode): void
     {
         Setting::setFor($teamId, self::KEY_EASYBILL_MODE, in_array($mode, ['draft', 'complete'], true) ? $mode : 'draft');
+    }
+
+    /**
+     * Schlussrechnung und Teilrechnungen:
+     * 'positions' = abgeschlossene Teilrechnungen stehen als Abzugspositionen
+     *               (netto je Steuersatz) auf der Schlussrechnung
+     * 'none'      = kein automatischer Abzug (wird von Hand bzw. in easybill gefuehrt)
+     */
+    public static function schlussrechnungAbzug(?int $teamId): string
+    {
+        $raw = Setting::getFor($teamId, self::KEY_INVOICE_FINAL_DEDUCTION);
+
+        return in_array($raw, ['positions', 'none'], true) ? $raw : 'positions';
+    }
+
+    public static function setSchlussrechnungAbzug(?int $teamId, string $modus): void
+    {
+        Setting::setFor($teamId, self::KEY_INVOICE_FINAL_DEDUCTION, in_array($modus, ['positions', 'none'], true) ? $modus : 'positions');
+    }
+
+    /**
+     * Gutschriften:
+     * 'related' = nur mit Bezug auf eine abgeschlossene Rechnung
+     * 'free'    = zusaetzlich frei anlegbar (ohne Bezug)
+     */
+    public static function gutschriftModus(?int $teamId): string
+    {
+        $raw = Setting::getFor($teamId, self::KEY_INVOICE_CREDIT_MODE);
+
+        return in_array($raw, ['related', 'free'], true) ? $raw : 'related';
+    }
+
+    public static function setGutschriftModus(?int $teamId, string $modus): void
+    {
+        Setting::setFor($teamId, self::KEY_INVOICE_CREDIT_MODE, in_array($modus, ['related', 'free'], true) ? $modus : 'related');
     }
 
     // ---- Bestellschein-Mailversand ----
