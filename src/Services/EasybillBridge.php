@@ -710,6 +710,27 @@ class EasybillBridge
     }
 
     /**
+     * Rechnungsanschrift eines Events, so wie sie an easybill geht - fuer die
+     * Anzeige in der Kachel „Rechnungsanschrift". Braucht kein easybill, nur
+     * (wenn vorhanden) das CRM.
+     *
+     * quelle: 'rechnung' = Rechnungsempfaenger am Event, 'kunde' = Rueckfall
+     * auf den Kunden der Veranstaltung, 'leer' = niemand gewaehlt.
+     *
+     * @return array{company_name: string, street: ?string, zip_code: ?string, city: ?string, country: ?string, emails: array<int, string>, vat_identifier: ?string, crm_id: ?int, quelle: string}
+     */
+    public function rechnungsanschrift(Event $event): array
+    {
+        $empfaenger = $this->empfaenger($event);
+        $eigener = $event->invoice_crm_company_id || trim((string) $event->invoice_to) !== '';
+
+        return $this->firmaDaten($empfaenger) + [
+            'crm_id' => $empfaenger['crm_id'],
+            'quelle' => $empfaenger['name'] === '' && !$empfaenger['crm_id'] ? 'leer' : ($eigener ? 'rechnung' : 'kunde'),
+        ];
+    }
+
+    /**
      * Empfaenger eines Belegs: die CRM-Firma des Rechnungsempfaengers am
      * Event, sonst der Kunde des Events. Ein frei eingetragener
      * Rechnungsempfaenger ohne CRM-Firma gilt als eigener Name.

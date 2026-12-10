@@ -349,13 +349,8 @@
         </x-ui-page-actionbar>
     </x-slot>
 
-    <x-slot name="activity">
-        <x-ui-page-sidebar title="Aktivitäten" width="w-80" :defaultOpen="false" storeKey="activityOpen" side="right">
-            <div class="p-4 space-y-4">
-                <div class="text-xs text-[color:var(--nx-muted)]">Letzte Aktivitäten</div>
-            </div>
-        </x-ui-page-sidebar>
-    </x-slot>
+    {{-- Die Aktivitaeten-Seitenleiste rechts ist entfernt (10.12.2026). Die
+         Aktivitaeten stehen weiter im Tab „Aktivitäten" der Navigation. --}}
 
     {{-- Basis-Tab: sektionierte Notion-Detailseite (nx) --}}
     @if($activeTab === 'basis')
@@ -654,7 +649,7 @@
                         <span class="h-4 w-1 shrink-0 rounded-full bg-[color:var(--nx-accent)]"></span>
                         <div class="min-w-0">
                             <h3 class="m-0 text-[0.82rem] font-bold leading-tight text-[color:var(--nx-text)]">Rechnungsanschrift</h3>
-                            <div class="mt-0.5 text-xs text-[color:var(--nx-muted)]">Empfänger und Rechnungsdatum für alle Belege dieser Veranstaltung</div>
+                            <div class="mt-0.5 text-xs text-[color:var(--nx-muted)]">Empfänger, Anschrift und Rechnungsdatum für alle Belege dieser Veranstaltung</div>
                         </div>
                     </div>
                 <div class="space-y-0.5 p-2">
@@ -696,6 +691,51 @@
                             'klein'   => true,
                             'breite'  => 'w-56',
                         ])
+                    </x-nx-property-row>
+
+                    {{-- Die Anschrift, wie sie auf den Beleg geht: aus der CRM-Firma des
+                         Empfaengers (Name, Hauptanschrift, Haupt-E-Mail, USt-IdNr.). Nur
+                         Anzeige - gepflegt wird sie im CRM. --}}
+                    @php
+                        $ra = $rechnungsanschrift ?? [];
+                        $raOrt = trim(($ra['zip_code'] ?? '') . ' ' . ($ra['city'] ?? ''));
+                        $raHatAdresse = ($ra['street'] ?? '') !== '' || $raOrt !== '';
+                        $raCrmUrl = (($crmSlots ?? [])[($ra['quelle'] ?? '') === 'kunde' ? 'organizer' : 'invoice']['url'] ?? null);
+                    @endphp
+                    <x-nx-property-row icon="heroicon-o-map-pin" label="Anschrift" class="!items-start">
+                        @if(($ra['company_name'] ?? '') === '')
+                            <div class="py-1 text-xs text-[color:var(--nx-muted)]">Noch kein Empfänger gewählt.</div>
+                        @else
+                            <div class="py-1 text-xs leading-relaxed text-[color:var(--nx-text)]">
+                                <div class="font-semibold">{{ $ra['company_name'] }}</div>
+                                @if($raHatAdresse)
+                                    @if(($ra['street'] ?? '') !== '')<div>{{ $ra['street'] }}</div>@endif
+                                    @if($raOrt !== '')<div class="tabular-nums">{{ $raOrt }}</div>@endif
+                                    @if(!empty($ra['country']) && $ra['country'] !== 'DE')<div>{{ $ra['country'] }}</div>@endif
+                                @endif
+                                @if(!empty($ra['emails']) || !empty($ra['vat_identifier']))
+                                    <div class="mt-1 text-[color:var(--nx-muted)]">
+                                        @if(!empty($ra['emails'])){{ $ra['emails'][0] }}@endif
+                                        @if(!empty($ra['emails']) && !empty($ra['vat_identifier'])) · @endif
+                                        @if(!empty($ra['vat_identifier']))USt-IdNr. <span class="tabular-nums">{{ $ra['vat_identifier'] }}</span>@endif
+                                    </div>
+                                @endif
+
+                                @if(($ra['quelle'] ?? '') === 'kunde')
+                                    <div class="mt-1 text-[color:var(--nx-muted)]">Kein eigener Rechnungsempfänger gewählt – es gilt der Kunde der Veranstaltung.</div>
+                                @endif
+                                @if(!$raHatAdresse)
+                                    <div class="mt-1 text-[color:var(--nx-warning)]">
+                                        {{ ($ra['crm_id'] ?? null) ? 'Im CRM ist für diese Firma keine Anschrift hinterlegt.' : 'Freitext ohne CRM-Firma – es gibt keine Anschrift.' }}
+                                        @if($raCrmUrl)
+                                            <a href="{{ $raCrmUrl }}" target="_blank" rel="noopener" class="font-semibold text-[color:var(--nx-accent)]">Im CRM ergänzen</a>
+                                        @endif
+                                    </div>
+                                @elseif(empty($ra['emails']))
+                                    <div class="mt-1 text-[color:var(--nx-muted)]">Keine E-Mail-Adresse im CRM – der Versand per E-Mail braucht eine.</div>
+                                @endif
+                            </div>
+                        @endif
                     </x-nx-property-row>
                 </div>
                 </x-nx-panel>

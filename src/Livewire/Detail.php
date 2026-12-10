@@ -1626,6 +1626,10 @@ class Detail extends Component
             'mrFields'       => $mrFields,
             'counts'         => $counts,
             'rechnungSummen' => $rechnungSummen,
+            // Nur im Tab Rechnungen gebraucht: die Anschrift, wie sie auf den Beleg geht
+            'rechnungsanschrift' => $this->activeTab === 'rechnungen'
+                ? app(\Platform\Events\Services\EasybillBridge::class)->rechnungsanschrift($this->event)
+                : [],
             'quoteTree'      => $quoteTree,
             'orderTree'      => $orderTree,
             'settings'       => $settings,
