@@ -52,17 +52,23 @@
                         <div class="flex flex-wrap items-center gap-2">
                             <input type="text" wire:model="newName" wire:keydown.enter="start"
                                    placeholder="Bezeichnung, z.B. »Feedback Teilnehmer«"
-                                   class="{{ $in }} min-w-[200px] flex-1">
-                            <select wire:model="newTemplateId" class="{{ $in }} w-[220px] cursor-pointer">
-                                <option value="">Formular wählen …</option>
-                                @foreach($templates as $id => $name)
-                                    <option value="{{ $id }}">{{ $name }}</option>
-                                @endforeach
-                            </select>
+                                   class="{{ $in }} h-9 !px-3 min-w-[200px] flex-1">
+                            {{-- Dieselbe Auswahl wie ueberall im Modul statt eines nativen
+                                 <select>. Ab acht Formularen mit Suchfeld. --}}
+                            <div class="w-[240px]">
+                                @include('events::partials.auswahl', [
+                                    'model'   => 'newTemplateId',
+                                    'label'   => 'Formular wählen …',
+                                    'options' => collect($templates)->map(fn ($name, $id) => ['value' => (string) $id, 'label' => (string) $name])->values()->all(),
+                                    'aktiv'   => (string) ($newTemplateId ?? ''),
+                                    'suchbar' => count($templates) >= 8,
+                                    'voll'    => true,
+                                    'breite'  => 'w-72',
+                                ])
+                            </div>
                             <x-nx-button variant="primary" type="button" wire:click="start">Starten</x-nx-button>
                             <x-nx-button variant="secondary" type="button" wire:click="toggleNew">Abbrechen</x-nx-button>
                         </div>
-                        @error('newName') <p class="mt-1.5 mb-0 text-xs text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
                         @error('newTemplateId') <p class="mt-1.5 mb-0 text-xs text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
                     @endif
                 </div>

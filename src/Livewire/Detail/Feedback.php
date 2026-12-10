@@ -38,18 +38,16 @@ class Feedback extends Component
         $this->showNew = !$this->showNew;
         $this->resetErrorBag();
         $this->newTemplateId = null;
-        $this->newName = $this->showNew ? 'Feedback ' . $this->event()->name : '';
+        // Das Feld bleibt leer und zeigt nur den Platzhalter. Wer nichts
+        // eintraegt, bekommt beim Starten "Feedback <Veranstaltung>".
+        $this->newName = '';
     }
 
     public function start(): void
     {
         $forms = app(FormsBridge::class);
         $event = $this->event();
-        $name = trim($this->newName);
-        if ($name === '') {
-            $this->addError('newName', 'Bitte eine Bezeichnung eintragen.');
-            return;
-        }
+        $name = trim($this->newName) ?: trim('Feedback ' . $event->name);
         if (!$this->newTemplateId) {
             $this->addError('newTemplateId', 'Bitte ein Formular auswählen.');
             return;
