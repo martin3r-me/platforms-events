@@ -3,6 +3,7 @@
 namespace Platform\Events\Livewire\Detail;
 
 use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Platform\Events\Models\Event;
 use Platform\Events\Models\Invoice;
@@ -49,6 +50,16 @@ class Invoices extends Component
             ->where('is_current', true)
             ->latest('id')
             ->value('id');
+    }
+
+    /**
+     * Die Rechnungsanschrift steht in der Kachel darueber (Detail-Komponente).
+     * Aendert sie sich, zeigt die Liste den neuen Empfaenger der Entwuerfe.
+     */
+    #[On('rechnungsanschrift-geaendert')]
+    public function rechnungsanschriftGeaendert(): void
+    {
+        // Leer mit Absicht: der Aufruf allein loest das Neuzeichnen aus.
     }
 
     protected function event(): Event
@@ -492,6 +503,10 @@ class Invoices extends Component
             'invoices' => $invoices,
             'active'   => $active,
             'easybill' => app(EasybillBridge::class)->verfuegbar(Auth::user()),
+            // Entwurf oder gleich abschliessen? Steht im Knopf und in der Rueckfrage.
+            'easybillAbschliessen' => SettingsService::easybillMode($event->team_id) === 'complete',
+            // Empfaenger der lokalen Entwuerfe: folgt der Rechnungsanschrift des Events
+            'empfaenger' => app(EasybillBridge::class)->rechnungsanschrift($event)['company_name'],
         ]);
     }
 }

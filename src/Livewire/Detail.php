@@ -267,6 +267,7 @@ class Detail extends Component
         }
 
         $this->event->save();
+        $this->rechnungsanschriftMelden($slot);
         $this->crmSearch[$slot] = '';
     }
 
@@ -286,6 +287,19 @@ class Detail extends Component
             $this->event->{$cfg['label']} = $label;
         }
         $this->event->save();
+        $this->rechnungsanschriftMelden($slot);
+    }
+
+    /**
+     * Rechnungsempfaenger oder -Ansprechpartner (oder der Kunde, auf den die
+     * Rechnung zurueckfaellt) hat sich geaendert: die Rechnungsliste ist eine
+     * eigene Komponente und erfaehrt es nur ueber dieses Signal.
+     */
+    protected function rechnungsanschriftMelden(string $slot): void
+    {
+        if (in_array($slot, ['invoice', 'organizer'], true)) {
+            $this->dispatch('rechnungsanschrift-geaendert');
+        }
     }
 
     public function clearCrmContact(string $slot): void

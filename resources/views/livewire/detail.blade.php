@@ -713,11 +713,24 @@
                                     @if($raOrt !== '')<div class="tabular-nums">{{ $raOrt }}</div>@endif
                                     @if(!empty($ra['country']) && $ra['country'] !== 'DE')<div>{{ $ra['country'] }}</div>@endif
                                 @endif
-                                @if(!empty($ra['emails']) || !empty($ra['vat_identifier']))
-                                    <div class="mt-1 text-[color:var(--nx-muted)]">
-                                        @if(!empty($ra['emails'])){{ $ra['emails'][0] }}@endif
-                                        @if(!empty($ra['emails']) && !empty($ra['vat_identifier'])) · @endif
-                                        @if(!empty($ra['vat_identifier']))USt-IdNr. <span class="tabular-nums">{{ $ra['vat_identifier'] }}</span>@endif
+                                @if(($ra['anschrift_art'] ?? '') === 'rechnung')
+                                    <div class="text-[color:var(--nx-muted)]">Rechnungsanschrift der Firma aus dem CRM</div>
+                                @endif
+                                @if(!empty($ra['vat_identifier']))
+                                    <div class="mt-1 text-[color:var(--nx-muted)]">USt-IdNr. <span class="tabular-nums">{{ $ra['vat_identifier'] }}</span></div>
+                                @endif
+
+                                {{-- E-Mail fuer den Versand: Rechnungs-E-Mail der Firma, sonst der
+                                     Ansprechpartner, sonst die Haupt-E-Mail der Firma --}}
+                                @if(!empty($ra['emails']))
+                                    <div class="mt-1">
+                                        <span class="text-[color:var(--nx-muted)]">E-Mail für den Versand:</span>
+                                        <span class="font-semibold">{{ $ra['emails'][0] }}</span>
+                                        <span class="text-[color:var(--nx-muted)]">· {{ match($ra['email_herkunft'] ?? '') {
+                                            'firma_rechnung'  => 'Rechnungs-E-Mail der Firma',
+                                            'ansprechpartner' => 'vom Ansprechpartner',
+                                            default           => 'Haupt-E-Mail der Firma',
+                                        } }}</span>
                                     </div>
                                 @endif
 
@@ -731,8 +744,9 @@
                                             <a href="{{ $raCrmUrl }}" target="_blank" rel="noopener" class="font-semibold text-[color:var(--nx-accent)]">Im CRM ergänzen</a>
                                         @endif
                                     </div>
-                                @elseif(empty($ra['emails']))
-                                    <div class="mt-1 text-[color:var(--nx-muted)]">Keine E-Mail-Adresse im CRM – der Versand per E-Mail braucht eine.</div>
+                                @endif
+                                @if(empty($ra['emails']))
+                                    <div class="mt-1 text-[color:var(--nx-warning)]">Keine E-Mail-Adresse für den Versand: Im CRM ist weder an der Firma (Art „Rechnung" oder Haupt-E-Mail) noch am Ansprechpartner eine hinterlegt.</div>
                                 @endif
                             </div>
                         @endif

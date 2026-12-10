@@ -105,6 +105,9 @@ class EasybillBridge
             'easybill_document_id'   => (int) $doc['id'],
             'easybill_customer_id'   => $customerId,
             'easybill_connection_id' => (int) $connection->id,
+            // Empfaenger festhalten, wie er uebergeben wurde: aendert sich danach
+            // die Rechnungsanschrift am Event, bleibt der Beleg bei seinem Kunden.
+            'customer_company'       => $this->firmaDaten($empfaenger)['company_name'],
         ]);
         $this->anwenden($invoice, $doc);
 
@@ -717,16 +720,19 @@ class EasybillBridge
      * quelle: 'rechnung' = Rechnungsempfaenger am Event, 'kunde' = Rueckfall
      * auf den Kunden der Veranstaltung, 'leer' = niemand gewaehlt.
      *
-     * @return array{company_name: string, street: ?string, zip_code: ?string, city: ?string, country: ?string, emails: array<int, string>, vat_identifier: ?string, crm_id: ?int, quelle: string}
+     * @return array{company_name: string, street: ?string, zip_code: ?string, city: ?string, country: ?string, emails: array<int, string>, vat_identifier: ?string, crm_id: ?int, quelle: string, anschrift_art: string, email_herkunft: string}
      */
     public function rechnungsanschrift(Event $event): array
     {
         $empfaenger = $this->empfaenger($event);
         $eigener = $event->invoice_crm_company_id || trim((string) $event->invoice_to) !== '';
+        [$daten, $herkunft] = $this->firmaDatenMitHerkunft($empfaenger);
 
-        return $this->firmaDaten($empfaenger) + [
-            'crm_id' => $empfaenger['crm_id'],
-            'quelle' => $empfaenger['name'] === '' && !$empfaenger['crm_id'] ? 'leer' : ($eigener ? 'rechnung' : 'kunde'),
+        return $daten + [
+            'crm_id'          => $empfaenger['crm_id'],
+            'quelle'          => $empfaenger['name'] === '' && !$empfaenger['crm_id'] ? 'leer' : ($eigener ? 'rechnung' : 'kunde'),
+            'anschrift_art'   => $herkunft['anschrift'],   // rechnung | haupt | ''
+            'email_herkunft'  => $herkunft['email'],       // firma_rechnung | ansprechpartner | firma | ''
         ];
     }
 
@@ -735,21 +741,25 @@ class EasybillBridge
      * Event, sonst der Kunde des Events. Ein frei eingetragener
      * Rechnungsempfaenger ohne CRM-Firma gilt als eigener Name.
      *
-     * @return array{crm_id: ?int, name: string}
+     * contact_id ist der Rechnungs-Ansprechpartner des Events (fuer die E-Mail).
+     *
+     * @return array{crm_id: ?int, name: string, contact_id: ?int}
      */
     private function empfaenger(?Event $event, string $freitext = ''): array
     {
         if (!$event) {
-            return ['crm_id' => null, 'name' => trim($freitext)];
+            return ['crm_id' => null, 'name' => trim($freitext), 'contact_id' => null];
         }
+        $kontakt = $event->invoice_crm_contact_id ? (int) $event->invoice_crm_contact_id : null;
+
         if ($event->invoice_crm_company_id) {
-            return ['crm_id' => (int) $event->invoice_crm_company_id, 'name' => trim($freitext ?: (string) $event->invoice_to)];
+            return ['crm_id' => (int) $event->invoice_crm_company_id, 'name' => trim($freitext ?: (string) $event->invoice_to), 'contact_id' => $kontakt];
         }
         if (trim((string) $event->invoice_to) !== '') {
-            return ['crm_id' => null, 'name' => trim($freitext ?: (string) $event->invoice_to)];
+            return ['crm_id' => null, 'name' => trim($freitext ?: (string) $event->invoice_to), 'contact_id' => $kontakt];
         }
 
-        return ['crm_id' => $event->crm_company_id ? (int) $event->crm_company_id : null, 'name' => trim($freitext ?: (string) $event->customer)];
+        return ['crm_id' => $event->crm_company_id ? (int) $event->crm_company_id : null, 'name' => trim($freitext ?: (string) $event->customer), 'contact_id' => $kontakt];
     }
 
     /**
@@ -809,12 +819,26 @@ class EasybillBridge
 
     /**
      * Empfaenger als easybill-Kundendaten: aus der CRM-Firma (Name,
-     * Hauptanschrift, Haupt-E-Mail), sonst nur der Name.
+     * Anschrift, E-Mail, USt-IdNr.), sonst nur der Name.
      *
-     * @param array{crm_id: ?int, name: string} $empfaenger
+     * @param array{crm_id: ?int, name: string, contact_id?: ?int} $empfaenger
      * @return array{company_name: string, street: ?string, zip_code: ?string, city: ?string, country: ?string, emails: array<int, string>, vat_identifier: ?string}
      */
     private function firmaDaten(array $empfaenger): array
+    {
+        return $this->firmaDatenMitHerkunft($empfaenger)[0];
+    }
+
+    /**
+     * Wie firmaDaten(), dazu die Herkunft von Anschrift und E-Mail - fuer die
+     * Anzeige in der Kachel. Die Herkunft geht nicht an easybill.
+     *
+     * Anschrift: die Rechnungsanschrift der Firma (CRM-Adressart „Rechnung"),
+     * sonst die Hauptanschrift.
+     *
+     * @return array{0: array, 1: array{anschrift: string, email: string}}
+     */
+    private function firmaDatenMitHerkunft(array $empfaenger): array
     {
         $daten = [
             'company_name'   => $empfaenger['name'],
@@ -825,10 +849,16 @@ class EasybillBridge
             'emails'         => [],
             'vat_identifier' => null,
         ];
+        $herkunft = ['anschrift' => '', 'email' => ''];
+
+        [$mail, $herkunft['email']] = $this->mailMitHerkunft($empfaenger);
+        if ($mail) {
+            $daten['emails'] = [$mail];
+        }
 
         $crm = $this->crmFirma($empfaenger['crm_id']);
         if (!$crm) {
-            return $daten;
+            return [$daten, $herkunft];
         }
 
         $name = $crm->legal_name ?: ($crm->name ?: $crm->trading_name);
@@ -838,39 +868,68 @@ class EasybillBridge
         $daten['vat_identifier'] = $crm->vat_number ?: null;
 
         try {
-            $adresse = $crm->postalAddresses()->where('is_active', true)->orderByDesc('is_primary')->first();
+            $adressen = $crm->postalAddresses()->where('is_active', true)->with(['addressType', 'country'])->get();
+            $adresse = $adressen->first(fn ($a) => strtoupper((string) $a->addressType?->code) === 'BILLING')
+                ?: $adressen->sortByDesc('is_primary')->first();
             if ($adresse) {
                 $daten['street'] = trim($adresse->street . ' ' . $adresse->house_number) ?: null;
                 $daten['zip_code'] = $adresse->postal_code ?: null;
                 $daten['city'] = $adresse->city ?: null;
                 $code = strtoupper((string) ($adresse->country?->code ?? ''));
                 $daten['country'] = strlen($code) === 2 ? $code : null;
-            }
-            $mail = $this->firmaMail($crm);
-            if ($mail) {
-                $daten['emails'] = [$mail];
+                $herkunft['anschrift'] = strtoupper((string) $adresse->addressType?->code) === 'BILLING' ? 'rechnung' : 'haupt';
             }
         } catch (\Throwable $e) {
             // Anschrift ist Beiwerk: fehlt sie im CRM, reicht der Firmenname.
         }
 
-        return $daten;
+        return [$daten, $herkunft];
+    }
+
+    /**
+     * E-Mail-Adresse fuer den Beleg, in dieser Reihenfolge:
+     *   1. Rechnungs-E-Mail der Firma (CRM-E-Mail-Art „Rechnung") - viele
+     *      Kunden nehmen Rechnungen nur ueber dieses Postfach an
+     *   2. E-Mail des Rechnungs-Ansprechpartners am Event
+     *   3. Haupt-E-Mail der Firma
+     *
+     * @return array{0: ?string, 1: string} Adresse und Herkunft (firma_rechnung|ansprechpartner|firma|'')
+     */
+    private function mailMitHerkunft(array $empfaenger): array
+    {
+        $crm = $this->crmFirma($empfaenger['crm_id'] ?? null);
+        $firmenMails = collect();
+        try {
+            if ($crm) {
+                $firmenMails = $crm->emailAddresses()->where('is_active', true)->with('emailType')->get()->sortByDesc('is_primary')->values();
+                $rechnung = $firmenMails->first(fn ($m) => strtoupper((string) $m->emailType?->code) === 'BILLING');
+                if ($rechnung && $rechnung->email_address) {
+                    return [(string) $rechnung->email_address, 'firma_rechnung'];
+                }
+            }
+
+            $kontaktId = $empfaenger['contact_id'] ?? null;
+            $kontaktKlasse = '\\Platform\\Crm\\Models\\CrmContact';
+            if ($kontaktId && class_exists($kontaktKlasse) && ($kontakt = $kontaktKlasse::find($kontaktId))) {
+                $mail = $kontakt->emailAddresses()->where('is_active', true)->orderByDesc('is_primary')->value('email_address');
+                if ($mail) {
+                    return [(string) $mail, 'ansprechpartner'];
+                }
+            }
+
+            if ($firmenMails->isNotEmpty() && $firmenMails->first()->email_address) {
+                return [(string) $firmenMails->first()->email_address, 'firma'];
+            }
+        } catch (\Throwable $e) {
+            // CRM nicht erreichbar oder anders aufgebaut: dann eben ohne Adresse.
+        }
+
+        return [null, ''];
     }
 
     private function rechnungsMail(Invoice $invoice): ?string
     {
-        $crm = $this->crmFirma($this->empfaenger($invoice->event)['crm_id']);
-
-        return $crm ? $this->firmaMail($crm) : null;
-    }
-
-    private function firmaMail($crm): ?string
-    {
-        try {
-            return $crm->emailAddresses()->where('is_active', true)->orderByDesc('is_primary')->value('email_address') ?: null;
-        } catch (\Throwable $e) {
-            return null;
-        }
+        return $this->mailMitHerkunft($this->empfaenger($invoice->event))[0];
     }
 
     private function crmFirma(?int $id)

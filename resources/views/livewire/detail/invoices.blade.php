@@ -118,10 +118,6 @@
                             <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap text-[color:var(--nx-on-accent)]"
                                   style="background: {{ $typeColors[$inv->type] ?? 'var(--nx-info)' }};">{{ $typeLabel[$inv->type] ?? $inv->type }}</span>
 
-                            @if(!empty($inv->version))
-                                <span class="shrink-0 rounded-full border border-[rgba(25,113,194,.25)] bg-[rgba(25,113,194,.12)] px-1.5 py-0.5 text-[10px] font-semibold text-[color:var(--nx-info)]">v{{ $inv->version }}</span>
-                            @endif
-
                             <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap"
                                   style="background: {{ $s['bg'] }}; color: {{ $s['color'] }};">{{ $s['label'] }}</span>
 
@@ -130,8 +126,10 @@
                                       title="Vor der Umstellung lokal gestellt, nicht in easybill">Altbeleg</span>
                             @endif
 
+                            {{-- Die Nummer vergibt easybill beim Abschliessen. Bis dahin steht
+                                 hier kein zweites „Entwurf" neben der Status-Pille. --}}
                             <button type="button" wire:click="selectInvoice({{ $inv->id }})"
-                                    class="border-0 bg-transparent p-0 text-xs font-bold tabular-nums text-[color:var(--nx-text)] hover:text-[color:var(--nx-accent)]">{{ $inv->anzeigeNummer() }}</button>
+                                    class="border-0 bg-transparent p-0 text-xs tabular-nums hover:text-[color:var(--nx-accent)] {{ $inv->invoice_number ? 'font-bold text-[color:var(--nx-text)]' : 'text-[color:var(--nx-muted)]' }}">{{ $inv->invoice_number ?: 'noch ohne Nummer' }}</button>
 
                             @if($inv->notes)
                                 <span class="truncate text-xs text-[color:var(--nx-warning)]">{{ \Illuminate\Support\Str::limit($inv->notes, 40) }}</span>
@@ -139,8 +137,17 @@
                         </div>
 
                         <div class="text-xs text-[color:var(--nx-muted)]">
-                            {{ $inv->customer_company ?? $event->customer ?: 'Kein Kunde' }}
-                            @if($inv->customer_contact) · {{ $inv->customer_contact }} @endif
+                            {{-- Lokaler Entwurf: der Empfaenger folgt der Rechnungsanschrift
+                                 oben. Nach der Uebergabe gilt der Kunde, an den der Beleg ging. --}}
+                            @if($lokal)
+                                @if(($empfaenger ?? '') !== '')
+                                    an {{ $empfaenger }}
+                                @else
+                                    <span class="text-[color:var(--nx-warning)]">Noch kein Empfänger – bitte oben bei „Rechnung an" wählen</span>
+                                @endif
+                            @else
+                                an {{ $inv->customer_company ?: (($empfaenger ?? '') ?: '—') }}
+                            @endif
                         </div>
                         <div class="text-xs text-[color:var(--nx-faint)]">
                             <span class="tabular-nums">{{ $inv->invoice_date?->format('d.m.Y') ?? '—' }}</span>
@@ -166,8 +173,15 @@
                     @if($lokal)
                         <x-nx-button wire:click="selectInvoice({{ $inv->id }}); $wire.openItems()">Positionen</x-nx-button>
                         @if($easybill)
-                            <x-nx-button variant="primary" wire:loading.attr="disabled" wire:target="uebergeben"
-                                x-on:click="await $confirm(`Beleg an easybill übergeben? Danach lassen sich die Positionen hier nicht mehr ändern.`) && $wire.uebergeben({{ $inv->id }})">An easybill übergeben</x-nx-button>
+                            {{-- Knopf und Rueckfrage sagen, was in easybill passiert. Massgeblich
+                                 ist die Einstellung „Verhalten beim Übergeben". --}}
+                            @if($easybillAbschliessen ?? false)
+                                <x-nx-button variant="primary" wire:loading.attr="disabled" wire:target="uebergeben"
+                                    x-on:click="await $confirm(`ACHTUNG: Laut Einstellung wird der Beleg in easybill sofort ABGESCHLOSSEN. easybill vergibt eine Rechnungsnummer, der Beleg ist danach nicht mehr änderbar.\n\nNur als Entwurf übergeben? Dann abbrechen und in den Einstellungen unter Rechnungsstellung „Entwurf anlegen“ wählen.`) && $wire.uebergeben({{ $inv->id }})">An easybill übergeben und abschließen</x-nx-button>
+                            @else
+                                <x-nx-button variant="primary" wire:loading.attr="disabled" wire:target="uebergeben"
+                                    x-on:click="await $confirm(`Beleg als ENTWURF an easybill übergeben?\n\nIn easybill entsteht nur ein Entwurf: keine Rechnungsnummer, nichts wird festgeschrieben oder versendet. Die Positionen lassen sich danach hier nicht mehr ändern.`) && $wire.uebergeben({{ $inv->id }})">Als Entwurf an easybill</x-nx-button>
+                            @endif
                         @endif
                         <x-nx-button variant="danger" class="ml-auto"
                             x-on:click="await $confirm(`Entwurf wirklich löschen?`) && $wire.deleteInvoice({{ $inv->id }})">Löschen</x-nx-button>
