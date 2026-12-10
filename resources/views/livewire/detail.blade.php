@@ -114,6 +114,7 @@
                                         @php
                                             $isQuotesTab = $activeTab === 'angebote';
                                             $qArticlesActive = $isQuotesTab && $pendingQuoteView === 'articles';
+                                            $qVersandActive = $isQuotesTab && $pendingQuoteView === 'versand';
                                             $qOverviewActive = $isQuotesTab && !$pendingQuoteView && !$pendingQuoteDayId && !$pendingQuoteItemId;
                                             $qActiveItemDayId = null;
                                             if ($pendingQuoteItemId) {
@@ -125,6 +126,13 @@
                                             }
                                         @endphp
                                         <div x-show="open" x-cloak class="ml-3 border-l border-[color:var(--nx-line)] pl-2 space-y-0.5 mt-0.5">
+                                            <button type="button" wire:click="openQuoteVersand"
+                                                    class="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-xs transition
+                                                           {{ $qVersandActive ? 'bg-[color:var(--nx-accent-soft)] text-[color:var(--nx-accent)] font-semibold' : 'text-[color:var(--nx-text)] hover:bg-[color:var(--nx-hover)]' }}">
+                                                @svg('heroicon-o-paper-airplane', 'w-3.5 h-3.5 flex-shrink-0')
+                                                <span class="flex-1 text-left">Angebote versenden</span>
+                                            </button>
+
                                             <button type="button" wire:click="openQuoteArticles"
                                                     class="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-xs transition
                                                            {{ $qArticlesActive ? 'bg-[color:var(--nx-accent-soft)] text-[color:var(--nx-accent)] font-semibold' : 'text-[color:var(--nx-text)] hover:bg-[color:var(--nx-hover)]' }}">

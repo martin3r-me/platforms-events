@@ -94,9 +94,23 @@ class Quotes extends Component
             $this->openDay($initialDayId);
         } elseif ($initialView === 'articles') {
             $this->openArticles();
+        } elseif ($initialView === 'versand') {
+            $this->openVersand();
         } else {
             $this->view = 'overview';
         }
+    }
+
+    /**
+     * Seite „Angebote versenden": die Angebots-Versionen mit PDF, Kundenlink,
+     * Freigabe, Versand und easybill. Vorher stand der Block unter der
+     * Gesamt-Uebersicht.
+     */
+    public function openVersand(): void
+    {
+        $this->activeDayId = null;
+        $this->activeItemId = null;
+        $this->view = 'versand';
     }
 
     public function openDay(int $dayId): void

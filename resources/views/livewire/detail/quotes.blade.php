@@ -157,92 +157,42 @@
             @endif
         </x-nx-panel>
 
-    @else
-        {{-- ================= Modus: Gesamt-Übersicht (alle Tage + KPIs + Angebots-Versand) ================= --}}
-
-        <div class="flex items-center justify-between mb-4">
-            <div>
-                <p class="text-[1rem] font-bold text-[color:var(--nx-text)]">Angebote · Übersicht</p>
-                <p class="text-xs text-[color:var(--nx-muted)]">Alle Vorgänge je Tag mit Artikel- und Umsatzzusammenfassung</p>
-            </div>
-            @if($totalVorgaenge > 0)
-                <button x-on:click="await $confirm(`Alle {{ $totalVorgaenge }} Vorgänge aller Tage in Bestellungen überführen?`) && $wire.convertAllQuoteItemsToOrder()"
-                        class="flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[rgba(232,89,12,0.30)] bg-[rgba(232,89,12,.12)] hover:bg-[color:var(--nx-hover)] text-[color:var(--nx-warning)] text-sm font-bold cursor-pointer">
-                    @svg('heroicon-o-arrows-right-left', 'w-3.5 h-3.5')
-                    Alle in Bestellung
-                </button>
-            @endif
-        </div>
-
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 mb-4">
-            <div class="bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-lg px-3.5 py-3 text-center">
-                <p class="text-[1.3rem] font-bold text-[color:var(--nx-text)] m-0 leading-none">{{ $days->count() }}</p>
-                <p class="text-xs text-[color:var(--nx-muted)] mt-1 font-medium">Veranstaltungstage</p>
-            </div>
-            <div class="bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-lg px-3.5 py-3 text-center">
-                <p class="text-[1.3rem] font-bold text-[color:var(--nx-text)] m-0 leading-none">{{ $totalVorgaenge }}</p>
-                <p class="text-xs text-[color:var(--nx-muted)] mt-1 font-medium">Vorgänge gesamt</p>
-            </div>
-            <div class="bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-lg px-3.5 py-3 text-center">
-                <p class="text-[1.3rem] font-bold text-[color:var(--nx-text)] m-0 leading-none">{{ $totalArtikel }}</p>
-                <p class="text-xs text-[color:var(--nx-muted)] mt-1 font-medium">Artikel gesamt</p>
-            </div>
-            <div class="bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-lg px-3.5 py-3 text-center">
-                <p class="text-[0.95rem] font-bold text-[color:var(--nx-success)] m-0 leading-none font-mono">{{ $fmt($totalUmsatz) }} €</p>
-                <p class="text-xs text-[color:var(--nx-muted)] mt-1 font-medium">Umsatz gesamt</p>
-            </div>
-        </div>
-
-        @if($days->isEmpty())
-            <div class="bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-lg p-10 text-center">
-                @svg('heroicon-o-calendar-days', 'w-10 h-10 text-[color:var(--nx-faint)] mx-auto mb-3')
-                <p class="text-sm text-[color:var(--nx-muted)] m-0">Noch keine Event-Tage angelegt. Lege zuerst Tage im Basis-Tab an, bevor du Angebots-Vorgänge erstellst.</p>
-            </div>
-        @else
-            <div class="flex flex-col gap-2.5 mb-5">
-                @foreach($days as $day)
-                    @php $dayItems = $items->get($day->id, collect()); @endphp
-                    @include('events::partials.quote-day-card', ['day' => $day, 'dayItems' => $dayItems, 'fmt' => $fmt])
-                @endforeach
-            </div>
-        @endif
-
-        {{-- Angebote versenden --}}
-        <div class="mt-7 pt-6 border-t border-[color:var(--nx-line)]">
-            <div class="flex items-center justify-between mb-3.5">
-                <div>
-                    <p class="text-[0.85rem] font-bold text-[color:var(--nx-text)] mb-0.5">Angebote versenden</p>
-                    <p class="text-xs text-[color:var(--nx-muted)]">PDF erstellen · Kundenlink generieren · Antwort verfolgen</p>
-                </div>
+    @elseif($view === 'versand')
+        {{-- ================= Modus: Angebote versenden ================= --}}
+        {{-- Eigene Seite unter Angebote, wie „Bestellscheine" bei den Bestellungen:
+             je Angebots-Version eine Zeile mit PDF, Kundenlink, Freigabe, Versand
+             und easybill. Vorher stand der Block unter der Gesamt-Uebersicht. --}}
+        <x-events::kachel title="Angebote versenden"
+            :subtitle="$quotes->count() . ($quotes->count() === 1 ? ' Version' : ' Versionen') . ' · PDF erstellen, Kundenlink generieren, Antwort verfolgen'">
+            <x-slot name="action">
                 <div class="flex items-center gap-1.5">
-                    <button wire:click="createQuote"
-                            class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-[color:var(--nx-accent)] hover:bg-[color:var(--nx-accent-hover)] text-[color:var(--nx-on-accent)] border-0 cursor-pointer text-xs font-semibold">
-                        @svg('heroicon-o-plus', 'w-3 h-3')
-                        Neues Angebot
-                    </button>
                     @if($activeQuote)
-                        <button x-on:click="await $confirm(`Neue Version anlegen?`) && $wire.newVersion()"
-                                class="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] hover:bg-[color:var(--nx-hover)] text-[color:var(--nx-muted)] text-xs font-semibold">
-                            @svg('heroicon-o-document-duplicate', 'w-3 h-3')
-                            Neue Version
-                        </button>
+                        <x-nx-button type="button" x-on:click="await $confirm(`Neue Version anlegen?`) && $wire.newVersion()">
+                            @svg('heroicon-o-document-duplicate', 'w-3.5 h-3.5')
+                            <span>Neue Version</span>
+                        </x-nx-button>
                     @endif
+                    <x-nx-button variant="primary" type="button" wire:click="createQuote">
+                        @svg('heroicon-o-plus', 'w-3.5 h-3.5')
+                        <span>Neues Angebot</span>
+                    </x-nx-button>
                 </div>
-            </div>
+            </x-slot>
 
             @if($easybillFehler)
-                <div class="rounded-lg border border-[rgba(224,49,49,.3)] bg-[rgba(224,49,49,.08)] px-4 py-2.5 text-xs text-[color:var(--nx-danger)]">{{ $easybillFehler }}</div>
+                <div class="border-b border-[color:var(--nx-line)] bg-[rgba(224,49,49,.08)] px-4 py-2.5 text-xs text-[color:var(--nx-danger)]">{{ $easybillFehler }}</div>
             @endif
             @if($easybillMeldung)
-                <div class="rounded-lg border border-[rgba(47,158,68,.3)] bg-[rgba(47,158,68,.08)] px-4 py-2.5 text-xs text-[color:var(--nx-success)]">{{ $easybillMeldung }}</div>
+                <div class="border-b border-[color:var(--nx-line)] bg-[rgba(47,158,68,.08)] px-4 py-2.5 text-xs text-[color:var(--nx-success)]">{{ $easybillMeldung }}</div>
             @endif
 
             @if($quotes->isEmpty())
-                <div class="bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-lg p-8 text-center">
-                    <p class="text-sm text-[color:var(--nx-muted)] m-0">Noch kein Angebot als Dokument versendet.</p>
+                <div class="px-4 py-10 text-center">
+                    @svg('heroicon-o-document-duplicate', 'w-8 h-8 text-[color:var(--nx-faint)] mx-auto mb-2')
+                    <p class="m-0 text-xs text-[color:var(--nx-muted)]">Noch kein Angebot als Dokument angelegt.</p>
                 </div>
             @else
-                <div class="space-y-2">
+                <div>
                     @foreach($quotes as $q)
                         @php
                             $qs = $quoteStatusMeta[$q->status] ?? $quoteStatusMeta['draft'];
@@ -256,7 +206,7 @@
                             $isApprover = $apStatus === 'pending' && (int) $q->approver_id === (int) $currentUserId;
                             $canSend = $apStatus === 'approved' || $apStatus === 'none';
                         @endphp
-                        <div class="bg-[color:var(--nx-surface)] border rounded-lg px-4 py-3 {{ $activeQuote && $activeQuote->id === $q->id ? 'border-[rgba(25,113,194,.25)] ring-1 ring-[color:var(--nx-accent)]' : 'border-[color:var(--nx-line)]' }}">
+                        <div class="border-b border-[color:var(--nx-line)] px-4 py-3 last:border-0 {{ $activeQuote && $activeQuote->id === $q->id ? 'bg-[color:var(--nx-accent-soft)]' : '' }}" wire:key="angebot-{{ $q->id }}">
                             <div class="flex items-center gap-2.5 flex-wrap">
                                 <span class="text-xs font-bold px-1.5 py-0.5 rounded-full bg-[rgba(25,113,194,.12)] text-[color:var(--nx-info)] border border-[rgba(25,113,194,.25)] flex-shrink-0">v{{ $q->version }}</span>
                                 <span class="text-xs font-bold px-2 py-0.5 rounded-full whitespace-nowrap"
@@ -431,6 +381,68 @@
                     @endforeach
                 </div>
             @endif
+        </x-events::kachel>
+
+    @else
+        {{-- ================= Modus: Gesamt-Übersicht (alle Tage + KPIs) ================= --}}
+
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <p class="text-[1rem] font-bold text-[color:var(--nx-text)]">Angebote · Übersicht</p>
+                <p class="text-xs text-[color:var(--nx-muted)]">Alle Vorgänge je Tag mit Artikel- und Umsatzzusammenfassung</p>
+            </div>
+            @if($totalVorgaenge > 0)
+                <button x-on:click="await $confirm(`Alle {{ $totalVorgaenge }} Vorgänge aller Tage in Bestellungen überführen?`) && $wire.convertAllQuoteItemsToOrder()"
+                        class="flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[rgba(232,89,12,0.30)] bg-[rgba(232,89,12,.12)] hover:bg-[color:var(--nx-hover)] text-[color:var(--nx-warning)] text-sm font-bold cursor-pointer">
+                    @svg('heroicon-o-arrows-right-left', 'w-3.5 h-3.5')
+                    Alle in Bestellung
+                </button>
+            @endif
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 mb-4">
+            <div class="bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-lg px-3.5 py-3 text-center">
+                <p class="text-[1.3rem] font-bold text-[color:var(--nx-text)] m-0 leading-none">{{ $days->count() }}</p>
+                <p class="text-xs text-[color:var(--nx-muted)] mt-1 font-medium">Veranstaltungstage</p>
+            </div>
+            <div class="bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-lg px-3.5 py-3 text-center">
+                <p class="text-[1.3rem] font-bold text-[color:var(--nx-text)] m-0 leading-none">{{ $totalVorgaenge }}</p>
+                <p class="text-xs text-[color:var(--nx-muted)] mt-1 font-medium">Vorgänge gesamt</p>
+            </div>
+            <div class="bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-lg px-3.5 py-3 text-center">
+                <p class="text-[1.3rem] font-bold text-[color:var(--nx-text)] m-0 leading-none">{{ $totalArtikel }}</p>
+                <p class="text-xs text-[color:var(--nx-muted)] mt-1 font-medium">Artikel gesamt</p>
+            </div>
+            <div class="bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-lg px-3.5 py-3 text-center">
+                <p class="text-[0.95rem] font-bold text-[color:var(--nx-success)] m-0 leading-none font-mono">{{ $fmt($totalUmsatz) }} €</p>
+                <p class="text-xs text-[color:var(--nx-muted)] mt-1 font-medium">Umsatz gesamt</p>
+            </div>
+        </div>
+
+        @if($days->isEmpty())
+            <div class="bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-lg p-10 text-center">
+                @svg('heroicon-o-calendar-days', 'w-10 h-10 text-[color:var(--nx-faint)] mx-auto mb-3')
+                <p class="text-sm text-[color:var(--nx-muted)] m-0">Noch keine Event-Tage angelegt. Lege zuerst Tage im Basis-Tab an, bevor du Angebots-Vorgänge erstellst.</p>
+            </div>
+        @else
+            <div class="flex flex-col gap-2.5 mb-5">
+                @foreach($days as $day)
+                    @php $dayItems = $items->get($day->id, collect()); @endphp
+                    @include('events::partials.quote-day-card', ['day' => $day, 'dayItems' => $dayItems, 'fmt' => $fmt])
+                @endforeach
+            </div>
+        @endif
+
+        {{-- Die Angebots-Versionen (PDF, Kundenlink, Freigabe, Versand, easybill)
+             liegen auf der eigenen Seite „Angebote versenden". --}}
+        <div class="flex items-center justify-between gap-3 rounded-[8px] border border-[color:var(--nx-line)] bg-[color:var(--nx-surface)] px-4 py-3">
+            <div class="min-w-0 text-xs text-[color:var(--nx-muted)]">
+                {{ $quotes->count() }} {{ $quotes->count() === 1 ? 'Angebots-Version' : 'Angebots-Versionen' }} · PDF, Kundenlink, Freigabe und Versand
+            </div>
+            <x-nx-button type="button" wire:click="$parent.openQuoteVersand()">
+                @svg('heroicon-o-paper-airplane', 'w-3.5 h-3.5')
+                <span>Angebote versenden</span>
+            </x-nx-button>
         </div>
     @endif
 

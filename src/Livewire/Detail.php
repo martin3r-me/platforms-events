@@ -191,6 +191,17 @@ class Detail extends Component
         $this->activeTab = 'bestellungen';
     }
 
+    /**
+     * Angebote versenden: eigene Seite unter Angebote - die Angebots-Versionen
+     * mit PDF, Kundenlink, Freigabe, Versand und easybill.
+     */
+    public function openQuoteVersand(): void
+    {
+        $this->resetPendingQuote();
+        $this->pendingQuoteView = 'versand';
+        $this->activeTab = 'angebote';
+    }
+
     public function openQuoteArticles(): void
     {
         $this->resetPendingQuote();
