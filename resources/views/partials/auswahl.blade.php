@@ -16,6 +16,7 @@
     @param bool   $kompakt  Form fuer Tabellenzellen: rahmenlos bis zum Hovern
     @param bool   $leerbar  Erste Zeile hebt die Auswahl wieder auf
     @param bool   $voll     Knopf fuellt die Spalte, statt sich auf den Text zu ziehen
+    @param bool   $klein    Niedriger Knopf (28px) - fuer die Kopfzeile neben den Chips
     @param string $breite   Breite des Panels (Tailwind-Klasse)
 --}}
 @props([
@@ -27,6 +28,7 @@
     'kompakt' => false,
     'leerbar' => true,
     'voll' => false,
+    'klein' => false,
     'breite' => 'w-64',
     'stil' => null,      // Inline-Farbe fuer den Knopf (z.B. Status-Pille)
     'aktion' => null,    // Livewire-Methode statt $wire.set (bekommt den Wert)
@@ -52,7 +54,8 @@
         ? 'flex w-full items-center gap-1 rounded-[6px] border border-transparent px-2.5 py-1.5 text-left text-xs transition-colors hover:border-[color:var(--nx-line-strong)] focus:outline-none focus:border-[color:var(--nx-accent)] '
             . ($gesetzt ? 'text-[color:var(--nx-text)]' : 'text-[color:var(--nx-faint)]')
         : ($voll ? 'flex w-full justify-between ' : 'inline-flex ')
-            . 'h-9 items-center gap-1.5 rounded-md border bg-[color:var(--nx-surface)] px-3 text-xs transition-colors '
+            . ($klein ? 'h-7 px-2.5 ' : 'h-9 px-3 ')
+            . 'items-center gap-1.5 rounded-md border bg-[color:var(--nx-surface)] text-xs transition-colors '
             . ($gesetzt
                 ? 'border-[color:var(--nx-accent)] font-semibold text-[color:var(--nx-text)]'
                 : 'border-[color:var(--nx-line-strong)] text-[color:var(--nx-muted)] hover:bg-[color:var(--nx-hover)]');

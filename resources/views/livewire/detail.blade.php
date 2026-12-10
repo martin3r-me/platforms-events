@@ -276,7 +276,7 @@
             ['label' => 'Veranstaltungen', 'route' => 'events.manage'],
             ['label' => $event->name ?: $event->event_number],
         ]">
-            <span class="inline-flex items-center px-2.5 py-1 rounded-md border border-[color:var(--nx-line)] bg-[color:var(--nx-hover)] text-xs font-semibold tabular-nums text-[color:var(--nx-accent)]">
+            <span class="inline-flex h-7 items-center px-2.5 rounded-md border border-[color:var(--nx-line)] bg-[color:var(--nx-hover)] text-xs font-semibold tabular-nums text-[color:var(--nx-accent)]">
                 {{ $event->event_number }}
             </span>
             <button type="button"
@@ -300,6 +300,7 @@
                     'options' => $statusOptions,
                     'aktiv'   => $currentStatus,
                     'leerbar' => false,
+                    'klein'   => true,
                     'stil'    => $statusStil,
                     'breite'  => 'w-44',
                 ])
