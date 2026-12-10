@@ -22,6 +22,7 @@
 
         $tabs = [
             'basis'        => ['label' => 'Basis',             'icon' => 'heroicon-o-identification'],
+            'tage'         => ['label' => 'Tage',              'icon' => 'heroicon-o-calendar-days'],
             'details'      => ['label' => 'Details',           'icon' => 'heroicon-o-document-text'],
             'buchungen'    => ['label' => 'Räume',             'icon' => 'heroicon-o-building-office-2'],
             'ablauf'       => ['label' => 'Ablauf',            'icon' => 'heroicon-o-clock'],
@@ -58,6 +59,7 @@
                 $navGroups = [
                     'Planung' => [
                         ['key' => 'basis',        'label' => 'Basis',       'icon' => 'heroicon-o-identification'],
+                        ['key' => 'tage',         'label' => 'Tage',        'icon' => 'heroicon-o-calendar-days',     'badge' => $counts['tage']],
                         ['key' => 'details',      'label' => 'Details',     'icon' => 'heroicon-o-document-text'],
                         ['key' => 'buchungen',    'label' => 'Räume',       'icon' => 'heroicon-o-building-office-2', 'badge' => $counts['buchungen']],
                         ['key' => 'ablauf',       'label' => 'Ablauf',      'icon' => 'heroicon-o-clock',             'badge' => $counts['ablauf']],
@@ -360,8 +362,6 @@
         <x-ui-page-container background="bg-[color:var(--nx-bg)]">
             @include('events::partials.basis-tab')
         </x-ui-page-container>
-        {{-- Tag-Modal (+ Tag im Termine-Panel) --}}
-        @include('events::partials.day-modal')
     @endif
 
     {{-- Globaler Bestätigungs-Dialog (ersetzt native confirm) --}}
@@ -745,9 +745,12 @@
             </div>
         @endif
 
-        {{-- Tage-Tab entfernt: Termine werden im Basis-Tab inline verwaltet. --}}
-        {{-- Die openDayCreate/openDayEdit/deleteDay-Actions bleiben unveraendert verfuegbar
-             ueber die Basis-Spalte 1 und das weiter unten definierte Day-Modal. --}}
+        {{-- ================= Tab: Tage ================= --}}
+        {{-- Eigener Tab statt Abschnitt im Basis-Tab. Das Day-Modal weiter unten
+             bedient openDayCreate/openDayEdit. --}}
+        @if($activeTab === 'tage')
+            @include('events::partials.tage-tab')
+        @endif
 
         {{-- ================= Tab: Räume ================= --}}
         @if($activeTab === 'buchungen')
