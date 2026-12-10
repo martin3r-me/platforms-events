@@ -206,7 +206,7 @@
                             $isApprover = $apStatus === 'pending' && (int) $q->approver_id === (int) $currentUserId;
                             $canSend = $apStatus === 'approved' || $apStatus === 'none';
                         @endphp
-                        <div class="border-b border-[color:var(--nx-line)] px-4 py-3 last:border-0 {{ $activeQuote && $activeQuote->id === $q->id ? 'bg-[color:var(--nx-accent-soft)]' : '' }}" wire:key="angebot-{{ $q->id }}">
+                        <div class="border-b border-[color:var(--nx-line)] px-4 py-3 last:border-0 {{ $activeQuote && $activeQuote->id === $q->id ? 'bg-[color:var(--nx-accent-soft)]' : '' }}" wire:key="angebot-{{ $q->id }}" x-data="{ vorschau: null }">
                             <div class="flex items-center gap-2.5 flex-wrap">
                                 <span class="text-xs font-bold px-1.5 py-0.5 rounded-full bg-[rgba(25,113,194,.12)] text-[color:var(--nx-info)] border border-[rgba(25,113,194,.25)] flex-shrink-0">v{{ $q->version }}</span>
                                 <span class="text-xs font-bold px-2 py-0.5 rounded-full whitespace-nowrap"
@@ -326,10 +326,22 @@
                                             Anfrage zurück
                                         </button>
                                     @endif
-                                    <a href="{{ route('events.quote.pdf', ['event' => $event->slug, 'quoteId' => $q->id]) }}" target="_blank"
-                                       class="px-2.5 py-1 border border-[color:var(--nx-line)] rounded-md bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] text-[color:var(--nx-muted)] text-xs font-semibold no-underline">
-                                        PDF
-                                    </a>
+                                    {{-- PDF zum Ansehen: das eigene Angebot (geht an den Kunden) und, falls
+                                         uebergeben, das aus easybill (Buchhaltung). Es ist immer nur eine
+                                         Vorschau offen. --}}
+                                    <button type="button" x-on:click="vorschau = vorschau === 'eigen' ? null : 'eigen'"
+                                            :class="vorschau === 'eigen' ? 'border-[color:var(--nx-accent)] text-[color:var(--nx-text)]' : 'border-[color:var(--nx-line)] text-[color:var(--nx-muted)]'"
+                                            class="px-2.5 py-1 border rounded-md bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] text-xs font-semibold cursor-pointer">
+                                        <span x-text="vorschau === 'eigen' ? 'PDF schließen' : 'PDF ansehen'">PDF ansehen</span>
+                                    </button>
+                                    @if($easybill && $q->easybill_document_id)
+                                        <button type="button" x-on:click="vorschau = vorschau === 'easybill' ? null : 'easybill'"
+                                                :class="vorschau === 'easybill' ? 'border-[color:var(--nx-accent)] text-[color:var(--nx-text)]' : 'border-[color:var(--nx-line)] text-[color:var(--nx-muted)]'"
+                                                class="px-2.5 py-1 border rounded-md bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] text-xs font-semibold cursor-pointer"
+                                                title="Das Angebot, wie es für die Buchhaltung in easybill liegt">
+                                            <span x-text="vorschau === 'easybill' ? 'easybill-PDF schließen' : 'easybill-PDF ansehen'">easybill-PDF ansehen</span>
+                                        </button>
+                                    @endif
                                     <button type="button"
                                             x-data="{ copied: false }"
                                             @click="navigator.clipboard.writeText('{{ route('events.public.quote', ['token' => $q->token]) }}'); copied = true; setTimeout(() => copied = false, 1500)"
@@ -377,6 +389,45 @@
                                     </button>
                                 </div>
                             </div>
+
+                            {{-- Vorschau wie bei Rechnungen und Bestellscheinen: A4-Verhaeltnis, Seite
+                                 auf die Breite gezogen. Die Rahmen entstehen erst beim Aufklappen. --}}
+                            @php
+                                $eigenUrl = route('events.quote.pdf', ['event' => $event->slug, 'quoteId' => $q->id]);
+                                $easybillUrl = ($easybill && $q->easybill_document_id) ? route('events.quote.beleg', ['event' => $event->slug, 'quoteId' => $q->id]) : null;
+                            @endphp
+                            <template x-if="vorschau === 'eigen'">
+                                <div class="mt-3 overflow-hidden rounded-[6px] border border-[color:var(--nx-line)] bg-[color:var(--nx-surface)]">
+                                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[color:var(--nx-line)] bg-[color:var(--nx-bg)] px-3 py-1.5 text-xs text-[color:var(--nx-muted)]">
+                                        <span>Angebot v{{ $q->version }} · so geht es an den Kunden</span>
+                                        <span class="flex items-center gap-3">
+                                            <a href="{{ $eigenUrl }}?preview=1" target="_blank" rel="noopener" class="inline-flex items-center gap-1 font-semibold text-[color:var(--nx-accent)] no-underline">
+                                                @svg('heroicon-o-arrow-top-right-on-square', 'w-3 h-3')
+                                                In neuem Tab
+                                            </a>
+                                            <a href="{{ $eigenUrl }}" class="inline-flex items-center gap-1 font-semibold text-[color:var(--nx-accent)] no-underline">
+                                                @svg('heroicon-o-document-arrow-down', 'w-3 h-3')
+                                                Herunterladen
+                                            </a>
+                                        </span>
+                                    </div>
+                                    <iframe src="{{ $eigenUrl }}?preview=1#view=FitH" class="block w-full border-0 bg-[color:var(--nx-bg)]" style="aspect-ratio: 210 / 312; min-height: 640px;"></iframe>
+                                </div>
+                            </template>
+                            @if($easybillUrl)
+                                <template x-if="vorschau === 'easybill'">
+                                    <div class="mt-3 overflow-hidden rounded-[6px] border border-[color:var(--nx-line)] bg-[color:var(--nx-surface)]">
+                                        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[color:var(--nx-line)] bg-[color:var(--nx-bg)] px-3 py-1.5 text-xs text-[color:var(--nx-muted)]">
+                                            <span>{{ $q->easybill_state === 'draft' ? 'Entwurf aus easybill' : 'Angebot aus easybill' . ($q->easybill_number ? ' · ' . $q->easybill_number : '') }} · für die Buchhaltung</span>
+                                            <a href="{{ $easybillUrl }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 font-semibold text-[color:var(--nx-accent)] no-underline">
+                                                @svg('heroicon-o-arrow-top-right-on-square', 'w-3 h-3')
+                                                In neuem Tab
+                                            </a>
+                                        </div>
+                                        <iframe src="{{ $easybillUrl }}#view=FitH" class="block w-full border-0 bg-[color:var(--nx-bg)]" style="aspect-ratio: 210 / 312; min-height: 640px;"></iframe>
+                                    </div>
+                                </template>
+                            @endif
                         </div>
                     @endforeach
                 </div>

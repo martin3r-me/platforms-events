@@ -63,10 +63,51 @@ class QuotePdfController extends Controller
             }
         }
 
-        if (!empty($appendPdfs)) {
-            return PdfService::renderWithAppendedPdfs('events::pdf.quote', $data, $filename, $appendPdfs);
+        $response = !empty($appendPdfs)
+            ? PdfService::renderWithAppendedPdfs('events::pdf.quote', $data, $filename, $appendPdfs)
+            : PdfService::render('events::pdf.quote', $data, $filename);
+
+        // ?preview=1: im Browser anzeigen statt herunterladen (Vorschau auf der Seite „Angebote versenden")
+        if ($request->boolean('preview')) {
+            $response->headers->set('Content-Disposition', 'inline; filename="' . $filename . '"');
         }
 
-        return PdfService::render('events::pdf.quote', $data, $filename);
+        return $response;
+    }
+
+    /**
+     * PDF des Angebots, wie es fuer die Buchhaltung in easybill liegt - zur
+     * Ansicht im Browser. Wird bei jedem Aufruf frisch aus easybill geholt.
+     */
+    public function beleg(Request $request, string $event, int $quoteId, \Platform\Events\Services\EasybillBridge $bridge)
+    {
+        $user = Auth::user();
+        $eventModel = Event::resolveFromSlug($event, $user->currentTeam?->id);
+        if (!$eventModel) {
+            abort(404);
+        }
+
+        $quote = Quote::where('event_id', $eventModel->id)->findOrFail($quoteId);
+        if (!$quote->easybill_document_id) {
+            abort(404);
+        }
+
+        try {
+            $pdf = $bridge->pdf($quote, $user);
+        } catch (\Throwable $e) {
+            // Die Antwort landet im Vorschau-Rahmen: eine lesbare Meldung statt einer Fehlerseite.
+            return response(
+                '<!doctype html><meta charset="utf-8"><body style="font:14px system-ui,sans-serif;color:#555;padding:24px">'
+                . e($bridge->fehlertext($e)) . '</body>',
+                502,
+                ['Content-Type' => 'text/html; charset=utf-8']
+            );
+        }
+
+        return response($pdf['inhalt'], 200, [
+            'Content-Type'        => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="' . str_replace('"', '', $pdf['name']) . '"',
+            'Cache-Control'       => 'private, no-store',
+        ]);
     }
 }

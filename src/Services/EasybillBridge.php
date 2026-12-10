@@ -301,13 +301,17 @@ class EasybillBridge
     // ------------------------------------------------------------------
 
     /** @return array{inhalt: string, name: string, mime: string} */
-    public function pdf(Invoice $invoice, $user): array
+    public function pdf(Invoice|Quote $invoice, $user): array
     {
         $pdf = $this->api($invoice)->getDocumentPdf($user, $this->belegId($invoice));
 
+        $name = $invoice instanceof Quote
+            ? 'Angebot-' . ($invoice->easybill_number ?: 'Entwurf-' . $invoice->id)
+            : ($invoice->type === 'gutschrift' ? 'Gutschrift-' : 'Rechnung-') . ($invoice->invoice_number ?: 'Entwurf-' . $invoice->id);
+
         return [
             'inhalt' => base64_decode((string) ($pdf['data_base64'] ?? '')),
-            'name'   => ($invoice->type === 'gutschrift' ? 'Gutschrift-' : 'Rechnung-') . ($invoice->invoice_number ?: 'Entwurf-' . $invoice->id) . '.pdf',
+            'name'   => $name . '.pdf',
             'mime'   => (string) ($pdf['mime'] ?? 'application/pdf'),
         ];
     }
