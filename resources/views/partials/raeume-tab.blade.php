@@ -236,10 +236,14 @@
                                 ? 'border-[color:var(--nx-accent)] bg-[color:var(--nx-accent-soft)] text-[color:var(--nx-text)]'
                                 : 'border-[color:var(--nx-line-strong)] bg-[color:var(--nx-surface)] text-[color:var(--nx-muted)] hover:bg-[color:var(--nx-hover)]' }}"
                         title="Belegt jeden Tag der Veranstaltung">
+                        {{-- Kalender statt Sync-Pfeilen: Hier wird nichts
+                             abgeglichen, es geht um die Tage. Gefuellt, wenn
+                             der Schalter an ist - gleiches Symbol, klarer
+                             Zustand. --}}
                         @if ($newBookingInline['taeglich'] ?? false)
-                            @svg('heroicon-o-check-circle', 'w-3.5 h-3.5')
+                            @svg('heroicon-s-calendar-days', 'w-3.5 h-3.5')
                         @else
-                            @svg('heroicon-o-arrow-path-rounded-square', 'w-3.5 h-3.5')
+                            @svg('heroicon-o-calendar-days', 'w-3.5 h-3.5')
                         @endif
                         <span>täglich</span>
                     </button>
