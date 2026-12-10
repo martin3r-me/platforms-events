@@ -4,7 +4,6 @@ use Illuminate\Support\Facades\Route;
 use Platform\Events\Http\Controllers\ContractAssetController;
 use Platform\Events\Http\Controllers\EmailTrackController;
 use Platform\Events\Http\Controllers\PublicContractController;
-use Platform\Events\Http\Controllers\PublicInvoiceController;
 use Platform\Events\Http\Controllers\PublicPickListController;
 use Platform\Events\Http\Controllers\PublicQuoteController;
 
@@ -14,7 +13,7 @@ use Platform\Events\Http\Controllers\PublicQuoteController;
 |--------------------------------------------------------------------------
 |
 | Token-basierte oeffentliche Routen – kein Auth. Fuer Kunden-Ansicht
-| von Angeboten, Vertraegen, Rechnungen, Pick-Listen.
+| von Angeboten, Vertraegen, Pick-Listen. Rechnungen verschickt easybill.
 |
 */
 
@@ -24,7 +23,6 @@ Route::post('/angebot/{token}/respond', [PublicQuoteController::class, 'respond'
 Route::get('/vertrag/{token}', [PublicContractController::class, 'show'])->name('events.public.contract');
 Route::post('/vertrag/{token}/respond', [PublicContractController::class, 'respond'])->name('events.public.contract.respond');
 
-Route::get('/rechnung/{token}', [PublicInvoiceController::class, 'show'])->name('events.public.invoice');
 
 Route::get('/picking/{token}', [PublicPickListController::class, 'show'])->name('events.public.picklist');
 Route::patch('/picking/{token}/items/{itemId}', [PublicPickListController::class, 'updateItem'])->name('events.public.picklist.item');

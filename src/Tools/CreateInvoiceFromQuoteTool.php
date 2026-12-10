@@ -67,8 +67,7 @@ class CreateInvoiceFromQuoteTool implements ToolContract, ToolMetadataContract
             }
 
             ActivityLogger::log($event, 'invoice', sprintf(
-                'Rechnung %s (%s) aus Angebot erzeugt — %d Position(en) uebernommen (via Tool)',
-                $invoice->invoice_number,
+                'Rechnungsentwurf (%s) aus Angebot erzeugt — %d Position(en) uebernommen (via Tool)',
                 $type,
                 $result['items'],
             ));
@@ -85,7 +84,7 @@ class CreateInvoiceFromQuoteTool implements ToolContract, ToolMetadataContract
                 'mwst_7'            => (float) $invoice->mwst_7,
                 'mwst_19'           => (float) $invoice->mwst_19,
                 'brutto'            => (float) $invoice->brutto,
-                'message'           => "Rechnung {$invoice->invoice_number} ({$type}) aus Angebot erzeugt: "
+                'message'           => "Rechnungsentwurf ({$type}) aus Angebot erzeugt (Belegnummer entsteht erst in easybill): "
                     . "{$result['items']} Position(en), brutto " . number_format((float) $invoice->brutto, 2, ',', '.') . ' €.'
                     . ($hint ?? ''),
             ]);

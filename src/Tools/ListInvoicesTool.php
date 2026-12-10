@@ -58,7 +58,10 @@ class ListInvoicesTool implements ToolContract, ToolMetadataContract
                 'due_date' => $i->due_date?->format('Y-m-d'),
                 'netto' => (float) $i->netto, 'brutto' => (float) $i->brutto,
                 'mwst_7' => (float) $i->mwst_7, 'mwst_19' => (float) $i->mwst_19,
-                'reminder_level' => $i->reminder_level,
+                'sent_at' => $i->sent_at?->toIso8601String(),
+                'easybill_document_id' => $i->easybill_document_id,
+                'easybill_state' => $i->easybill_state,
+                'easybill_synced_at' => $i->easybill_synced_at?->toIso8601String(),
             ])->toArray();
 
             return ToolResult::success([

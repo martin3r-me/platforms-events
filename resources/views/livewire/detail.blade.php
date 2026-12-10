@@ -634,7 +634,7 @@
                      weil die Anschrift darunter ebenfalls hier haengt. --}}
                 @php $fmtR = fn ($v) => number_format((float) $v, 2, ',', '.'); @endphp
                 <x-nx-stat-grid :cols="3">
-                    <x-nx-stat label="Offen" :value="$fmtR($rechnungSummen['offen']) . ' €'" hint="versendet, noch nicht bezahlt"
+                    <x-nx-stat label="Offen" :value="$fmtR($rechnungSummen['offen']) . ' €'" hint="abgeschlossen, noch nicht bezahlt"
                         icon="heroicon-o-paper-airplane" accent="var(--nx-info)" />
                     <x-nx-stat label="Bezahlt" :value="$fmtR($rechnungSummen['bezahlt']) . ' €'" hint="Zahlung eingegangen"
                         icon="heroicon-o-check-circle" accent="var(--nx-success)" />

@@ -22,17 +22,6 @@
             'overdue'   => ['bg' => 'rgba(232,89,12,.12)', 'color' => 'var(--nx-warning)', 'label' => 'Überfällig'],
             'cancelled' => ['bg' => 'rgba(224,49,49,.12)', 'color' => 'var(--nx-danger)', 'label' => 'Storniert'],
         ];
-
-        $openAmount = 0;
-        $paidAmount = 0;
-        $overdueAmount = 0;
-        foreach ($invoices as $inv) {
-            $isNegative = in_array($inv->type, ['gutschrift', 'storno']);
-            $amount = $isNegative ? -(float)$inv->brutto : (float)$inv->brutto;
-            if ($inv->status === 'sent')    $openAmount    += $amount;
-            if ($inv->status === 'paid')    $paidAmount    += $amount;
-            if ($inv->status === 'overdue') $overdueAmount += $amount;
-        }
     @endphp
 
     {{-- Eine Kachel wie Ablauf, Raeume und Kalkulation: Kopfzeile mit
@@ -48,7 +37,14 @@
                 </div>
             </div>
 
-            <div class="relative ml-auto" x-data="{ dropOpen: false }">
+            @if($easybill && $invoices->whereNotNull('easybill_document_id')->isNotEmpty())
+                <x-nx-button class="ml-auto" type="button" wire:click="alleAktualisieren" wire:loading.attr="disabled" wire:target="alleAktualisieren">
+                    @svg('heroicon-o-arrow-path', 'w-3.5 h-3.5')
+                    <span>Stand aktualisieren</span>
+                </x-nx-button>
+            @endif
+
+            <div class="relative {{ $easybill && $invoices->whereNotNull('easybill_document_id')->isNotEmpty() ? '' : 'ml-auto' }}" x-data="{ dropOpen: false }">
                 <x-nx-button variant="primary" type="button" x-on:click="dropOpen = !dropOpen">
                     @svg('heroicon-o-plus', 'w-3.5 h-3.5')
                     <span>Neue Rechnung</span>
@@ -85,9 +81,33 @@
             </div>
         </div>
 
+        {{-- Rechnungen laufen ueber easybill. Ohne Verbindung gibt es hier nur
+             den lokalen Entwurf - das steht da, statt dass Knoepfe still fehlen. --}}
+        @if(!$easybill)
+            <div class="border-b border-[color:var(--nx-line)] bg-[rgba(232,89,12,.08)] px-4 py-2.5 text-xs text-[color:var(--nx-warning)]">
+                Keine easybill-Verbindung vorhanden. Belege lassen sich vorbereiten, aber nicht stellen.
+                Die Verbindung wird im Integrations-Modul eingerichtet oder für das Team freigegeben.
+            </div>
+        @endif
+        @if($fehler)
+            <div class="border-b border-[color:var(--nx-line)] bg-[rgba(224,49,49,.08)] px-4 py-2.5 text-xs text-[color:var(--nx-danger)]">{{ $fehler }}</div>
+        @endif
+        @if($meldung)
+            <div class="border-b border-[color:var(--nx-line)] bg-[rgba(47,158,68,.08)] px-4 py-2.5 text-xs text-[color:var(--nx-success)]">{{ $meldung }}</div>
+        @endif
+
         @forelse($invoices as $inv)
             @php
                 $s = $statusMeta[$inv->status] ?? $statusMeta['draft'];
+                // 'sent' heisst: abgeschlossen und offen. Verschickt ist der Beleg erst mit sent_at.
+                if ($inv->easybill_document_id && $inv->status === 'draft') {
+                    $s['label'] = 'Entwurf in easybill';
+                } elseif ($inv->easybill_document_id && $inv->status === 'sent' && !$inv->sent_at) {
+                    $s['label'] = 'Offen';
+                }
+                $lokal = $inv->istLokalerEntwurf();
+                $alt = $inv->istAltbeleg();
+                $zustand = $inv->easybill_state;
                 $isNegative = in_array($inv->type, ['gutschrift', 'storno']);
                 $isSelected = $active && $active->id === $inv->id;
             @endphp
@@ -105,12 +125,13 @@
                             <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap"
                                   style="background: {{ $s['bg'] }}; color: {{ $s['color'] }};">{{ $s['label'] }}</span>
 
-                            @if(($inv->reminder_level ?? 0) > 0)
-                                <span class="shrink-0 rounded-full border border-[rgba(232,89,12,0.30)] bg-[rgba(232,89,12,.12)] px-1.5 py-0.5 text-[10px] font-semibold text-[color:var(--nx-warning)]">Mahnstufe {{ $inv->reminder_level }}</span>
+                            @if($alt)
+                                <span class="shrink-0 rounded-full border border-[color:var(--nx-line)] px-1.5 py-0.5 text-[10px] font-semibold text-[color:var(--nx-muted)]"
+                                      title="Vor der Umstellung lokal gestellt, nicht in easybill">Altbeleg</span>
                             @endif
 
                             <button type="button" wire:click="selectInvoice({{ $inv->id }})"
-                                    class="border-0 bg-transparent p-0 text-xs font-bold tabular-nums text-[color:var(--nx-text)] hover:text-[color:var(--nx-accent)]">{{ $inv->invoice_number }}</button>
+                                    class="border-0 bg-transparent p-0 text-xs font-bold tabular-nums text-[color:var(--nx-text)] hover:text-[color:var(--nx-accent)]">{{ $inv->anzeigeNummer() }}</button>
 
                             @if($inv->notes)
                                 <span class="truncate text-xs text-[color:var(--nx-warning)]">{{ \Illuminate\Support\Str::limit($inv->notes, 40) }}</span>
@@ -125,6 +146,8 @@
                             <span class="tabular-nums">{{ $inv->invoice_date?->format('d.m.Y') ?? '—' }}</span>
                             · fällig <span class="tabular-nums">{{ $inv->due_date?->format('d.m.Y') ?? '—' }}</span>
                             @if($inv->created_by) · von {{ $inv->created_by }} @endif
+                            @if($inv->sent_at) · versendet <span class="tabular-nums">{{ $inv->sent_at->format('d.m.Y') }}</span> @endif
+                            @if($inv->easybill_synced_at) · Stand <span class="tabular-nums">{{ $inv->easybill_synced_at->format('d.m.Y H:i') }}</span> @endif
                         </div>
                     </div>
 
@@ -136,33 +159,44 @@
                     </div>
                 </div>
 
+                {{-- Knoepfe je Zustand (siehe docs-intern/PLAN-rechnungen-easybill.md):
+                     lokaler Entwurf -> uebergeben · Entwurf drueben -> abschliessen ·
+                     abgeschlossen -> versenden/stornieren. Altbelege sind nur lesbar. --}}
                 <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
-                    @if($inv->status === 'draft')
-                        <x-nx-button wire:click="selectInvoice({{ $inv->id }}); $wire.openItems()">Bearbeiten</x-nx-button>
-                    @endif
-                    <x-nx-button :href="route('events.invoice.pdf', ['event' => $event->slug, 'invoiceId' => $inv->id])" target="_blank" rel="noopener">
-                        @svg('heroicon-o-document-arrow-down', 'w-3.5 h-3.5')
-                        <span>PDF</span>
-                    </x-nx-button>
-                    <x-nx-button type="button" x-data="{ copied: false }"
-                        x-on:click="navigator.clipboard.writeText('{{ route('events.public.invoice', ['token' => $inv->token]) }}'); copied = true; setTimeout(() => copied = false, 1500)">
-                        @svg('heroicon-o-link', 'w-3.5 h-3.5')
-                        <span x-text="copied ? 'Kopiert' : 'Link'">Link</span>
-                    </x-nx-button>
-                    @if($inv->status === 'draft')
-                        <x-nx-button variant="primary" wire:click="selectInvoice({{ $inv->id }}); $wire.setStatus('sent')">Versenden</x-nx-button>
-                    @endif
-                    @if(in_array($inv->status, ['sent', 'overdue']))
-                        <x-nx-button variant="primary"
-                            x-on:click="if (await $confirm(`Als bezahlt markieren?`)) { $wire.selectInvoice({{ $inv->id }}); $wire.setStatus('paid'); }">Bezahlt</x-nx-button>
-                        <x-nx-button x-on:click="if (await $confirm(`Mahnstufe erhöhen?`)) { $wire.selectInvoice({{ $inv->id }}); $wire.markReminded(); }">Mahnung</x-nx-button>
-                    @endif
-                    @if(in_array($inv->status, ['sent', 'paid']) && !in_array($inv->type, ['gutschrift', 'storno']))
-                        <x-nx-button x-on:click="if (await $confirm(`Gutschrift erstellen?`)) { $wire.selectInvoice({{ $inv->id }}); $wire.createGutschrift(); }">Gutschrift</x-nx-button>
-                    @endif
-                    @if($inv->status === 'draft')
+                    @if($lokal)
+                        <x-nx-button wire:click="selectInvoice({{ $inv->id }}); $wire.openItems()">Positionen</x-nx-button>
+                        @if($easybill)
+                            <x-nx-button variant="primary" wire:loading.attr="disabled" wire:target="uebergeben"
+                                x-on:click="await $confirm(`Beleg an easybill übergeben? Danach lassen sich die Positionen hier nicht mehr ändern.`) && $wire.uebergeben({{ $inv->id }})">An easybill übergeben</x-nx-button>
+                        @endif
                         <x-nx-button variant="danger" class="ml-auto"
-                            x-on:click="await $confirm(`Rechnung wirklich löschen?`) && $wire.deleteInvoice({{ $inv->id }})">Löschen</x-nx-button>
+                            x-on:click="await $confirm(`Entwurf wirklich löschen?`) && $wire.deleteInvoice({{ $inv->id }})">Löschen</x-nx-button>
+                    @elseif($alt)
+                        <x-nx-button :href="route('events.invoice.pdf', ['event' => $event->slug, 'invoiceId' => $inv->id])" target="_blank" rel="noopener">
+                            @svg('heroicon-o-document-arrow-down', 'w-3.5 h-3.5')
+                            <span>PDF</span>
+                        </x-nx-button>
+                    @elseif($easybill)
+                        <x-nx-button wire:click="pdf({{ $inv->id }})" wire:loading.attr="disabled" wire:target="pdf({{ $inv->id }})">
+                            @svg('heroicon-o-document-arrow-down', 'w-3.5 h-3.5')
+                            <span>PDF</span>
+                        </x-nx-button>
+                        @if($zustand === 'draft')
+                            <x-nx-button variant="primary" wire:loading.attr="disabled" wire:target="abschliessen"
+                                x-on:click="await $confirm(`Beleg abschließen? easybill vergibt die Rechnungsnummer, danach ist der Beleg nicht mehr änderbar.`) && $wire.abschliessen({{ $inv->id }})">Abschließen</x-nx-button>
+                        @endif
+                        @if($zustand === 'done' && !$inv->sent_at && $inv->type !== 'storno')
+                            <x-nx-button variant="primary" wire:loading.attr="disabled" wire:target="versenden"
+                                x-on:click="await $confirm(`Rechnung {{ $inv->anzeigeNummer() }} jetzt per E-Mail über easybill versenden?`) && $wire.versenden({{ $inv->id }})">Versenden</x-nx-button>
+                        @endif
+                        <x-nx-button wire:click="standHolen({{ $inv->id }})" wire:loading.attr="disabled" wire:target="standHolen({{ $inv->id }})">
+                            @svg('heroicon-o-arrow-path', 'w-3.5 h-3.5')
+                            <span>Stand aktualisieren</span>
+                        </x-nx-button>
+                        @if($zustand === 'done' && $inv->type !== 'storno')
+                            <x-nx-button variant="danger" class="ml-auto" wire:loading.attr="disabled" wire:target="stornieren"
+                                x-on:click="await $confirm(`Rechnung {{ $inv->anzeigeNummer() }} wirklich stornieren? easybill erzeugt einen Stornobeleg. Das lässt sich nicht rückgängig machen.`) && $wire.stornieren({{ $inv->id }})">Stornieren</x-nx-button>
+                        @endif
                     @endif
                 </div>
 
@@ -221,9 +255,11 @@
                                 <td class="px-2 py-1 text-xs text-center">{{ $it->mwst_rate }}%</td>
                                 <td class="px-2 py-1 text-xs font-mono text-right">{{ $fmt($it->total) }}</td>
                                 <td class="px-2 py-1">
-                                    <button x-on:click="await $confirm(`Löschen?`) && $wire.deleteItem({{ $it->id }})" class="text-[color:var(--nx-danger)] hover:text-[color:var(--nx-danger)]">
-                                        @svg('heroicon-o-trash', 'w-3 h-3')
-                                    </button>
+                                    @if($active->istLokalerEntwurf())
+                                        <button x-on:click="await $confirm(`Löschen?`) && $wire.deleteItem({{ $it->id }})" class="text-[color:var(--nx-danger)] hover:text-[color:var(--nx-danger)]">
+                                            @svg('heroicon-o-trash', 'w-3 h-3')
+                                        </button>
+                                    @endif
                                 </td>
                             </tr>
                         @endforeach
@@ -231,6 +267,7 @@
                 </table>
             @endif
 
+            @if($active && $active->istLokalerEntwurf())
             <div class="bg-[color:var(--nx-bg)] rounded-md p-3 space-y-2">
                 <p class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)]">Neue Rechnungsposition</p>
                 <div class="grid grid-cols-8 gap-2">
@@ -250,6 +287,7 @@
                     <x-nx-button wire:click="addItem" variant="primary">Position hinzufügen</x-nx-button>
                 </div>
             </div>
+            @endif
 
             <div class="flex justify-end pt-3 border-t border-[color:var(--nx-line)]">
                 <x-nx-button variant="secondary" wire:click="closeItems">Schließen</x-nx-button>

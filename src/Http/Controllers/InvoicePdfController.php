@@ -20,6 +20,11 @@ class InvoicePdfController extends Controller
 
         $invoice = Invoice::with('items')->where('event_id', $eventModel->id)->findOrFail($invoiceId);
 
+        // Nur noch fuer Altbelege: Rechnungen, die vor der Umstellung auf
+        // easybill lokal gestellt wurden, bleiben abrufbar. Alles andere
+        // bekommt sein PDF aus easybill (Detail\Invoices::pdf()).
+        if (!$invoice->istAltbeleg()) abort(404);
+
         return PdfService::render('events::pdf.invoice', [
             'event'   => $eventModel,
             'invoice' => $invoice,

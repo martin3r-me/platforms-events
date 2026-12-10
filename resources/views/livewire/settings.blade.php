@@ -300,21 +300,10 @@
         @if($activeTab === 'invoicing')
             <div class="pt-6 space-y-4">
                 <x-nx-panel title="Rechnungsstellung über easybill"
-                            subtitle="Wenn aktiviert, werden Rechnungen über den easybill-Connector erstellt (Beleg + PDF) statt lokal. Voraussetzung: die easybill-Verbindung ist diesem Team freigegeben (Integrations-Modul).">
+                            subtitle="Rechnungen werden über easybill gestellt: Belegnummer, PDF, Versand und Zahlungen kommen von dort. Voraussetzung: eine easybill-Verbindung im Integrations-Modul, eigene oder für das Team freigegebene.">
                     <div class="p-4 space-y-4">
-                        <label class="flex items-start gap-3 cursor-pointer">
-                            <input type="checkbox" wire:model.live="easybillEnabled"
-                                   class="mt-0.5 h-4 w-4 rounded border-[color:var(--nx-line)] text-[color:var(--nx-accent)] focus:ring-[color:var(--nx-accent)]">
-                            <span class="flex-1">
-                                <span class="block text-xs font-semibold text-[color:var(--nx-text)]">Rechnungen über easybill stellen</span>
-                                <span class="block mt-0.5 text-sm text-[color:var(--nx-muted)]">
-                                    Ist der Schalter aus, bleibt der bisherige lokale Rechnungs-/PDF-Weg aktiv. Die eigentliche Anbindung (Beleg anlegen + PDF zurückholen) läuft über ein Core-/Integrations-Interface — dieser Schalter steuert nur, ob der easybill-Weg genutzt wird.
-                                </span>
-                            </span>
-                        </label>
-
-                        <div class="border-t border-[color:var(--nx-line)] pt-4" x-data x-show="$wire.easybillEnabled" x-cloak>
-                            <label class="block text-xs font-semibold text-[color:var(--nx-text)] mb-1">Verhalten beim Erstellen</label>
+                        <div>
+                            <label class="block text-xs font-semibold text-[color:var(--nx-text)] mb-1">Verhalten beim Übergeben</label>
                             <select wire:model.live="easybillMode"
                                     class="w-full max-w-xs border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
                                 <option value="draft">Entwurf anlegen (ohne Rechnungsnummer)</option>
@@ -325,9 +314,6 @@
                             </p>
                         </div>
 
-                        <p class="text-xs text-[color:var(--nx-warning)] border-t border-[color:var(--nx-line)] pt-4">
-                            Hinweis: Die technische easybill-Anbindung (Core-Interface + Integrations-Adapter) ist noch nicht aktiv. Der Schalter wird bereits gespeichert und greift, sobald die Anbindung steht.
-                        </p>
                     </div>
                 </x-nx-panel>
             </div>

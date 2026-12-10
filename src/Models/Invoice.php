@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 use Symfony\Component\Uid\UuidV7;
 
 /**
- * @ai.description Rechnung zu einem Event mit Typ (rechnung|teilrechnung|schlussrechnung|gutschrift|storno) und Versionierung. Public via token. Totals werden aus Items berechnet.
+ * @ai.description Rechnung zu einem Event mit Typ (rechnung|teilrechnung|schlussrechnung|gutschrift|storno). Lokal nur Entwurf mit Positionen; Belegnummer, PDF, Versand und Zahlungen kommen aus easybill (easybill_document_id, easybill_state).
  */
 class Invoice extends Model
 {
@@ -28,6 +28,8 @@ class Invoice extends Model
         'notes', 'internal_notes',
         'cost_center', 'cost_carrier',
         'related_invoice_id',
+        'easybill_document_id', 'easybill_customer_id', 'easybill_connection_id',
+        'easybill_state', 'easybill_synced_at',
         'pdf_snapshot', 'token',
         'version', 'parent_id', 'is_current',
         'view_count', 'last_viewed_at',
@@ -43,6 +45,10 @@ class Invoice extends Model
         'sent_at'        => 'datetime',
         'reminded_at'    => 'datetime',
         'last_viewed_at' => 'datetime',
+        'easybill_synced_at'     => 'datetime',
+        'easybill_document_id'   => 'integer',
+        'easybill_customer_id'   => 'integer',
+        'easybill_connection_id' => 'integer',
         'is_current'     => 'boolean',
         'netto'          => 'decimal:2',
         'mwst_7'         => 'decimal:2',
@@ -98,6 +104,27 @@ class Invoice extends Model
     public function getRootParentId(): int
     {
         return $this->parent_id ?? $this->id;
+    }
+
+    /** Lokaler Entwurf: noch nicht an easybill uebergeben, Positionen bearbeitbar. */
+    public function istLokalerEntwurf(): bool
+    {
+        return !$this->easybill_document_id && $this->status === 'draft';
+    }
+
+    /**
+     * Beleg aus der Zeit vor easybill: lokal gestellt (eigene Nummer), nie
+     * uebergeben. Bleibt lesbar, wird aber nicht mehr veraendert.
+     */
+    public function istAltbeleg(): bool
+    {
+        return !$this->easybill_document_id && $this->status !== 'draft';
+    }
+
+    /** Belegnummer fuer Anzeige und Protokoll - Entwuerfe haben noch keine. */
+    public function anzeigeNummer(): string
+    {
+        return $this->invoice_number ?: 'Entwurf';
     }
 
     public function scopeCurrent($query)

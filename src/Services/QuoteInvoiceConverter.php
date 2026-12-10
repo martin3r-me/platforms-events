@@ -3,7 +3,6 @@
 namespace Platform\Events\Services;
 
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
 use Platform\Events\Models\Event;
 use Platform\Events\Models\Invoice;
 use Platform\Events\Models\InvoiceItem;
@@ -22,7 +21,8 @@ use Platform\Events\Models\QuoteItem;
 class QuoteInvoiceConverter
 {
     /**
-     * Komplett-Pfad: legt eine Draft-Rechnung an und uebernimmt alle
+     * Komplett-Pfad: legt einen lokalen Entwurf an (ohne Belegnummer - die
+     * entsteht in easybill) und uebernimmt alle
      * abrechenbaren Angebots-Positionen. Fuer Livewire UND Tool.
      *
      * @return array{invoice: Invoice, items: int, skipped_bausteine: int}
@@ -33,7 +33,6 @@ class QuoteInvoiceConverter
             'team_id'          => $event->team_id,
             'user_id'          => Auth::id(),
             'event_id'         => $event->id,
-            'invoice_number'   => self::nextInvoiceNumber((int) $event->team_id),
             'type'             => $type,
             'status'           => 'draft',
             'customer_company' => $event->invoice_to ?: $event->customer ?: '',
@@ -42,7 +41,6 @@ class QuoteInvoiceConverter
             'due_date'         => now()->addDays(14),
             'cost_center'      => $event->cost_center ?: '',
             'cost_carrier'     => $event->cost_carrier ?: '',
-            'token'            => Str::random(48),
             'version'          => 1,
             'is_current'       => true,
             'created_by'       => Auth::user()?->name,
@@ -114,23 +112,6 @@ class QuoteInvoiceConverter
         $invoice->recalculate();
 
         return ['items' => $created, 'skipped_bausteine' => $skipped];
-    }
-
-    /**
-     * Naechste freie Rechnungsnummer (RE-<Jahr>-NNNN) — gleiche Logik wie
-     * der manuelle Anlege-Pfad im Invoices-Tab.
-     */
-    public static function nextInvoiceNumber(int $teamId, string $prefixBase = 'RE'): string
-    {
-        $prefix = $prefixBase . '-' . now()->year . '-';
-        $last = Invoice::withTrashed()
-            ->where('team_id', $teamId)
-            ->where('invoice_number', 'like', $prefix . '%')
-            ->orderByRaw('LENGTH(invoice_number) DESC, invoice_number DESC')
-            ->value('invoice_number');
-        $next = $last ? ((int) substr($last, strlen($prefix))) + 1 : 1;
-
-        return $prefix . str_pad((string) $next, 4, '0', STR_PAD_LEFT);
     }
 
     /**
