@@ -794,7 +794,7 @@
 
             <form wire:submit.prevent="submitBulkBooking" class="space-y-4">
                 <p class="text-sm text-[color:var(--nx-muted)] -mt-1">
-                    Es wird pro Tag aus dem Tab „Basis" eine Buchung angelegt. Beginn, Ende und Personenzahl stammen aus dem jeweiligen Tag.
+                    Es wird pro Tag aus dem Tab „Basis" eine Buchung angelegt. Beginn, Ende und Personenzahl stehen dort je Tag und werden von dort übernommen – deshalb fragt dieser Dialog nur nach Raum, Bestuhlung, Optionsrang und Absprache; die gelten dann für alle Tage.
                 </p>
 
                 <div>

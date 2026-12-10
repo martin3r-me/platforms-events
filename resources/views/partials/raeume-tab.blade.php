@@ -235,7 +235,7 @@
                             {{ ($newBookingInline['taeglich'] ?? false)
                                 ? 'border-[color:var(--nx-accent)] bg-[color:var(--nx-accent-soft)] text-[color:var(--nx-text)]'
                                 : 'border-[color:var(--nx-line-strong)] bg-[color:var(--nx-surface)] text-[color:var(--nx-muted)] hover:bg-[color:var(--nx-hover)]' }}"
-                        title="Belegt jeden Tag der Veranstaltung">
+                        title="Legt diese Zeile auf jedem Tag der Veranstaltung an – mit diesen Zeiten für alle Tage">
                         {{-- Kalender statt Sync-Pfeilen: Hier wird nichts
                              abgeglichen, es geht um die Tage. Gefuellt, wenn
                              der Schalter an ist - gleiches Symbol, klarer
@@ -297,11 +297,12 @@
             <p class="m-0 mt-2 text-xs text-[color:var(--nx-muted)]">
                 Enter im Absprache-Feld oder Knopf zum Hinzufügen. „täglich" belegt automatisch alle Tage der Veranstaltung.
             </p>
-            {{-- Derselbe Hinweis-Stil wie im Ablauf: Was der Knopf oben tut,
-                 stand nirgends - man musste es ausprobieren. --}}
-            <p class="m-0 mt-1 flex items-center gap-1.5 text-xs text-[color:var(--nx-muted)]">
-                @svg('heroicon-o-information-circle', 'w-3.5 h-3.5 shrink-0 text-[color:var(--nx-info)]')
-                <span><strong class="font-semibold text-[color:var(--nx-text)]">Alle Tage übernehmen</strong> legt für jeden Tag aus dem Tab <strong class="font-semibold text-[color:var(--nx-text)]">Basis</strong> eine Buchung an – mit den Zeiten und Personenzahlen dieses Tages.</span>
+            {{-- Derselbe Hinweis-Stil wie im Ablauf. Die beiden Wege sehen
+                 gleich aus und sind es fast - der Unterschied sind die
+                 Zeiten, und der stand nirgends. --}}
+            <p class="m-0 mt-1 flex items-start gap-1.5 text-xs text-[color:var(--nx-muted)]">
+                @svg('heroicon-o-information-circle', 'w-3.5 h-3.5 shrink-0 mt-0.5 text-[color:var(--nx-info)]')
+                <span>Beide Wege legen pro Tag der Veranstaltung eine Buchung an. <strong class="font-semibold text-[color:var(--nx-text)]">Alle Tage übernehmen</strong> (oben) holt Beginn, Ende und Personenzahl aus dem jeweiligen Tag im Tab <strong class="font-semibold text-[color:var(--nx-text)]">Basis</strong>; <strong class="font-semibold text-[color:var(--nx-text)]">täglich</strong> nimmt die Zeiten aus dieser Zeile – für alle Tage dieselben.</span>
             </p>
         </div>
     </x-nx-panel>
