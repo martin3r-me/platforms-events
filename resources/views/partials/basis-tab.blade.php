@@ -35,13 +35,22 @@
                 <input wire:model.blur="event.group" type="text" placeholder="z. B. Messe" class="{{ $nxIn }}">
             </x-nx-property-row>
             <x-nx-property-row icon="heroicon-o-tag" label="Anlass">
-                <input wire:model.blur="event.event_type" type="text" list="event-type-options"
-                       placeholder="{{ !empty($settings['event_types']) ? 'Freitext oder Auswahl…' : '' }}"
-                       class="{{ $nxIn }}">
+                {{-- Dieselbe Auswahl wie ueberall im Modul statt eines Textfelds mit
+                     Browser-Liste. Ein eigener Anlass laesst sich weiter eintragen:
+                     ins Suchfeld tippen und uebernehmen. --}}
                 @if(!empty($settings['event_types']))
-                    <datalist id="event-type-options">
-                        @foreach($settings['event_types'] as $t)<option value="{{ $t }}">@endforeach
-                    </datalist>
+                    @include('events::partials.auswahl', [
+                        'model'    => 'event.event_type',
+                        'label'    => '— Anlass wählen —',
+                        'options'  => $settings['event_types'],
+                        'aktiv'    => (string) ($event->event_type ?? ''),
+                        'freitext' => true,
+                        'voll'     => true,
+                        'klein'    => true,
+                        'breite'   => 'w-72',
+                    ])
+                @else
+                    <input wire:model.blur="event.event_type" type="text" class="{{ $nxIn }}">
                 @endif
             </x-nx-property-row>
         </div>
@@ -134,10 +143,16 @@
             </x-nx-property-row>
             <x-nx-property-row icon="heroicon-o-banknotes" label="Kostenstelle">
                 @if(!empty($settings['cost_centers']))
-                    <select wire:model.blur="event.cost_center" class="{{ $nxInMn }}">
-                        <option value="">— wählen —</option>
-                        @foreach($settings['cost_centers'] as $cc)<option value="{{ $cc }}">{{ $cc }}</option>@endforeach
-                    </select>
+                    @include('events::partials.auswahl', [
+                        'model'   => 'event.cost_center',
+                        'label'   => '— Kostenstelle wählen —',
+                        'options' => $settings['cost_centers'],
+                        'aktiv'   => (string) ($event->cost_center ?? ''),
+                        'suchbar' => count($settings['cost_centers']) >= 8,
+                        'voll'    => true,
+                        'klein'   => true,
+                        'breite'  => 'w-72',
+                    ])
                 @else
                     <input wire:model.blur="event.cost_center" type="text" class="{{ $nxInMn }}">
                 @endif
@@ -217,7 +232,9 @@
                 </div>
             </x-nx-property-row>
             @php $pct = (int) preg_replace('/[^0-9]/', '', (string) ($event->potential ?? '')); @endphp
-            <div class="px-1.5 py-1" x-data="{
+            {{-- wire:key mit dem Wert: nach einer Auswahl baut Livewire den Block neu
+                 auf, sonst bliebe der Balken auf dem alten Prozentwert stehen. --}}
+            <div class="px-1.5 py-1" wire:key="potenzial-{{ $pct }}" x-data="{
                     pct: {{ $pct }},
                     bg()   { return this.pct >= 70 ? 'rgba(47,158,68,.12)' : this.pct >= 50 ? 'rgba(232,89,12,.12)' : this.pct >= 30 ? 'rgba(232,89,12,.12)' : this.pct >= 10 ? 'rgba(224,49,49,.12)' : 'var(--nx-bg)'; },
                     fill() { return this.pct >= 90 ? 'var(--nx-success)' : this.pct >= 70 ? 'var(--nx-success)' : this.pct >= 50 ? 'var(--nx-warning)' : this.pct >= 30 ? 'var(--nx-tone-amber)' : this.pct >= 10 ? 'var(--nx-danger)' : 'var(--nx-line-strong)'; },
@@ -235,11 +252,18 @@
                     $currentPotential = (string) ($event->potential ?? '');
                     $isCustomPotential = $currentPotential !== '' && !in_array($currentPotential, $potentialOptions, true);
                 @endphp
-                <select wire:model.blur="event.potential" @change="pct = parseInt($event.target.value) || 0" class="{{ $nxIn }}">
-                    <option value="">— bitte wählen —</option>
-                    @if($isCustomPotential)<option value="{{ $currentPotential }}">{{ $currentPotential }} (extern gesetzt)</option>@endif
-                    @foreach($potentialOptions as $opt)<option value="{{ $opt }}">{{ $opt }}</option>@endforeach
-                </select>
+                @include('events::partials.auswahl', [
+                    'model'   => 'event.potential',
+                    'label'   => '— bitte wählen —',
+                    'options' => array_merge(
+                        $isCustomPotential ? [['value' => $currentPotential, 'label' => $currentPotential . ' (extern gesetzt)']] : [],
+                        $potentialOptions
+                    ),
+                    'aktiv'   => $currentPotential,
+                    'voll'    => true,
+                    'klein'   => true,
+                    'breite'  => 'w-80',
+                ])
             </div>
         </div>
     </x-events::kachel>

@@ -18,6 +18,8 @@
     @param bool   $voll     Knopf fuellt die Spalte, statt sich auf den Text zu ziehen
     @param bool   $klein    Niedriger Knopf (28px) - fuer die Kopfzeile neben den Chips
     @param string $breite   Breite des Panels (Tailwind-Klasse)
+    @param bool   $freitext Eigener Wert erlaubt: was im Suchfeld steht und nicht in
+                            der Liste ist, laesst sich uebernehmen (Klick oder Enter)
 --}}
 @props([
     'model' => '',
@@ -32,6 +34,7 @@
     'breite' => 'w-64',
     'stil' => null,      // Inline-Farbe fuer den Knopf (z.B. Status-Pille)
     'aktion' => null,    // Livewire-Methode statt $wire.set (bekommt den Wert)
+    'freitext' => false,
 ])
 
 @php
@@ -87,6 +90,12 @@
             return text.toLowerCase().includes(this.suche.toLowerCase());
         },
         schliessen() { this.offen = false; this.suche = ''; },
+        // Freitext: eigener Wert, sofern er nicht schon in der Liste steht
+        bekannt: @js($eintraege->pluck('label')->map(fn ($l) => mb_strtolower($l))->all()),
+        eigener() {
+            const t = this.suche.trim();
+            return t !== '' && ! this.bekannt.includes(t.toLowerCase()) ? t : '';
+        },
      }"
      x-on:keydown.escape.window="schliessen()"
      x-on:click.outside="schliessen()"
@@ -115,9 +124,10 @@
          :style="`position: fixed; top:${oben}px; left:${links}px; min-width:${mindestbreite}px`"
          class="z-50 {{ $breite }} overflow-hidden rounded-[8px] border border-[color:var(--nx-line)] bg-[color:var(--nx-surface)] shadow-[var(--nx-shadow-pop)]">
 
-        @if ($suchbar)
+        @if ($suchbar || $freitext)
             <div class="border-b border-[color:var(--nx-line)] p-2">
-                <input type="text" x-model="suche" placeholder="Suchen …"
+                <input type="text" x-model="suche" placeholder="{{ $freitext ? 'Suchen oder neu eingeben …' : 'Suchen …' }}"
+                       @if ($freitext) x-on:keydown.enter.prevent="eigener() && ($wire.set('{{ $model }}', eigener()), schliessen())" @endif
                        class="h-8 w-full rounded-md border border-[color:var(--nx-line-strong)] bg-[color:var(--nx-surface)] px-2.5 text-xs focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
             </div>
         @endif
@@ -141,7 +151,17 @@
                 </button>
             @endforeach
 
-            @if ($eintraege->isEmpty())
+            @if ($freitext)
+                {{-- Eigener Wert: erscheint, sobald das Suchfeld etwas enthaelt, das nicht in der Liste steht --}}
+                <button type="button" x-show="eigener()" x-cloak
+                    x-on:click="$wire.set('{{ $model }}', eigener()); schliessen()"
+                    class="flex w-full items-center gap-1.5 border-t border-[color:var(--nx-line)] px-3 py-1.5 text-left text-xs text-[color:var(--nx-accent)] transition-colors hover:bg-[color:var(--nx-hover)]">
+                    @svg('heroicon-o-plus', 'w-3.5 h-3.5 shrink-0')
+                    <span class="truncate">„<span x-text="eigener()"></span>“ übernehmen</span>
+                </button>
+            @endif
+
+            @if ($eintraege->isEmpty() && ! $freitext)
                 <p class="m-0 px-3 py-2 text-sm text-[color:var(--nx-muted)]">Nichts zur Auswahl.</p>
             @endif
         </div>
