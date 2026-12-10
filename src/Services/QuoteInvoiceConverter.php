@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Auth;
 use Platform\Events\Models\Event;
 use Platform\Events\Models\Invoice;
 use Platform\Events\Models\InvoiceItem;
+use Platform\Events\Models\Quote;
 use Platform\Events\Models\QuoteItem;
 
 /**
@@ -33,6 +34,9 @@ class QuoteInvoiceConverter
             'team_id'          => $event->team_id,
             'user_id'          => Auth::id(),
             'event_id'         => $event->id,
+            // Aktuelle Angebots-Version merken: liegt sie in easybill, wird die
+            // Rechnung dort auf das Angebot bezogen (EasybillBridge::belegDaten).
+            'quote_id'         => Quote::where('event_id', $event->id)->where('is_current', true)->latest('version')->value('id'),
             'type'             => $type,
             'status'           => 'draft',
             'customer_company' => $event->invoice_to ?: $event->customer ?: '',
@@ -78,6 +82,10 @@ class QuoteInvoiceConverter
             ->all();
         $isBaustein = fn ($gruppe) => in_array(mb_strtolower(trim((string) $gruppe)), $bausteinNames, true);
 
+        // Rechnungspositionen sind immer netto. Steht das Angebot im
+        // Brutto-Modus, werden Preis und Gesamt hier zurueckgerechnet.
+        $brutto = (string) ($event->quote_price_mode ?? 'netto') === 'brutto';
+
         $maxSort = (int) InvoiceItem::where('invoice_id', $invoice->id)->max('sort_order');
         $created = 0;
         $skipped = 0;
@@ -88,6 +96,9 @@ class QuoteInvoiceConverter
                     $skipped++;
                     continue;
                 }
+
+                $rate = self::mwstRate($pos->mwst);
+                $teiler = $brutto && $rate > 0 ? 1 + $rate / 100 : 1;
 
                 $maxSort++;
                 InvoiceItem::create([
@@ -100,9 +111,9 @@ class QuoteInvoiceConverter
                     'quantity'    => (float) ($pos->anz ?? 1),
                     'quantity2'   => (float) ($pos->anz2 ?? 0),
                     'gebinde'     => (string) ($pos->gebinde ?? ''),
-                    'unit_price'  => (float) ($pos->preis ?? 0),
-                    'mwst_rate'   => self::mwstRate($pos->mwst),
-                    'total'       => (float) ($pos->gesamt ?? 0),
+                    'unit_price'  => round((float) ($pos->preis ?? 0) / $teiler, 2),
+                    'mwst_rate'   => $rate,
+                    'total'       => round((float) ($pos->gesamt ?? 0) / $teiler, 2),
                     'sort_order'  => $maxSort,
                 ]);
                 $created++;

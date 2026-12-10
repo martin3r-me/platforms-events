@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 use Symfony\Component\Uid\UuidV7;
 
 /**
- * @ai.description Angebot zu einem Event. Versioniert ueber parent_id + is_current. Public-Zugriff via token.
+ * @ai.description Angebot zu einem Event. Versioniert ueber parent_id + is_current. Public-Zugriff via token. Fuer die Buchhaltung optional zusaetzlich als Beleg in easybill (easybill_document_id, easybill_number, easybill_state).
  */
 class Quote extends Model
 {
@@ -27,6 +27,8 @@ class Quote extends Model
         'attach_floor_plans',
         'approval_status', 'approver_id', 'approval_requested_by',
         'approval_requested_at', 'approval_decided_at', 'approval_comment',
+        'easybill_document_id', 'easybill_customer_id', 'easybill_connection_id',
+        'easybill_state', 'easybill_number', 'easybill_synced_at',
     ];
 
     protected $casts = [
@@ -39,6 +41,10 @@ class Quote extends Model
         'attach_floor_plans'    => 'boolean',
         'approval_requested_at' => 'datetime',
         'approval_decided_at'   => 'datetime',
+        'easybill_synced_at'     => 'datetime',
+        'easybill_document_id'   => 'integer',
+        'easybill_customer_id'   => 'integer',
+        'easybill_connection_id' => 'integer',
     ];
 
     protected static function booted(): void

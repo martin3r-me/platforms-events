@@ -6,14 +6,22 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Platform\Events\Models\Event;
 use Platform\Events\Models\Invoice;
+use Platform\Events\Models\InvoiceItem;
+use Platform\Events\Models\Quote;
+use Platform\Events\Models\QuoteItem;
 
 /**
  * Bruecke zu easybill (ueber den Connector in platform-integrations).
  *
  * Rechnungen werden nicht mehr in diesem Modul gestellt: hier entsteht nur der
  * Entwurf mit Positionen, easybill fuehrt den Beleg (Nummer, PDF, Versand,
- * Zahlungen). Diese Klasse kapselt ALLE Aufrufe - der Rest des Moduls kennt
- * easybill nicht. Siehe docs-intern/PLAN-rechnungen-easybill.md.
+ * Zahlungen). Siehe docs-intern/PLAN-rechnungen-easybill.md.
+ *
+ * Angebote bleiben dagegen hier (Darstellung, PDF, Versand an den Kunden).
+ * Eine Angebots-Version wird nur zusaetzlich fuer die Buchhaltung als Beleg
+ * in easybill angelegt, damit dort eine Rechnung darauf aufbauen kann.
+ *
+ * Diese Klasse kapselt ALLE Aufrufe - der Rest des Moduls kennt easybill nicht.
  *
  * Lose gekoppelt wie CRM und Formulare: fehlt platform-integrations oder die
  * Verbindung, liefert verfuegbar() false und die Oberflaeche zeigt einen Hinweis.
@@ -72,9 +80,21 @@ class EasybillBridge
         }
         $api = app(self::API_CLASS)->forConnection((int) $connection->id);
 
-        $customerId = $this->kunde($invoice, $user, $api, (int) $connection->id);
+        $empfaenger = $this->empfaenger($invoice->event, (string) $invoice->customer_company);
+        $customerId = $this->kunde((int) $invoice->team_id, $empfaenger, $user, $api, (int) $connection->id);
 
-        $doc = $api->createDocument($user, $this->belegDaten($invoice, $customerId));
+        $daten = $this->belegDaten($invoice, $customerId);
+        $bezug = $this->angebotsBezug($invoice, (int) $connection->id);
+        try {
+            $doc = $api->createDocument($user, $daten + ($bezug ? ['ref_id' => $bezug] : []));
+        } catch (\Throwable $e) {
+            // Der Bezug aufs Angebot ist Beiwerk. Lehnt easybill ihn ab, entsteht
+            // die Rechnung ohne ihn - sie soll daran nicht scheitern.
+            if (!$bezug || !in_array((int) $e->getCode(), [400, 404, 409, 422], true)) {
+                throw $e;
+            }
+            $doc = $api->createDocument($user, $daten);
+        }
         if (empty($doc['id'])) {
             throw new \RuntimeException('easybill hat keinen Beleg zurückgegeben.');
         }
@@ -239,6 +259,196 @@ class EasybillBridge
     }
 
     // ------------------------------------------------------------------
+    // Angebote (nur fuer die Buchhaltung - der Kunde bekommt das Angebot von hier)
+    // ------------------------------------------------------------------
+
+    /**
+     * Legt die Angebots-Version als Beleg vom Typ Angebot in easybill an.
+     * Inhalt ist der aktuelle Angebotsstand des Events (die Positionen
+     * haengen an den Tagen, nicht an der Version).
+     */
+    public function angebotUebergeben(Quote $quote, $user, bool $abschliessen = false): void
+    {
+        if ($quote->easybill_document_id) {
+            throw new \RuntimeException('Das Angebot liegt bereits in easybill.');
+        }
+        $quote->loadMissing('event');
+        $items = $this->angebotsPositionen($quote);
+        if (!array_filter($items, fn ($i) => $i['type'] === 'POSITION')) {
+            throw new \RuntimeException('Das Angebot hat keine Positionen mit Preis.');
+        }
+
+        $connection = app(self::INTEGRATION_CLASS)->getConnectionForUser($user);
+        if (!$connection) {
+            throw new \RuntimeException('Keine easybill-Verbindung vorhanden.');
+        }
+        $api = app(self::API_CLASS)->forConnection((int) $connection->id);
+
+        $customerId = $this->kunde((int) $quote->team_id, $this->empfaenger($quote->event), $user, $api, (int) $connection->id);
+
+        $doc = $api->createDocument($user, $this->angebotsDaten($quote, $customerId, $items));
+        if (empty($doc['id'])) {
+            throw new \RuntimeException('easybill hat keinen Beleg zurückgegeben.');
+        }
+
+        $quote->update([
+            'easybill_document_id'   => (int) $doc['id'],
+            'easybill_customer_id'   => $customerId,
+            'easybill_connection_id' => (int) $connection->id,
+        ]);
+        $this->angebotAnwenden($quote, $doc);
+
+        if ($abschliessen) {
+            $this->angebotAbschliessen($quote, $user);
+        }
+    }
+
+    /**
+     * Angebotsstand erneut nach easybill schreiben. Geht nur, solange der
+     * Beleg dort noch Entwurf ist - danach braucht es eine neue Version.
+     */
+    public function angebotAktualisieren(Quote $quote, $user): void
+    {
+        if ($quote->easybill_state !== 'draft') {
+            throw new \RuntimeException('Der Beleg ist in easybill abgeschlossen und lässt sich nicht mehr ändern. Für einen neuen Stand bitte eine neue Angebots-Version anlegen und übergeben.');
+        }
+        $quote->loadMissing('event');
+        $items = $this->angebotsPositionen($quote);
+        if (!array_filter($items, fn ($i) => $i['type'] === 'POSITION')) {
+            throw new \RuntimeException('Das Angebot hat keine Positionen mit Preis.');
+        }
+
+        $doc = $this->api($quote)->updateDocument($user, $this->belegId($quote), $this->angebotsDaten($quote, (int) $quote->easybill_customer_id, $items));
+        $this->angebotAnwenden($quote, $doc + ['id' => $quote->easybill_document_id, 'is_draft' => true]);
+    }
+
+    /** Angebot drueben festschreiben: easybill vergibt die Angebotsnummer. */
+    public function angebotAbschliessen(Quote $quote, $user): void
+    {
+        $doc = $this->api($quote)->completeDocument($user, $this->belegId($quote));
+        if (empty($doc['id'])) {
+            $doc = $this->api($quote)->getDocument($user, $this->belegId($quote));
+        }
+        $this->angebotAnwenden($quote, $doc);
+    }
+
+    public function angebotStandHolen(Quote $quote, $user): void
+    {
+        $this->angebotAnwenden($quote, $this->api($quote)->getDocument($user, $this->belegId($quote)));
+    }
+
+    /**
+     * Rueckmeldung aus easybill am Angebot festhalten. Der Status des Angebots
+     * selbst (Entwurf, versendet, angenommen) gehoert dem Kundenweg hier und
+     * bleibt unberuehrt.
+     */
+    public function angebotAnwenden(Quote $quote, array $doc): void
+    {
+        $entwurf = (bool) ($doc['is_draft'] ?? false);
+        $storniert = strtoupper((string) ($doc['status'] ?? '')) === 'CANCEL' || !empty($doc['cancel_id']);
+
+        $daten = [
+            'easybill_state'     => $entwurf ? 'draft' : ($storniert ? 'cancelled' : 'done'),
+            'easybill_synced_at' => now(),
+        ];
+        if (!$entwurf && !empty($doc['number'])) {
+            $daten['easybill_number'] = (string) $doc['number'];
+        }
+
+        $quote->update($daten);
+    }
+
+    /** @return array<string, mixed> Beleg-Daten fuer ein Angebot */
+    public function angebotsDaten(Quote $quote, int $customerId, ?array $items = null): array
+    {
+        $event = $quote->event;
+        $text = $quote->valid_until ? 'Gültig bis ' . $quote->valid_until->format('d.m.Y') . '.' : null;
+
+        return array_filter([
+            'type'          => 'OFFER',
+            'customer_id'   => $customerId,
+            'document_date' => now()->format('Y-m-d'),
+            'title'         => trim('Angebot ' . ($event?->name ?? '') . ' (v' . (int) $quote->version . ')'),
+            'external_id'   => (string) $quote->uuid,
+            'order_number'  => $event?->event_number ?: null,
+            'service_date'  => $this->leistungszeitraum($event),
+            'text'          => $text,
+            'items'         => $items ?? $this->angebotsPositionen($quote),
+        ], fn ($v) => $v !== null && $v !== '');
+    }
+
+    /**
+     * Aktueller Angebotsstand des Events als items[]: je Tag und Vorgang eine
+     * Textzeile als Ueberschrift, darunter die Positionen mit Preis.
+     * Text-Bausteine (Headline, Trenntext, Speisentexte) bleiben weg - der
+     * Beleg in easybill ist fuer die Buchhaltung, nicht fuer den Kunden.
+     *
+     * Betraege gehen immer netto hinueber. Steht das Angebot im Brutto-Modus,
+     * wird zurueckgerechnet; dabei kann je Zeile ein Cent Rundung entstehen.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function angebotsPositionen(Quote $quote): array
+    {
+        $event = $quote->event;
+        if (!$event) {
+            return [];
+        }
+
+        $days = $event->days()->orderBy('sort_order')->get();
+        $quoteItems = QuoteItem::whereIn('event_day_id', $days->pluck('id'))->with('posList')->orderBy('sort_order')->get()->groupBy('event_day_id');
+
+        $bausteine = collect(SettingsService::bausteine($event->team_id))
+            ->map(fn ($b) => mb_strtolower(trim((string) ($b['name'] ?? ''))))
+            ->filter()
+            ->all();
+        $brutto = (string) ($event->quote_price_mode ?? 'netto') === 'brutto';
+
+        $out = [];
+        foreach ($days as $day) {
+            foreach ($quoteItems->get($day->id, collect()) as $quoteItem) {
+                $zeilen = [];
+                foreach ($quoteItem->posList as $pos) {
+                    if (in_array(mb_strtolower(trim((string) $pos->gruppe)), $bausteine, true)) {
+                        continue;
+                    }
+                    $mwst = (int) preg_replace('/\D/', '', (string) $pos->mwst);
+                    $teiler = $brutto && $mwst > 0 ? 1 + $mwst / 100 : 1;
+
+                    $zeilen[] = $this->zeile(
+                        name: (string) $pos->name,
+                        beschreibung: (string) $pos->inhalt,
+                        menge: (float) ($pos->anz ?: 1),
+                        menge2: (float) ($pos->anz2 ?: 0),
+                        einzel: self::cent((float) $pos->preis / $teiler),
+                        gesamt: self::cent((float) $pos->gesamt / $teiler),
+                        mwst: $mwst,
+                        einheit: (string) $pos->gebinde,
+                    );
+                }
+                if ($zeilen) {
+                    $out[] = ['type' => 'TEXT', 'description' => $this->tagTitel($day) . ' · ' . ($quoteItem->typ ?: 'Positionen')];
+                    array_push($out, ...$zeilen);
+                }
+            }
+        }
+
+        return $out;
+    }
+
+    private function tagTitel($day): string
+    {
+        $datum = $day->datum ?? $day->date ?? null;
+        try {
+            $datum = $datum ? Carbon::parse($datum)->format('d.m.Y') : null;
+        } catch (\Throwable $e) {
+            $datum = null;
+        }
+
+        return trim((string) ($day->label ?? $day->name ?? 'Tag') . ($datum ? ' ' . $datum : ''));
+    }
+
+    // ------------------------------------------------------------------
     // Umrechnung
     // ------------------------------------------------------------------
 
@@ -312,62 +522,93 @@ class EasybillBridge
     /**
      * Rechnungspositionen -> items[].
      *
-     * easybill rechnet Menge x Einzelpreis (abzueglich Rabatt) selbst. Der
-     * lokale Gesamtpreis kann davon abweichen (von Hand gesetzter Betrag,
-     * Rabatt als fester Betrag). Damit der Beleg drueben auf den Cent
-     * denselben Betrag traegt, gibt es drei Wege:
-     *   - Zeile geht ohne Rabatt auf            -> Menge x Einzelpreis
-     *   - Zeile geht mit Prozent-Rabatt auf     -> dazu discount/PERCENT
-     *   - alles andere                          -> 1 x Gesamtbetrag, die
-     *     Rechnung dahinter (Menge, Preis, Rabatt) steht im Text
-     *
      * @return array<int, array<string, mixed>>
      */
     public function positionen(Invoice $invoice): array
     {
         $out = [];
         foreach ($invoice->items as $item) {
-            $menge = \Platform\Events\Models\InvoiceItem::menge((float) $item->quantity, (float) $item->quantity2);
-            $einzel = self::cent($item->unit_price);
-            $gesamt = self::cent($item->total);
-            $basis = (int) round($menge * $einzel);
-            $rabatt = (float) $item->discount;
-            $prozent = $rabatt > 0 && $item->discount_type !== 'amount';
-            $einheit = trim((string) $item->gebinde);
-
-            $text = trim((string) $item->name);
-            if (trim((string) $item->description) !== '') {
-                $text .= "\n" . trim((string) $item->description);
-            }
-
-            $position = ['type' => 'POSITION', 'vat_percent' => (int) $item->mwst_rate];
-
-            if ($menge > 0 && $rabatt <= 0 && $basis === $gesamt) {
-                $position += ['quantity' => $menge, 'single_price_net' => $einzel];
-            } elseif ($menge > 0 && $prozent && (int) round($basis * (1 - $rabatt / 100)) === $gesamt) {
-                $position += ['quantity' => $menge, 'single_price_net' => $einzel, 'discount' => $rabatt, 'discount_type' => 'PERCENT'];
-            } else {
-                $position += ['quantity' => 1, 'single_price_net' => $gesamt];
-                if ($menge > 0 && $einzel !== 0) {
-                    $text .= "\n" . self::zahl($menge) . ($einheit !== '' ? ' ' . $einheit : '')
-                        . ' à ' . number_format((float) $item->unit_price, 2, ',', '.') . ' €';
-                    if ($rabatt > 0 && $basis - $gesamt === self::cent(\Platform\Events\Models\InvoiceItem::rabattBetrag($basis / 100, $rabatt, $item->discount_type))) {
-                        $text .= ', abzüglich Rabatt ' . ($prozent
-                            ? self::zahl($rabatt) . ' %'
-                            : number_format($rabatt, 2, ',', '.') . ' €');
-                    }
-                }
-            }
-
-            if (isset($position['quantity']) && $position['quantity'] !== 1 && $einheit !== '') {
-                $position['unit'] = $einheit;
-            }
-
-            $position['description'] = $text !== '' ? $text : 'Position';
-            $out[] = $position;
+            $out[] = $this->zeile(
+                name: (string) $item->name,
+                beschreibung: (string) $item->description,
+                menge: (float) $item->quantity,
+                menge2: (float) $item->quantity2,
+                einzel: self::cent($item->unit_price),
+                gesamt: self::cent($item->total),
+                mwst: (int) $item->mwst_rate,
+                einheit: (string) $item->gebinde,
+                rabatt: (float) $item->discount,
+                rabattArt: (string) $item->discount_type,
+            );
         }
 
         return $out;
+    }
+
+    /**
+     * Eine Zeile als easybill-Position.
+     *
+     * easybill rechnet Menge x Einzelpreis (abzueglich Rabatt) selbst. Der
+     * lokale Gesamtpreis kann davon abweichen (von Hand gesetzter Betrag,
+     * Rabatt als fester Betrag, zweite Menge nur als Angabe). Damit der Beleg
+     * drueben auf den Cent denselben Betrag traegt, gibt es drei Wege:
+     *   - Zeile geht ohne Rabatt auf            -> Menge x Einzelpreis
+     *   - Zeile geht mit Prozent-Rabatt auf     -> dazu discount/PERCENT
+     *   - alles andere                          -> 1 x Gesamtbetrag, die
+     *     Rechnung dahinter (Menge, Preis, Rabatt) steht im Text
+     *
+     * Betraege in Cent, netto.
+     */
+    private function zeile(string $name, string $beschreibung, float $menge, float $menge2, int $einzel, int $gesamt, int $mwst, string $einheit = '', float $rabatt = 0, string $rabattArt = 'percent'): array
+    {
+        $einheit = trim($einheit);
+        $prozent = $rabatt > 0 && $rabattArt !== 'amount';
+
+        $text = trim($name);
+        if (trim($beschreibung) !== '') {
+            $text .= "\n" . trim($beschreibung);
+        }
+
+        // Mengen, die in Frage kommen: mit zweiter Menge multipliziert, sonst die erste allein.
+        $mengen = $menge2 > 0 ? [$menge * $menge2, $menge] : [$menge];
+        $position = ['type' => 'POSITION', 'vat_percent' => $mwst];
+        $passt = null;
+
+        foreach ($mengen as $m) {
+            $basis = (int) round($m * $einzel);
+            if ($m > 0 && $rabatt <= 0 && $basis === $gesamt) {
+                $passt = ['quantity' => $m, 'single_price_net' => $einzel];
+                break;
+            }
+            if ($m > 0 && $prozent && (int) round($basis * (1 - $rabatt / 100)) === $gesamt) {
+                $passt = ['quantity' => $m, 'single_price_net' => $einzel, 'discount' => $rabatt, 'discount_type' => 'PERCENT'];
+                break;
+            }
+        }
+
+        if ($passt) {
+            $position += $passt;
+            if ($einheit !== '') {
+                $position['unit'] = $einheit;
+            }
+        } else {
+            $position += ['quantity' => 1, 'single_price_net' => $gesamt];
+            $m = $mengen[0];
+            if ($m > 0 && $einzel !== 0) {
+                $basis = (int) round($m * $einzel);
+                $text .= "\n" . self::zahl($m) . ($einheit !== '' ? ' ' . $einheit : '')
+                    . ' à ' . number_format($einzel / 100, 2, ',', '.') . ' €';
+                if ($rabatt > 0 && $basis - $gesamt === self::cent(InvoiceItem::rabattBetrag($basis / 100, $rabatt, $rabattArt))) {
+                    $text .= ', abzüglich Rabatt ' . ($prozent
+                        ? self::zahl($rabatt) . ' %'
+                        : number_format($rabatt, 2, ',', '.') . ' €');
+                }
+            }
+        }
+
+        $position['description'] = $text !== '' ? $text : 'Position';
+
+        return $position;
     }
 
     /** Zahl ohne ueberfluessige Nachkommastellen: 3 statt 3,00, 2,5 statt 2,50. */
@@ -438,7 +679,7 @@ class EasybillBridge
     // ------------------------------------------------------------------
 
     /** Connector mit der Verbindung, ueber die der Beleg uebergeben wurde. */
-    private function api(Invoice $invoice)
+    private function api(Invoice|Quote $invoice)
     {
         if (!$this->installiert()) {
             throw new \RuntimeException('Das Integrations-Modul ist nicht installiert.');
@@ -447,7 +688,7 @@ class EasybillBridge
         return app(self::API_CLASS)->forConnection($invoice->easybill_connection_id ?: null);
     }
 
-    private function belegId(Invoice $invoice): int
+    private function belegId(Invoice|Quote $invoice): int
     {
         if (!$invoice->easybill_document_id) {
             throw new \RuntimeException('Der Beleg wurde noch nicht an easybill übergeben.');
@@ -469,31 +710,63 @@ class EasybillBridge
     }
 
     /**
+     * Empfaenger eines Belegs: die CRM-Firma des Rechnungsempfaengers am
+     * Event, sonst der Kunde des Events. Ein frei eingetragener
+     * Rechnungsempfaenger ohne CRM-Firma gilt als eigener Name.
+     *
+     * @return array{crm_id: ?int, name: string}
+     */
+    private function empfaenger(?Event $event, string $freitext = ''): array
+    {
+        if (!$event) {
+            return ['crm_id' => null, 'name' => trim($freitext)];
+        }
+        if ($event->invoice_crm_company_id) {
+            return ['crm_id' => (int) $event->invoice_crm_company_id, 'name' => trim($freitext ?: (string) $event->invoice_to)];
+        }
+        if (trim((string) $event->invoice_to) !== '') {
+            return ['crm_id' => null, 'name' => trim($freitext ?: (string) $event->invoice_to)];
+        }
+
+        return ['crm_id' => $event->crm_company_id ? (int) $event->crm_company_id : null, 'name' => trim($freitext ?: (string) $event->customer)];
+    }
+
+    /**
      * Kunde in easybill bestimmen, in dieser Reihenfolge:
-     *   1. derselbe Rechnungsempfaenger (CRM-Firma) wurde ueber diese Verbindung
-     *      schon einmal abgerechnet -> dessen easybill-Kunde
+     *   1. derselbe Empfaenger (CRM-Firma) hat ueber diese Verbindung schon
+     *      einen Beleg bekommen (Rechnung oder Angebot) -> dessen easybill-Kunde
      *   2. Kunde mit exakt diesem Firmennamen existiert in easybill
      *   3. neu anlegen
      * So legt ein zweiter Beleg fuer dieselbe Firma keinen zweiten Kunden an.
+     *
+     * @param array{crm_id: ?int, name: string} $empfaenger
      */
-    private function kunde(Invoice $invoice, $user, $api, int $connectionId): int
+    private function kunde(int $teamId, array $empfaenger, $user, $api, int $connectionId): int
     {
-        $event = $invoice->event;
-        $firma = $this->rechnungsFirma($invoice);
+        $firma = $this->firmaDaten($empfaenger);
         if ($firma['company_name'] === '') {
-            throw new \RuntimeException('Die Rechnungsanschrift fehlt: bitte am Event eine Firma als Rechnungsempfänger wählen.');
+            throw new \RuntimeException('Der Empfänger fehlt: bitte am Event eine Firma als Rechnungsempfänger oder Kunden wählen.');
         }
 
-        if ($event?->invoice_crm_company_id) {
-            $bekannt = Invoice::query()
-                ->where('team_id', $invoice->team_id)
-                ->where('easybill_connection_id', $connectionId)
-                ->whereNotNull('easybill_customer_id')
-                ->whereHas('event', fn ($q) => $q->where('invoice_crm_company_id', $event->invoice_crm_company_id))
-                ->latest('id')
-                ->value('easybill_customer_id');
-            if ($bekannt) {
-                return (int) $bekannt;
+        if ($empfaenger['crm_id']) {
+            $crmId = $empfaenger['crm_id'];
+            $gleicherEmpfaenger = fn ($q) => $q->where(fn ($w) => $w
+                ->where('invoice_crm_company_id', $crmId)
+                ->orWhere(fn ($o) => $o->whereNull('invoice_crm_company_id')
+                    ->where(fn ($t) => $t->whereNull('invoice_to')->orWhere('invoice_to', ''))
+                    ->where('crm_company_id', $crmId)));
+
+            foreach ([Invoice::class, Quote::class] as $model) {
+                $bekannt = $model::query()
+                    ->where('team_id', $teamId)
+                    ->where('easybill_connection_id', $connectionId)
+                    ->whereNotNull('easybill_customer_id')
+                    ->whereHas('event', $gleicherEmpfaenger)
+                    ->latest('id')
+                    ->value('easybill_customer_id');
+                if ($bekannt) {
+                    return (int) $bekannt;
+                }
             }
         }
 
@@ -514,15 +787,16 @@ class EasybillBridge
     }
 
     /**
-     * Rechnungsempfaenger als easybill-Kundendaten: aus der CRM-Firma des
-     * Events (Name, Hauptanschrift, Haupt-E-Mail), sonst der Freitext am Beleg.
+     * Empfaenger als easybill-Kundendaten: aus der CRM-Firma (Name,
+     * Hauptanschrift, Haupt-E-Mail), sonst nur der Name.
      *
+     * @param array{crm_id: ?int, name: string} $empfaenger
      * @return array{company_name: string, street: ?string, zip_code: ?string, city: ?string, country: ?string, emails: array<int, string>, vat_identifier: ?string}
      */
-    private function rechnungsFirma(Invoice $invoice): array
+    private function firmaDaten(array $empfaenger): array
     {
         $daten = [
-            'company_name'   => trim((string) $invoice->customer_company),
+            'company_name'   => $empfaenger['name'],
             'street'         => null,
             'zip_code'       => null,
             'city'           => null,
@@ -531,7 +805,7 @@ class EasybillBridge
             'vat_identifier' => null,
         ];
 
-        $crm = $this->crmFirma($invoice);
+        $crm = $this->crmFirma($empfaenger['crm_id']);
         if (!$crm) {
             return $daten;
         }
@@ -551,9 +825,9 @@ class EasybillBridge
                 $code = strtoupper((string) ($adresse->country?->code ?? ''));
                 $daten['country'] = strlen($code) === 2 ? $code : null;
             }
-            $mail = $crm->emailAddresses()->where('is_active', true)->orderByDesc('is_primary')->value('email_address');
+            $mail = $this->firmaMail($crm);
             if ($mail) {
-                $daten['emails'] = [(string) $mail];
+                $daten['emails'] = [$mail];
             }
         } catch (\Throwable $e) {
             // Anschrift ist Beiwerk: fehlt sie im CRM, reicht der Firmenname.
@@ -564,11 +838,13 @@ class EasybillBridge
 
     private function rechnungsMail(Invoice $invoice): ?string
     {
-        $crm = $this->crmFirma($invoice);
-        if (!$crm) {
-            return null;
-        }
+        $crm = $this->crmFirma($this->empfaenger($invoice->event)['crm_id']);
 
+        return $crm ? $this->firmaMail($crm) : null;
+    }
+
+    private function firmaMail($crm): ?string
+    {
         try {
             return $crm->emailAddresses()->where('is_active', true)->orderByDesc('is_primary')->value('email_address') ?: null;
         } catch (\Throwable $e) {
@@ -576,9 +852,8 @@ class EasybillBridge
         }
     }
 
-    private function crmFirma(Invoice $invoice)
+    private function crmFirma(?int $id)
     {
-        $id = $invoice->event?->invoice_crm_company_id;
         $class = '\\Platform\\Crm\\Models\\CrmCompany';
         if (!$id || !class_exists($class)) {
             return null;
@@ -589,6 +864,20 @@ class EasybillBridge
         } catch (\Throwable $e) {
             return null;
         }
+    }
+
+    /**
+     * Angebot in easybill, auf das sich die Rechnung bezieht: die
+     * Angebots-Version, aus der sie entstanden ist - sofern sie ueber
+     * dieselbe Verbindung dort liegt.
+     */
+    private function angebotsBezug(Invoice $invoice, int $connectionId): ?int
+    {
+        $quote = $invoice->quote_id ? Quote::find($invoice->quote_id) : null;
+
+        return $quote && $quote->easybill_document_id && (int) $quote->easybill_connection_id === $connectionId
+            ? (int) $quote->easybill_document_id
+            : null;
     }
 
     /** Leistungszeitraum = Veranstaltungszeitraum. */

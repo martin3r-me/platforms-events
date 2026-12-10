@@ -230,6 +230,13 @@
                 </div>
             </div>
 
+            @if($easybillFehler)
+                <div class="rounded-lg border border-[rgba(224,49,49,.3)] bg-[rgba(224,49,49,.08)] px-4 py-2.5 text-xs text-[color:var(--nx-danger)]">{{ $easybillFehler }}</div>
+            @endif
+            @if($easybillMeldung)
+                <div class="rounded-lg border border-[rgba(47,158,68,.3)] bg-[rgba(47,158,68,.08)] px-4 py-2.5 text-xs text-[color:var(--nx-success)]">{{ $easybillMeldung }}</div>
+            @endif
+
             @if($quotes->isEmpty())
                 <div class="bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-lg p-8 text-center">
                     <p class="text-sm text-[color:var(--nx-muted)] m-0">Noch kein Angebot als Dokument versendet.</p>
@@ -260,6 +267,12 @@
                                 @endif
                                 @if(!$q->is_current)
                                     <span class="text-[0.54rem] font-semibold text-[color:var(--nx-muted)] italic">Alte Version</span>
+                                @endif
+                                @if($q->easybill_document_id)
+                                    <span class="text-xs font-semibold px-2 py-0.5 rounded-full whitespace-nowrap border border-[color:var(--nx-line)] text-[color:var(--nx-muted)]"
+                                          title="Für die Buchhaltung in easybill angelegt{{ $q->easybill_synced_at ? ' · Stand ' . $q->easybill_synced_at->format('d.m.Y H:i') : '' }}">
+                                        easybill: {{ match($q->easybill_state) { 'done' => $q->easybill_number ?: 'abgeschlossen', 'cancelled' => 'storniert', default => 'Entwurf' } }}
+                                    </span>
                                 @endif
 
                                 <div class="flex-1 min-w-0">
@@ -381,6 +394,32 @@
                                                 class="px-2.5 py-1 border-0 rounded-md text-[color:var(--nx-on-accent)] text-xs font-bold cursor-pointer {{ $canSend ? 'bg-[color:var(--nx-accent)] hover:bg-[color:var(--nx-accent-hover)]' : 'bg-[color:var(--nx-line)] cursor-not-allowed' }}">
                                             Versenden
                                         </button>
+                                    @endif
+                                    {{-- easybill: nur fuer die Buchhaltung. Der Kunde bekommt das Angebot
+                                         weiter von hier (PDF, Link, Versenden). --}}
+                                    @if($easybill)
+                                        @php $ebBtn = 'px-2.5 py-1 border border-[color:var(--nx-line)] rounded-md bg-[color:var(--nx-surface)] hover:bg-[color:var(--nx-hover)] text-[color:var(--nx-muted)] text-xs font-semibold cursor-pointer'; @endphp
+                                        @if(!$q->easybill_document_id)
+                                            <button type="button" class="{{ $ebBtn }}" wire:loading.attr="disabled" wire:target="easybillUebergeben"
+                                                    title="Legt den aktuellen Angebotsstand als Angebot in easybill an (für die Buchhaltung)"
+                                                    x-on:click="await $confirm(`Angebot v{{ $q->version }} für die Buchhaltung in easybill anlegen? Der Kunde bekommt davon nichts.`) && $wire.easybillUebergeben({{ $q->id }})">
+                                                An easybill
+                                            </button>
+                                        @elseif($q->easybill_state === 'draft')
+                                            <button type="button" class="{{ $ebBtn }}" wire:click="easybillAktualisieren({{ $q->id }})" wire:loading.attr="disabled" wire:target="easybillAktualisieren"
+                                                    title="Schreibt den aktuellen Angebotsstand erneut nach easybill">
+                                                easybill aktualisieren
+                                            </button>
+                                            <button type="button" class="{{ $ebBtn }}" wire:loading.attr="disabled" wire:target="easybillAbschliessen"
+                                                    x-on:click="await $confirm(`Angebot in easybill abschließen? easybill vergibt die Angebotsnummer, danach ist der Beleg dort nicht mehr änderbar.`) && $wire.easybillAbschliessen({{ $q->id }})">
+                                                easybill abschließen
+                                            </button>
+                                        @else
+                                            <button type="button" class="{{ $ebBtn }}" wire:click="easybillStand({{ $q->id }})" wire:loading.attr="disabled" wire:target="easybillStand"
+                                                    title="Stand aus easybill holen">
+                                                easybill-Stand
+                                            </button>
+                                        @endif
                                     @endif
                                     <button x-on:click="await $confirm(`Angebot-Version löschen?`) && $wire.deleteQuote({{ $q->id }})"
                                             class="px-2.5 py-1 border border-[rgba(224,49,49,.3)] rounded-md bg-[rgba(224,49,49,.12)] hover:bg-[rgba(224,49,49,.08)] text-[color:var(--nx-danger)] text-xs font-semibold cursor-pointer">

@@ -76,7 +76,9 @@
                     ],
                     'Kommunikation' => [
                         ['key' => 'aktivitaeten', 'label' => 'Aktivitäten',    'icon' => 'heroicon-o-bolt',                   'badge' => $counts['aktivitaeten']],
-                        ['key' => 'kommunikation','label' => 'Kommunikation',  'icon' => 'heroicon-o-envelope',               'badge' => $counts['kommunikation'], 'badgeColor' => 'blue'],
+                        // 'kommunikation' ist vorerst aus der Navigation genommen (10.12.2026).
+                        // Tab-Inhalt und Zaehler bleiben stehen; zum Wiedereinblenden diese Zeile aktivieren:
+                        // ['key' => 'kommunikation','label' => 'Kommunikation',  'icon' => 'heroicon-o-envelope',               'badge' => $counts['kommunikation'], 'badgeColor' => 'blue'],
                         ['key' => 'feedback',     'label' => 'Feedback',       'icon' => 'heroicon-o-chat-bubble-left-right', 'badge' => $counts['feedback']],
                     ],
                 ];

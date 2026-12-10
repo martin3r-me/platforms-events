@@ -62,6 +62,10 @@ class Quotes extends Component
     // Katalog-Filter fuer die Artikelsuche
     public ?int $catalogFilter = null;
 
+    /** Rueckmeldung der letzten easybill-Aktion am Angebot. */
+    public ?string $easybillMeldung = null;
+    public ?string $easybillFehler = null;
+
     // Pauschal-Regel-Picker
 
     // Location-Pricing-Picker
@@ -292,6 +296,65 @@ class Quotes extends Component
                     ->where('is_current', true)->latest('version')->value('id');
             }
         }
+    }
+
+    // ========== easybill (Angebot fuer die Buchhaltung) ==========
+
+    /**
+     * Fuehrt eine easybill-Aktion an einer Angebots-Version aus. Das Angebot
+     * selbst (Darstellung, PDF, Versand an den Kunden) bleibt davon unberuehrt.
+     */
+    protected function easybillAktion(int $quoteId, callable $aktion, string $erfolg): void
+    {
+        $this->easybillMeldung = null;
+        $this->easybillFehler = null;
+
+        $event = $this->event();
+        $quote = Quote::where('event_id', $event->id)->find($quoteId);
+        if (!$quote) {
+            return;
+        }
+        $bridge = app(\Platform\Events\Services\EasybillBridge::class);
+
+        try {
+            $aktion($bridge, $quote, $event);
+            $quote->refresh();
+            $this->easybillMeldung = str_replace(
+                [':v', ':nr'],
+                ['v' . $quote->version, $quote->easybill_number ?: 'Entwurf'],
+                $erfolg
+            );
+            ActivityLogger::log($event, 'quote', $this->easybillMeldung);
+        } catch (\Throwable $e) {
+            $this->easybillFehler = $bridge->fehlertext($e);
+        }
+    }
+
+    /** Angebots-Version als Beleg in easybill anlegen; je nach Einstellung gleich abschliessen. */
+    public function easybillUebergeben(int $quoteId): void
+    {
+        $this->easybillAktion($quoteId, function ($bridge, Quote $quote, Event $event) {
+            $bridge->angebotUebergeben($quote, Auth::user(), SettingsService::easybillMode($event->team_id) === 'complete');
+        }, 'Angebot :v in easybill angelegt (:nr)');
+    }
+
+    /** Aktuellen Angebotsstand erneut nach easybill schreiben (nur solange dort Entwurf). */
+    public function easybillAktualisieren(int $quoteId): void
+    {
+        $this->easybillAktion($quoteId, fn ($bridge, Quote $quote) => $bridge->angebotAktualisieren($quote, Auth::user()),
+            'Angebot :v in easybill aktualisiert');
+    }
+
+    public function easybillAbschliessen(int $quoteId): void
+    {
+        $this->easybillAktion($quoteId, fn ($bridge, Quote $quote) => $bridge->angebotAbschliessen($quote, Auth::user()),
+            'Angebot :v in easybill abgeschlossen (:nr)');
+    }
+
+    public function easybillStand(int $quoteId): void
+    {
+        $this->easybillAktion($quoteId, fn ($bridge, Quote $quote) => $bridge->angebotStandHolen($quote, Auth::user()),
+            'Stand von Angebot :v aus easybill geholt (:nr)');
     }
 
     /**
@@ -1068,6 +1131,7 @@ class Quotes extends Component
             'floorPlanRoomCount'     => $floorPlanRoomCount,
             'floorPlanReadyCount'    => $floorPlanReadyCount,
             'floorPlansTeamDefault'  => $floorPlansTeamDefault,
+            'easybill'               => app(\Platform\Events\Services\EasybillBridge::class)->verfuegbar(Auth::user()),
         ]);
     }
 }

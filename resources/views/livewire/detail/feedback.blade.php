@@ -1,146 +1,141 @@
 <div class="space-y-4 max-w-[960px]">
     @php
-        $statusBadge = [
-            'draft'     => 'bg-[color:var(--nx-bg)] text-[color:var(--nx-muted)]',
-            'published' => 'bg-[rgba(47,158,68,.12)] text-[color:var(--nx-success)]',
-            'closed'    => 'bg-[color:var(--nx-bg)] text-[color:var(--nx-muted)]',
+        $statusMeta = [
+            'draft'     => ['bg' => 'var(--nx-bg)', 'color' => 'var(--nx-muted)'],
+            'published' => ['bg' => 'rgba(47,158,68,.12)', 'color' => 'var(--nx-success)'],
+            'closed'    => ['bg' => 'var(--nx-bg)', 'color' => 'var(--nx-muted)'],
         ];
         $fmtAvg = fn($v) => number_format((float)$v, 1, ',', '');
+        $in = 'border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1.5 text-xs';
     @endphp
 
-    @if(!$available)
-        <div class="text-center py-12 text-[color:var(--nx-muted)]">
-            @svg('heroicon-o-chat-bubble-left-right', 'w-8 h-8 mx-auto mb-2.5 opacity-40')
-            <p class="text-sm m-0">Feedback läuft über das Modul „Formulare". Das Modul ist hier nicht installiert.</p>
-        </div>
-    @else
-        <div class="bg-[color:var(--nx-bg)] border border-[color:var(--nx-line)] rounded-lg overflow-hidden">
-            <div class="flex items-center justify-between px-3.5 py-2.5 border-b border-[color:var(--nx-line)] bg-[color:var(--nx-surface)]">
-                <div class="flex items-center gap-2">
-                    <div class="w-[3px] h-3.5 bg-[color:var(--nx-accent)] rounded-sm flex-shrink-0"></div>
-                    <span class="text-sm font-bold text-[color:var(--nx-text)]">Feedback-Erhebungen</span>
-                    <span class="text-xs text-[color:var(--nx-muted)]">· Formular, Link und Antworten liegen im Modul „Formulare"</span>
+    {{-- Eine Kachel wie Rechnungen, Raeume und Kalkulation: Kopfzeile mit
+         Akzentbalken, darunter je Erhebung eine Zeile mit Hairline. --}}
+    <x-nx-panel>
+        <div class="flex items-center gap-2 border-b border-[color:var(--nx-line)] px-4 py-3">
+            <span class="h-4 w-1 shrink-0 rounded-full bg-[color:var(--nx-accent)]"></span>
+            <div class="min-w-0">
+                <h3 class="m-0 text-[0.82rem] font-bold leading-tight text-[color:var(--nx-text)]">Feedback</h3>
+                <div class="mt-0.5 text-xs text-[color:var(--nx-muted)]">
+                    @if($available)
+                        {{ $intakes->count() }} {{ $intakes->count() === 1 ? 'Erhebung' : 'Erhebungen' }} · Formular, Link und Antworten liegen im Modul „Formulare"
+                    @else
+                        läuft über das Modul „Formulare"
+                    @endif
                 </div>
-                <button type="button" wire:click="toggleNew"
-                        class="flex items-center gap-1 px-3 py-1 rounded bg-[color:var(--nx-accent)] hover:bg-[color:var(--nx-accent-hover)] text-[color:var(--nx-on-accent)] border-0 cursor-pointer text-xs font-semibold transition">
-                    @svg('heroicon-o-plus', 'w-3 h-3')
-                    Feedback starten
-                </button>
             </div>
 
+            @if($available)
+                <x-nx-button class="ml-auto" variant="primary" type="button" wire:click="toggleNew">
+                    @svg('heroicon-o-plus', 'w-3.5 h-3.5')
+                    <span>Feedback starten</span>
+                </x-nx-button>
+            @endif
+        </div>
+
+        @if(!$available)
+            <div class="px-4 py-10 text-center">
+                @svg('heroicon-o-chat-bubble-left-right', 'w-8 h-8 text-[color:var(--nx-faint)] mx-auto mb-2')
+                <p class="m-0 text-xs text-[color:var(--nx-muted)]">Das Modul „Formulare" ist hier nicht installiert.</p>
+            </div>
+        @else
             @if($showNew)
-                <div class="px-3.5 py-2.5 border-b border-[color:var(--nx-line)] bg-[rgba(232,89,12,.12)]">
+                <div class="border-b border-[color:var(--nx-line)] bg-[color:var(--nx-bg)] px-4 py-3">
                     @if(empty($templates))
-                        <p class="text-sm text-[color:var(--nx-muted)] m-0">
+                        <p class="m-0 text-xs text-[color:var(--nx-muted)]">
                             Es gibt noch kein aktives Formular.
                             @if(Route::has('hatch.templates.index'))
-                                <a href="{{ route('hatch.templates.index') }}" class="text-[color:var(--nx-info)] font-semibold">Formular anlegen</a>
+                                <a href="{{ route('hatch.templates.index') }}" class="font-semibold text-[color:var(--nx-accent)]">Formular anlegen</a>
                             @endif
                         </p>
                     @else
-                        <div class="flex items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
                             <input type="text" wire:model="newName" wire:keydown.enter="start"
                                    placeholder="Bezeichnung, z.B. »Feedback Teilnehmer«"
-                                   class="flex-1 border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded px-2 py-1 text-sm">
-                            <select wire:model="newTemplateId"
-                                    class="w-[220px] border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded px-2 py-1 text-sm cursor-pointer">
+                                   class="{{ $in }} min-w-[200px] flex-1">
+                            <select wire:model="newTemplateId" class="{{ $in }} w-[220px] cursor-pointer">
                                 <option value="">Formular wählen …</option>
                                 @foreach($templates as $id => $name)
                                     <option value="{{ $id }}">{{ $name }}</option>
                                 @endforeach
                             </select>
-                            <button type="button" wire:click="start"
-                                    class="px-3 py-1 rounded bg-[color:var(--nx-accent)] hover:bg-[color:var(--nx-accent-hover)] text-[color:var(--nx-on-accent)] border-0 cursor-pointer text-xs font-semibold whitespace-nowrap">
-                                Starten
-                            </button>
-                            <button type="button" wire:click="toggleNew"
-                                    class="px-2 py-1 rounded bg-[color:var(--nx-bg)] hover:bg-[color:var(--nx-line)] text-[color:var(--nx-muted)] border border-[color:var(--nx-line)] cursor-pointer text-xs">
-                                ✕
-                            </button>
+                            <x-nx-button variant="primary" type="button" wire:click="start">Starten</x-nx-button>
+                            <x-nx-button variant="secondary" type="button" wire:click="toggleNew">Abbrechen</x-nx-button>
                         </div>
-                        @error('newName') <p class="text-xs text-[color:var(--nx-danger)] mt-1 mb-0">{{ $message }}</p> @enderror
-                        @error('newTemplateId') <p class="text-xs text-[color:var(--nx-danger)] mt-1 mb-0">{{ $message }}</p> @enderror
+                        @error('newName') <p class="mt-1.5 mb-0 text-xs text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
+                        @error('newTemplateId') <p class="mt-1.5 mb-0 text-xs text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
                     @endif
                 </div>
             @endif
 
-            <div class="px-3.5 py-2.5 flex flex-col gap-2">
-                @forelse($intakes as $intake)
-                    <div class="bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-md overflow-hidden" x-data="{ copied: false }">
-                        <div class="px-3 py-2.5 flex items-center gap-3">
-                            <div class="w-[30px] h-[30px] rounded-md bg-[rgba(25,113,194,.12)] border border-[rgba(25,113,194,.25)] flex items-center justify-center flex-shrink-0">
-                                @svg('heroicon-o-chat-bubble-left-right', 'w-3.5 h-3.5 text-[color:var(--nx-info)]')
+            @forelse($intakes as $intake)
+                @php $s = $statusMeta[$intake['status']] ?? $statusMeta['draft']; @endphp
+                <div class="border-b border-[color:var(--nx-line)] px-4 py-3 last:border-0" x-data="{ copied: false }">
+                    <div class="flex items-start gap-2.5">
+                        <div class="flex min-w-0 flex-1 flex-col gap-1">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap"
+                                      style="background: {{ $s['bg'] }}; color: {{ $s['color'] }};">{{ $intake['status_label'] }}</span>
+                                <span class="text-xs font-bold text-[color:var(--nx-text)]">{{ $intake['name'] }}</span>
                             </div>
-                            <div class="flex-1 min-w-0">
-                                <div class="flex items-center gap-1.5 flex-wrap">
-                                    <span class="text-sm font-semibold text-[color:var(--nx-text)]">{{ $intake['name'] }}</span>
-                                    <span class="text-xs font-semibold px-1.5 py-0.5 rounded-full {{ $statusBadge[$intake['status']] ?? 'bg-[color:var(--nx-bg)] text-[color:var(--nx-muted)]' }}">
-                                        {{ $intake['status_label'] }}
-                                    </span>
-                                    @if($intake['template'])
-                                        <span class="text-xs text-[color:var(--nx-muted)]">Formular: {{ $intake['template'] }}</span>
-                                    @endif
-                                </div>
-                                <p class="text-xs text-[color:var(--nx-muted)] mt-0.5 mb-0 font-mono truncate">{{ $intake['public_url'] ?: 'Noch kein öffentlicher Link' }}</p>
-                            </div>
-                            <div class="flex gap-3.5 flex-shrink-0 text-center">
-                                <div>
-                                    <p class="text-sm font-bold text-[color:var(--nx-text)] m-0">{{ $intake['total'] }}</p>
-                                    <p class="text-xs text-[color:var(--nx-muted)] m-0">Teilnahmen</p>
-                                </div>
-                                <div>
-                                    <p class="text-sm font-bold text-[color:var(--nx-text)] m-0">{{ $intake['completed'] }}</p>
-                                    <p class="text-xs text-[color:var(--nx-muted)] m-0">Abgeschlossen</p>
-                                </div>
-                            </div>
-                            <div class="flex items-center gap-1.5 flex-shrink-0">
-                                @if($intake['public_url'])
-                                    <button type="button"
-                                            x-on:click="navigator.clipboard.writeText(@js($intake['public_url'])); copied = true; setTimeout(() => copied = false, 1500)"
-                                            class="flex items-center gap-1 px-2.5 py-1 rounded bg-[color:var(--nx-bg)] hover:bg-[color:var(--nx-line)] border border-[color:var(--nx-line)] text-[color:var(--nx-muted)] text-xs font-semibold cursor-pointer">
-                                        @svg('heroicon-o-clipboard', 'w-3 h-3')
-                                        <span x-text="copied ? 'Kopiert' : 'Link kopieren'"></span>
-                                    </button>
-                                @endif
-                                <button type="button" wire:click="toggleStatus({{ $intake['id'] }})"
-                                        class="px-2.5 py-1 rounded bg-[color:var(--nx-bg)] hover:bg-[color:var(--nx-line)] border border-[color:var(--nx-line)] text-[color:var(--nx-muted)] text-xs font-semibold cursor-pointer">
-                                    {{ $intake['status'] === 'published' ? 'Schließen' : 'Öffnen' }}
-                                </button>
-                                @if($intake['url'])
-                                    <a href="{{ $intake['url'] }}"
-                                       class="flex items-center gap-1 px-2.5 py-1 rounded bg-[rgba(25,113,194,.12)] hover:bg-[color:var(--nx-hover)] border border-[rgba(25,113,194,.25)] text-[color:var(--nx-info)] text-xs font-semibold no-underline">
-                                        @svg('heroicon-o-arrow-top-right-on-square', 'w-3 h-3')
-                                        Auswertung
-                                    </a>
-                                @endif
-                            </div>
+                            @if($intake['template'])
+                                <div class="text-xs text-[color:var(--nx-muted)]">Formular: {{ $intake['template'] }}</div>
+                            @endif
+                            <div class="truncate text-xs tabular-nums text-[color:var(--nx-faint)]">{{ $intake['public_url'] ?: 'Noch kein öffentlicher Link' }}</div>
                         </div>
 
-                        @if(!empty($intake['ratings']))
-                            <div class="grid grid-cols-2 md:grid-cols-4 gap-2 px-3 py-2.5 border-t border-[color:var(--nx-line)] bg-[color:var(--nx-bg)]">
-                                @foreach($intake['ratings'] as $rating)
-                                    <div class="bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-lg px-3 py-2.5 text-center">
-                                        <p class="text-xl font-bold text-[color:var(--nx-text)] m-0 leading-none">
-                                            @if($rating['nps'] !== null)
-                                                {{ $rating['nps'] }}
-                                            @else
-                                                {{ $fmtAvg($rating['avg']) }}@if($rating['max'])<span class="text-xs font-medium text-[color:var(--nx-muted)]"> / {{ $rating['max'] }}</span>@endif
-                                            @endif
-                                        </p>
-                                        <p class="text-xs text-[color:var(--nx-muted)] mt-1 mb-0 font-medium truncate" title="{{ $rating['label'] }}">
-                                            {{ $rating['nps'] !== null ? 'NPS · ' : 'Ø ' }}{{ $rating['label'] }}
-                                        </p>
-                                    </div>
-                                @endforeach
+                        <div class="shrink-0 text-right">
+                            <div class="text-[1.05rem] font-bold leading-tight tabular-nums text-[color:var(--nx-text)]">{{ $intake['total'] }}</div>
+                            <div class="mt-0.5 text-[10px] tabular-nums text-[color:var(--nx-muted)]">
+                                {{ $intake['total'] === 1 ? 'Teilnahme' : 'Teilnahmen' }} · {{ $intake['completed'] }} abgeschlossen
                             </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
+                        @if($intake['url'])
+                            <x-nx-button :href="$intake['url']">
+                                @svg('heroicon-o-chart-bar', 'w-3.5 h-3.5')
+                                <span>Auswertung</span>
+                            </x-nx-button>
                         @endif
+                        @if($intake['public_url'])
+                            <x-nx-button type="button"
+                                x-on:click="navigator.clipboard.writeText(@js($intake['public_url'])); copied = true; setTimeout(() => copied = false, 1500)">
+                                @svg('heroicon-o-link', 'w-3.5 h-3.5')
+                                <span x-text="copied ? 'Kopiert' : 'Link'">Link</span>
+                            </x-nx-button>
+                        @endif
+                        <x-nx-button type="button" wire:click="toggleStatus({{ $intake['id'] }})">
+                            {{ $intake['status'] === 'published' ? 'Schließen' : 'Öffnen' }}
+                        </x-nx-button>
                     </div>
-                @empty
-                    <div class="px-4 py-4 text-center text-[color:var(--nx-muted)] text-sm">
-                        Noch kein Feedback gestartet. Über „Feedback starten" ein Formular wählen – der Link zum Verteilen entsteht automatisch.
-                    </div>
-                @endforelse
-            </div>
-        </div>
-    @endif
+
+                    @if(!empty($intake['ratings']))
+                        <div class="mt-3 flex flex-wrap gap-x-8 gap-y-2 border-t border-[color:var(--nx-line)] pt-3 text-xs">
+                            @foreach($intake['ratings'] as $rating)
+                                <div class="min-w-0">
+                                    <div class="max-w-[220px] truncate text-[10px] font-semibold uppercase tracking-wider text-[color:var(--nx-faint)]" title="{{ $rating['label'] }}">
+                                        {{ $rating['nps'] !== null ? 'NPS · ' : 'Ø ' }}{{ $rating['label'] }}
+                                    </div>
+                                    <div class="mt-0.5 font-semibold tabular-nums text-[color:var(--nx-text)]">
+                                        @if($rating['nps'] !== null)
+                                            {{ $rating['nps'] }}
+                                        @else
+                                            {{ $fmtAvg($rating['avg']) }}@if($rating['max'])<span class="font-normal text-[color:var(--nx-muted)]"> / {{ $rating['max'] }}</span>@endif
+                                        @endif
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+            @empty
+                <div class="px-4 py-10 text-center">
+                    @svg('heroicon-o-chat-bubble-left-right', 'w-8 h-8 text-[color:var(--nx-faint)] mx-auto mb-2')
+                    <p class="m-0 text-xs text-[color:var(--nx-muted)]">Noch kein Feedback gestartet.</p>
+                </div>
+            @endforelse
+        @endif
+    </x-nx-panel>
 </div>
