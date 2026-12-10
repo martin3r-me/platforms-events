@@ -629,6 +629,20 @@
         {{-- ================= Tab: Rechnungen ================= --}}
         @if($activeTab === 'rechnungen')
             <div class="pt-1 space-y-4 max-w-[960px]">
+                {{-- Die Zahlen zuerst, dann die Anschrift, dann die Belege.
+                     Sie stehen hier und nicht in der Rechnungs-Komponente,
+                     weil die Anschrift darunter ebenfalls hier haengt. --}}
+                @php $fmtR = fn ($v) => number_format((float) $v, 2, ',', '.'); @endphp
+                <x-nx-stat-grid :cols="3">
+                    <x-nx-stat label="Offen" :value="$fmtR($rechnungSummen['offen']) . ' €'" hint="versendet, noch nicht bezahlt"
+                        icon="heroicon-o-paper-airplane" accent="var(--nx-info)" />
+                    <x-nx-stat label="Bezahlt" :value="$fmtR($rechnungSummen['bezahlt']) . ' €'" hint="Zahlung eingegangen"
+                        icon="heroicon-o-check-circle" accent="var(--nx-success)" />
+                    <x-nx-stat label="Überfällig" :value="$fmtR($rechnungSummen['ueberfaellig']) . ' €'" hint="Frist verstrichen"
+                        icon="heroicon-o-exclamation-triangle"
+                        :accent="$rechnungSummen['ueberfaellig'] > 0 ? 'var(--nx-danger)' : 'var(--nx-muted)'" />
+                </x-nx-stat-grid>
+
                 {{-- Rechnungsanschrift: die Felder gehoeren zur Rechnung, nicht zu den
                      Stammdaten - sie standen bis 10.12.2026 im Tab Basis. Gerendert
                      wird der Block hier in der Elternkomponente, weil die CRM-Picker
@@ -676,6 +690,7 @@
                             ])->all(),
                             'aktiv'   => (string) ($event->invoice_date_type ?? ''),
                             'voll'    => true,
+                            'klein'   => true,
                             'breite'  => 'w-56',
                         ])
                     </x-nx-property-row>

@@ -35,17 +35,6 @@
         }
     @endphp
 
-    {{-- Kennzahlen wie im Dashboard und in der Kalkulation --}}
-    <x-nx-stat-grid :cols="3">
-        <x-nx-stat label="Offen" :value="$fmt($openAmount) . ' €'" hint="versendet, noch nicht bezahlt"
-            icon="heroicon-o-paper-airplane" accent="var(--nx-info)" />
-        <x-nx-stat label="Bezahlt" :value="$fmt($paidAmount) . ' €'" hint="Zahlung eingegangen"
-            icon="heroicon-o-check-circle" accent="var(--nx-success)" />
-        <x-nx-stat label="Überfällig" :value="$fmt($overdueAmount) . ' €'" hint="Frist verstrichen"
-            icon="heroicon-o-exclamation-triangle"
-            :accent="$overdueAmount > 0 ? 'var(--nx-danger)' : 'var(--nx-muted)'" />
-    </x-nx-stat-grid>
-
     {{-- Eine Kachel wie Ablauf, Raeume und Kalkulation: Kopfzeile mit
          Akzentbalken, darunter je Rechnung eine Zeile mit Hairline. Vorher
          war jede Rechnung eine eigene Karte in einer Liste von Karten. --}}

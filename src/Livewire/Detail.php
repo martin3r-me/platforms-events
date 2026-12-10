@@ -4,6 +4,7 @@ namespace Platform\Events\Livewire;
 
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Platform\Events\Models\Activity;
@@ -163,6 +164,17 @@ class Detail extends Component
         $this->resetPendingOrder();
         $this->pendingOrderItemId = $itemId;
         $this->activeTab = 'bestellungen';
+    }
+
+    /**
+     * Die Rechnungsliste ist eine eigene Komponente; die Kacheln darueber
+     * gehoeren zu dieser. Ohne dieses Signal blieben sie nach einer Zahlung
+     * oder einem neuen Beleg auf dem alten Stand stehen.
+     */
+    #[On('rechnungen-geaendert')]
+    public function rechnungenGeaendert(): void
+    {
+        // Leer mit Absicht: der Aufruf allein loest das Neuzeichnen aus.
     }
 
     public function openQuoteDay(int $dayId): void
@@ -1457,6 +1469,20 @@ class Detail extends Component
             'tage'                  => $days->count(),
         ];
 
+        // Kennzahlen fuer die Kacheln im Tab Rechnungen. Sie stehen ueber der
+        // Rechnungsanschrift und damit in dieser Komponente - die Liste
+        // darunter ist eine eigene. Gutschrift und Storno zaehlen negativ.
+        $rechnungSummen = ['offen' => 0.0, 'bezahlt' => 0.0, 'ueberfaellig' => 0.0];
+        foreach (Invoice::where('event_id', $this->event->id)->get(['status', 'type', 'brutto']) as $r) {
+            $betrag = in_array($r->type, ['gutschrift', 'storno'], true) ? -(float) $r->brutto : (float) $r->brutto;
+            match ($r->status) {
+                'sent'    => $rechnungSummen['offen']        += $betrag,
+                'paid'    => $rechnungSummen['bezahlt']      += $betrag,
+                'overdue' => $rechnungSummen['ueberfaellig'] += $betrag,
+                default   => null,
+            };
+        }
+
         // MR-Felder: team-spezifische Konfiguration aus DB (seeded einmalig mit Defaults)
         if ($team) {
             MrFieldConfig::seedDefaultsFor($team->id, Auth::id());
@@ -1599,6 +1625,7 @@ class Detail extends Component
             'noteTypes'      => self::NOTE_TYPES,
             'mrFields'       => $mrFields,
             'counts'         => $counts,
+            'rechnungSummen' => $rechnungSummen,
             'quoteTree'      => $quoteTree,
             'orderTree'      => $orderTree,
             'settings'       => $settings,

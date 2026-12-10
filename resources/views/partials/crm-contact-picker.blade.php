@@ -71,7 +71,7 @@
          @resize.window="open = false"
          @scroll.window.passive="open = false"
          class="w-full">
-        <div class="w-full flex items-center gap-1 border border-[color:var(--nx-line)] rounded-md bg-[color:var(--nx-surface)] px-2 py-1 hover:border-[color:var(--nx-accent)] transition"
+        <div class="w-full flex h-8 items-center gap-1 border border-[color:var(--nx-line)] rounded-md bg-[color:var(--nx-surface)] px-2 text-xs hover:border-[color:var(--nx-accent)] transition"
              x-ref="trigger">
             <button type="button" @click="toggle()"
                     class="flex-1 flex items-center gap-1.5 min-w-0 text-left bg-transparent border-0 cursor-pointer">

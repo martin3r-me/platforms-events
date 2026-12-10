@@ -87,6 +87,8 @@ class Invoices extends Component
         $this->activeInvoiceId = $invoice->id;
         $this->showCreateModal = false;
         ActivityLogger::log($event, 'invoice', "Rechnung {$invoice->invoice_number} ({$invoice->type}) angelegt");
+
+        $this->dispatch('rechnungen-geaendert');
     }
 
     /**
@@ -111,6 +113,8 @@ class Invoices extends Component
             $result['items'],
             $result['skipped_bausteine'] > 0 ? ", {$result['skipped_bausteine']} Text-Baustein(e) uebersprungen" : '',
         ));
+
+        $this->dispatch('rechnungen-geaendert');
     }
 
     public function selectInvoice(int $invoiceId): void
@@ -132,6 +136,8 @@ class Invoices extends Component
             $i->update($payload);
             ActivityLogger::log($this->event(), 'invoice', "Rechnung-Status: „{$old}“ → „{$status}“");
         }
+
+        $this->dispatch('rechnungen-geaendert');
     }
 
     public function markReminded(): void
@@ -145,6 +151,8 @@ class Invoices extends Component
             ]);
             ActivityLogger::log($this->event(), 'invoice', "Rechnung {$i->invoice_number}: Mahnstufe {$i->reminder_level}");
         }
+
+        $this->dispatch('rechnungen-geaendert');
     }
 
     public function createGutschrift(): void
@@ -179,6 +187,8 @@ class Invoices extends Component
 
         $this->activeInvoiceId = $gs->id;
         ActivityLogger::log($event, 'invoice', "Gutschrift {$gs->invoice_number} zu {$orig->invoice_number}");
+
+        $this->dispatch('rechnungen-geaendert');
     }
 
     public function deleteInvoice(int $invoiceId): void
@@ -191,6 +201,8 @@ class Invoices extends Component
                     ->latest('id')->value('id');
             }
         }
+
+        $this->dispatch('rechnungen-geaendert');
     }
 
     // ========== Items ==========
