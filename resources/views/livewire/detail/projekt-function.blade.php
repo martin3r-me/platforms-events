@@ -15,17 +15,20 @@
          Vorschau. Vorher standen Titel, Text, grosse Knoepfe und eine eigene
          Vorschau-Karte lose untereinander. --}}
     <x-nx-panel>
-        <div class="flex flex-wrap items-center gap-x-2 gap-y-2.5 border-b border-[color:var(--nx-line)] px-4 py-3">
+        {{-- Die Knoepfe bleiben in beiden Modi in der Kopfzeile: der Titelblock
+             gibt nach (kuerzt mit …), statt die Knoepfe in eine zweite Zeile zu
+             druecken. Nur auf schmalen Bildschirmen darf umgebrochen werden. --}}
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-2.5 border-b border-[color:var(--nx-line)] px-4 py-3 md:flex-nowrap">
             <span class="h-4 w-1 shrink-0 rounded-full bg-[color:var(--nx-accent)]"></span>
-            <div class="min-w-0">
+            <div class="min-w-0 flex-1">
                 <h3 class="m-0 text-[0.82rem] font-bold leading-tight text-[color:var(--nx-text)]">Projekt Function</h3>
-                <div class="mt-0.5 text-xs text-[color:var(--nx-muted)]">
-                    <span x-show="pfMode === 'kitchen'">Küchenversion · Details, Ablaufplan, Speisen und Getränke pro Tag, ohne Preise</span>
-                    <span x-show="pfMode === 'manager'" x-cloak>Projektleiter-Version · mit EK, VK und Gesamtpreisen je Position</span>
+                <div class="mt-0.5 truncate text-xs text-[color:var(--nx-muted)]">
+                    <span x-show="pfMode === 'kitchen'">Küchenversion · ohne Preise</span>
+                    <span x-show="pfMode === 'manager'" x-cloak>Projektleiter-Version · mit EK, VK und Gesamtpreisen</span>
                 </div>
             </div>
 
-            <div class="ml-auto flex flex-wrap items-center gap-1.5">
+            <div class="flex shrink-0 flex-wrap items-center gap-1.5 md:flex-nowrap">
                 {{-- Umschaltung Kueche / Projektleiter --}}
                 <div class="flex h-8 items-center gap-0.5 rounded-[6px] border border-[color:var(--nx-line)] bg-[color:var(--nx-bg)] p-0.5">
                     @foreach(['kitchen' => ['Küche', 'heroicon-o-home'], 'manager' => ['Projektleiter', 'heroicon-o-user']] as $modus => [$titel, $icon])
@@ -55,8 +58,12 @@
             </div>
         </div>
 
-        <iframe x-bind:src="url(true)"
-                class="block h-[640px] w-full border-0 bg-[color:var(--nx-bg)]"
+        {{-- Hoehe im A4-Verhaeltnis (210 x 297) plus Platz fuer die Leiste des
+             PDF-Betrachters; FitH zieht die Seite auf die Breite. So ist eine
+             ganze Seite zu sehen, ohne im Rahmen zu scrollen. --}}
+        <iframe x-bind:src="url(true) + '#view=FitH'"
+                class="block w-full border-0 bg-[color:var(--nx-bg)]"
+                style="aspect-ratio: 210 / 312; min-height: 640px;"
                 loading="lazy"></iframe>
     </x-nx-panel>
 </div>
