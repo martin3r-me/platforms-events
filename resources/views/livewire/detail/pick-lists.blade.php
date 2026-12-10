@@ -14,152 +14,166 @@
         ];
     @endphp
 
-    {{-- Header --}}
-    <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center gap-2.5">
-            <div class="w-[3px] h-4 bg-[color:var(--nx-accent)] rounded-sm"></div>
-            <h2 class="text-[0.9rem] font-bold text-[color:var(--nx-text)]">Packliste</h2>
-        </div>
-        <div class="flex items-center gap-1.5">
-            <button type="button" wire:click="openCreate"
-                    class="flex items-center gap-1.5 px-3.5 py-1.5 border-0 rounded-md bg-[color:var(--nx-accent)] hover:bg-[color:var(--nx-accent-hover)] text-[color:var(--nx-on-accent)] text-sm font-bold cursor-pointer">
-                @svg('heroicon-o-plus', 'w-3 h-3')
-                Neue Packliste
-            </button>
-            <button type="button" x-on:click="await $confirm(`Aus aktuellen Bestellungen generieren?`) && $wire.generateFromOrders()"
-                    class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] hover:bg-[color:var(--nx-hover)] text-[color:var(--nx-muted)] text-xs font-semibold cursor-pointer">
-                @svg('heroicon-o-arrow-path', 'w-3 h-3')
-                Aus Bestellungen
-            </button>
-        </div>
-    </div>
-
-    {{-- Empty state --}}
-    @if($lists->isEmpty())
-        <div class="bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-lg p-10 text-center">
-            @svg('heroicon-o-cube', 'w-10 h-10 text-[color:var(--nx-faint)] mx-auto mb-3')
-            <p class="text-sm text-[color:var(--nx-muted)] m-0">
-                Noch keine Packlisten. Klicke oben auf „Neue Packliste" oder „Aus Bestellungen", um eine Liste anzulegen.
-            </p>
-        </div>
-    @else
-        {{-- Existing pick-lists --}}
-        <div class="flex flex-col gap-2 mb-4">
-            @foreach($lists as $pl)
-                @php
-                    $s = $statusMeta[$pl->status] ?? $statusMeta['open'];
-                    $total = $pl->items_count ?? $pl->items()->count();
-                    $picked = $pl->picked_count ?? $pl->items()->whereIn('status', ['picked','packed','loaded'])->count();
-                    $pct = $total > 0 ? ($picked / $total) * 100 : 0;
-                    $isActive = $active && $active->id === $pl->id;
-                @endphp
-                <div class="bg-[color:var(--nx-surface)] border rounded-lg px-4 py-3 transition {{ $isActive ? 'border-[rgba(25,113,194,.25)] ring-1 ring-[color:var(--nx-accent)]' : 'border-[color:var(--nx-line)]' }}">
-                    <div class="flex items-center gap-3">
-                        <span class="px-2 py-0.5 rounded text-xs font-bold whitespace-nowrap"
-                              style="background: {{ $s['bg'] }}; color: {{ $s['color'] }};">{{ $s['label'] }}</span>
-                        <button wire:click="selectList({{ $pl->id }})" class="flex-1 min-w-0 text-left">
-                            <p class="text-sm font-semibold text-[color:var(--nx-text)] m-0">{{ $pl->title }}</p>
-                            <div class="flex gap-2 mt-0.5">
-                                <span class="text-xs text-[color:var(--nx-muted)] font-mono">{{ $total }} Positionen</span>
-                                <span class="text-xs text-[color:var(--nx-muted)]">{{ $pl->created_at->format('d.m.Y') }}</span>
-                            </div>
-                        </button>
-                        <div class="w-[60px] flex-shrink-0">
-                            <div class="h-1 bg-[color:var(--nx-bg)] rounded-sm overflow-hidden">
-                                <div class="h-full transition-all" style="width: {{ $pct }}%; background: {{ $s['bar'] }};"></div>
-                            </div>
-                            <p class="text-xs text-[color:var(--nx-muted)] mt-0.5 text-center font-mono">{{ $picked }}/{{ $total }}</p>
-                        </div>
-                        <div class="flex gap-1 flex-shrink-0">
-                            <a href="{{ route('events.public.picklist', ['token' => $pl->token]) }}" target="_blank"
-                               class="px-2.5 py-1 rounded text-xs font-semibold text-[color:var(--nx-info)] bg-[rgba(25,113,194,.12)] border border-[rgba(25,113,194,.25)] hover:bg-[color:var(--nx-hover)] no-underline">
-                                Öffnen
-                            </a>
-                            <button type="button"
-                                    x-data="{ copied: false }"
-                                    @click="navigator.clipboard.writeText('{{ route('events.public.picklist', ['token' => $pl->token]) }}'); copied = true; setTimeout(() => copied = false, 1500)"
-                                    :class="copied ? 'bg-[rgba(47,158,68,.12)] border-[rgba(47,158,68,.3)] text-[color:var(--nx-success)]' : 'bg-[color:var(--nx-bg)] border-[color:var(--nx-line)] text-[color:var(--nx-muted)]'"
-                                    class="px-2 py-1 rounded border cursor-pointer text-xs" title="Picking-Link kopieren">
-                                @svg('heroicon-o-link', 'w-3 h-3')
-                            </button>
-                            <button x-on:click="await $confirm(`Packliste wirklich löschen?`) && $wire.deleteList({{ $pl->id }})"
-                                    class="px-2 py-1 rounded bg-[rgba(224,49,49,.12)] border border-[rgba(224,49,49,.3)] text-[color:var(--nx-danger)] hover:bg-[rgba(224,49,49,.08)] cursor-pointer">
-                                @svg('heroicon-o-trash', 'w-3 h-3')
-                            </button>
-                        </div>
-                    </div>
+    {{-- Eine Kachel wie Rechnungen, Raeume und Kalkulation: Kopfzeile mit
+         Akzentbalken, darunter je Packliste eine Zeile mit Hairline. Vorher
+         stand die Ueberschrift lose ueber einer Liste einzelner Karten. --}}
+    <x-nx-panel>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-2.5 border-b border-[color:var(--nx-line)] px-4 py-3 md:flex-nowrap">
+            <span class="h-4 w-1 shrink-0 rounded-full bg-[color:var(--nx-accent)]"></span>
+            <div class="min-w-0 flex-1">
+                <h3 class="m-0 text-[0.82rem] font-bold leading-tight text-[color:var(--nx-text)]">Packliste</h3>
+                <div class="mt-0.5 text-xs text-[color:var(--nx-muted)]">
+                    {{ $lists->count() }} {{ $lists->count() === 1 ? 'Liste' : 'Listen' }}
                 </div>
-            @endforeach
-        </div>
-
-        {{-- Active pick-list details --}}
-        @if($active)
-            <div class="bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-lg overflow-hidden">
-                <div class="px-4 py-3 border-b border-[color:var(--nx-line)] flex items-center justify-between flex-wrap gap-3">
-                    <div class="flex items-center gap-3">
-                        <span class="text-sm font-semibold text-[color:var(--nx-text)]">{{ $active->title }}</span>
-                        <select wire:change="setStatus($event.target.value)"
-                                class="border border-[color:var(--nx-line-strong)] rounded-[6px] px-2 py-1 text-xs bg-[color:var(--nx-surface)] cursor-pointer">
-                            @foreach($statusMeta as $key => $meta)
-                                <option value="{{ $key }}" @selected($active->status === $key)>{{ $meta['label'] }}</option>
-                            @endforeach
-                        </select>
-                        <span class="text-xs text-[color:var(--nx-muted)]">Token: <span class="font-mono">{{ \Illuminate\Support\Str::limit($active->token, 12) }}</span></span>
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                        <button wire:click="openItems"
-                                class="px-2.5 py-1 rounded-md bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] hover:bg-[color:var(--nx-hover)] text-[color:var(--nx-muted)] text-xs font-semibold">
-                            Position hinzufügen
-                        </button>
-                    </div>
-                </div>
-
-                @if($items->isEmpty())
-                    <div class="px-4 py-6 text-center">
-                        <p class="text-sm text-[color:var(--nx-muted)] m-0">Noch keine Positionen in dieser Packliste.</p>
-                    </div>
-                @else
-                    <table class="w-full border-collapse">
-                        <thead>
-                            <tr class="bg-[color:var(--nx-bg)] border-b border-[color:var(--nx-line)]">
-                                <th class="px-2 py-1.5 text-left text-xs font-bold text-[color:var(--nx-muted)] uppercase tracking-wider">Gruppe</th>
-                                <th class="px-2 py-1.5 text-left text-xs font-bold text-[color:var(--nx-muted)] uppercase tracking-wider">Name</th>
-                                <th class="px-2 py-1.5 text-right text-xs font-bold text-[color:var(--nx-muted)] uppercase tracking-wider">Anz.</th>
-                                <th class="px-2 py-1.5 text-left text-xs font-bold text-[color:var(--nx-muted)] uppercase tracking-wider">Gebinde</th>
-                                <th class="px-2 py-1.5 text-left text-xs font-bold text-[color:var(--nx-muted)] uppercase tracking-wider">Lagerort</th>
-                                <th class="px-2 py-1.5 text-left text-xs font-bold text-[color:var(--nx-muted)] uppercase tracking-wider">Status</th>
-                                <th class="w-8"></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach($items as $item)
-                                @php $im = $itemStatusMap[$item->status] ?? $itemStatusMap['open']; @endphp
-                                <tr class="border-b border-[color:var(--nx-line)]">
-                                    <td class="px-2 py-1.5 text-xs text-[color:var(--nx-muted)]">{{ $item->gruppe }}</td>
-                                    <td class="px-2 py-1.5 text-sm text-[color:var(--nx-text)]">{{ $item->name }}</td>
-                                    <td class="px-2 py-1.5 text-sm font-mono text-right">{{ $item->quantity }}</td>
-                                    <td class="px-2 py-1.5 text-xs text-[color:var(--nx-muted)]">{{ $item->gebinde }}</td>
-                                    <td class="px-2 py-1.5 text-xs text-[color:var(--nx-muted)]">{{ $item->lagerort }}</td>
-                                    <td class="px-2 py-1.5 text-xs">
-                                        <button wire:click="toggleItemStatus({{ $item->id }})"
-                                                class="flex items-center gap-1 {{ $im['class'] }}">
-                                            @svg($im['icon'], 'w-3 h-3')
-                                            {{ $im['label'] }}
-                                        </button>
-                                    </td>
-                                    <td class="px-2 py-1.5">
-                                        <button x-on:click="await $confirm(`Löschen?`) && $wire.deleteItem({{ $item->id }})"
-                                                class="text-[color:var(--nx-danger)] hover:text-[color:var(--nx-danger)]">
-                                            @svg('heroicon-o-trash', 'w-3 h-3')
-                                        </button>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                @endif
             </div>
-        @endif
+
+            <div class="flex shrink-0 items-center gap-1.5">
+                <x-nx-button type="button"
+                    x-on:click="await $confirm(`Aus aktuellen Bestellungen generieren?`) && $wire.generateFromOrders()">
+                    @svg('heroicon-o-arrow-path', 'w-3.5 h-3.5')
+                    <span>Aus Bestellungen</span>
+                </x-nx-button>
+                <x-nx-button variant="primary" type="button" wire:click="openCreate">
+                    @svg('heroicon-o-plus', 'w-3.5 h-3.5')
+                    <span>Neue Packliste</span>
+                </x-nx-button>
+            </div>
+        </div>
+
+        @forelse($lists as $pl)
+            @php
+                $s = $statusMeta[$pl->status] ?? $statusMeta['open'];
+                $total = $pl->items_count ?? $pl->items()->count();
+                $picked = $pl->picked_count ?? $pl->items()->whereIn('status', ['picked','packed','loaded'])->count();
+                $pct = $total > 0 ? ($picked / $total) * 100 : 0;
+                $isActive = $active && $active->id === $pl->id;
+            @endphp
+            {{-- Der Link steht im x-data der Zeile: in den Attributen einer
+                 Blade-Komponente (x-nx-button) werden @-Anweisungen nicht uebersetzt. --}}
+            <div class="border-b border-[color:var(--nx-line)] px-4 py-3 last:border-0 {{ $isActive ? 'bg-[color:var(--nx-accent-soft)]' : '' }}"
+                 x-data="{ kopiert: false, link: @js(route('events.public.picklist', ['token' => $pl->token])) }">
+                <div class="flex items-start gap-2.5">
+                    <div class="flex min-w-0 flex-1 flex-col gap-1">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap"
+                                  style="background: {{ $s['bg'] }}; color: {{ $s['color'] }};">{{ $s['label'] }}</span>
+                            <button type="button" wire:click="selectList({{ $pl->id }})"
+                                    class="border-0 bg-transparent p-0 text-left text-xs font-bold text-[color:var(--nx-text)] hover:text-[color:var(--nx-accent)]">{{ $pl->title }}</button>
+                        </div>
+                        <div class="text-xs text-[color:var(--nx-faint)]">
+                            angelegt <span class="tabular-nums">{{ $pl->created_at->format('d.m.Y') }}</span>
+                        </div>
+                    </div>
+
+                    <div class="w-[120px] shrink-0 text-right">
+                        <div class="text-[1.05rem] font-bold leading-tight tabular-nums text-[color:var(--nx-text)]">{{ $picked }}<span class="text-xs font-medium text-[color:var(--nx-muted)]"> / {{ $total }}</span></div>
+                        <div class="mt-1 h-1 overflow-hidden rounded-full bg-[color:var(--nx-bg)]">
+                            <div class="h-full transition-all" style="width: {{ $pct }}%; background: {{ $s['bar'] }};"></div>
+                        </div>
+                        <div class="mt-0.5 text-[10px] text-[color:var(--nx-muted)]">{{ $total === 1 ? 'Position' : 'Positionen' }} erledigt</div>
+                    </div>
+                </div>
+
+                <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
+                    <x-nx-button type="button" wire:click="selectList({{ $pl->id }})">Positionen</x-nx-button>
+                    <x-nx-button :href="route('events.public.picklist', ['token' => $pl->token])" target="_blank" rel="noopener">
+                        @svg('heroicon-o-arrow-top-right-on-square', 'w-3.5 h-3.5')
+                        <span>Öffnen</span>
+                    </x-nx-button>
+                    <x-nx-button type="button" title="Picking-Link kopieren"
+                        x-on:click="navigator.clipboard.writeText(link).then(() => { kopiert = true; setTimeout(() => kopiert = false, 1500); })">
+                        @svg('heroicon-o-link', 'w-3.5 h-3.5')
+                        <span x-text="kopiert ? 'Kopiert' : 'Link'">Link</span>
+                    </x-nx-button>
+                    <x-nx-button variant="danger" class="ml-auto"
+                        x-on:click="await $confirm(`Packliste wirklich löschen?`) && $wire.deleteList({{ $pl->id }})">Löschen</x-nx-button>
+                </div>
+            </div>
+        @empty
+            <div class="px-4 py-10 text-center">
+                @svg('heroicon-o-cube', 'w-8 h-8 text-[color:var(--nx-faint)] mx-auto mb-2')
+                <p class="m-0 text-xs text-[color:var(--nx-muted)]">Noch keine Packlisten.</p>
+            </div>
+        @endforelse
+    </x-nx-panel>
+
+    {{-- Positionen der gewaehlten Packliste: dieselbe Kachel-Form --}}
+    @if($active)
+        <x-nx-panel>
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-2.5 border-b border-[color:var(--nx-line)] px-4 py-3 md:flex-nowrap">
+                <span class="h-4 w-1 shrink-0 rounded-full bg-[color:var(--nx-accent)]"></span>
+                <div class="min-w-0 flex-1">
+                    <h3 class="m-0 truncate text-[0.82rem] font-bold leading-tight text-[color:var(--nx-text)]">{{ $active->title }}</h3>
+                    <div class="mt-0.5 truncate text-xs text-[color:var(--nx-muted)]">
+                        {{ $items->count() }} {{ $items->count() === 1 ? 'Position' : 'Positionen' }}
+                        · Token <span class="tabular-nums">{{ \Illuminate\Support\Str::limit($active->token, 12) }}</span>
+                    </div>
+                </div>
+
+                <div class="flex shrink-0 items-center gap-1.5">
+                    {{-- Dieselbe Auswahl wie ueberall im Modul statt eines nativen <select> --}}
+                    @include('events::partials.auswahl', [
+                        'aktion'  => 'setStatus',
+                        'label'   => 'Status',
+                        'options' => collect($statusMeta)->map(fn ($m, $k) => ['value' => $k, 'label' => $m['label']])->values()->all(),
+                        'aktiv'   => (string) $active->status,
+                        'leerbar' => false,
+                        'klein'   => true,
+                        'breite'  => 'w-48',
+                    ])
+                    <x-nx-button type="button" wire:click="openItems">
+                        @svg('heroicon-o-plus', 'w-3.5 h-3.5')
+                        <span>Position</span>
+                    </x-nx-button>
+                </div>
+            </div>
+
+            @if($items->isEmpty())
+                <div class="px-4 py-10 text-center">
+                    @svg('heroicon-o-cube', 'w-8 h-8 text-[color:var(--nx-faint)] mx-auto mb-2')
+                    <p class="m-0 text-xs text-[color:var(--nx-muted)]">Noch keine Positionen in dieser Packliste.</p>
+                </div>
+            @else
+                <table class="w-full border-collapse">
+                    <thead>
+                        <tr class="border-b border-[color:var(--nx-line)] bg-[color:var(--nx-bg)]">
+                            <th class="px-4 py-1.5 text-left text-xs font-bold text-[color:var(--nx-muted)]">Gruppe</th>
+                            <th class="px-2 py-1.5 text-left text-xs font-bold text-[color:var(--nx-muted)]">Name</th>
+                            <th class="px-2 py-1.5 text-right text-xs font-bold text-[color:var(--nx-muted)]">Anz</th>
+                            <th class="px-2 py-1.5 text-left text-xs font-bold text-[color:var(--nx-muted)]">Gebinde</th>
+                            <th class="px-2 py-1.5 text-left text-xs font-bold text-[color:var(--nx-muted)]">Lagerort</th>
+                            <th class="px-2 py-1.5 text-left text-xs font-bold text-[color:var(--nx-muted)]">Status</th>
+                            <th class="w-10"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($items as $item)
+                            @php $im = $itemStatusMap[$item->status] ?? $itemStatusMap['open']; @endphp
+                            <tr class="border-b border-[color:var(--nx-line)] last:border-0">
+                                <td class="px-4 py-1.5 text-xs text-[color:var(--nx-muted)]">{{ $item->gruppe }}</td>
+                                <td class="px-2 py-1.5 text-xs text-[color:var(--nx-text)]">{{ $item->name }}</td>
+                                <td class="px-2 py-1.5 text-right text-xs tabular-nums">{{ $item->quantity }}</td>
+                                <td class="px-2 py-1.5 text-xs text-[color:var(--nx-muted)]">{{ $item->gebinde }}</td>
+                                <td class="px-2 py-1.5 text-xs text-[color:var(--nx-muted)]">{{ $item->lagerort }}</td>
+                                <td class="px-2 py-1.5 text-xs">
+                                    <button type="button" wire:click="toggleItemStatus({{ $item->id }})"
+                                            class="flex items-center gap-1 border-0 bg-transparent p-0 {{ $im['class'] }}">
+                                        @svg($im['icon'], 'w-3 h-3')
+                                        {{ $im['label'] }}
+                                    </button>
+                                </td>
+                                <td class="px-4 py-1.5 text-right">
+                                    <button type="button" x-on:click="await $confirm(`Löschen?`) && $wire.deleteItem({{ $item->id }})"
+                                            class="border-0 bg-transparent p-0 text-[color:var(--nx-danger)]">
+                                        @svg('heroicon-o-trash', 'w-3 h-3')
+                                    </button>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            @endif
+        </x-nx-panel>
     @endif
 
     {{-- Review-Modal: unklassifizierte Artikel vor Packliste-Erzeugung --}}
