@@ -17,7 +17,7 @@
 
     {{-- Kennzahlen: dieselben Kacheln wie im Dashboard (x-nx-stat). Die Farbe
          sitzt im Icon, der Wert bleibt in der Textfarbe. --}}
-    <x-nx-stat-grid>
+    <x-nx-stat-grid :cols="5">
         <x-nx-stat label="Umsatz gesamt" :value="$fmt($gesamtUmsatz) . ' €'" hint="aus den Angebotspositionen"
             icon="heroicon-o-banknotes" accent="var(--nx-accent)" />
         <x-nx-stat label="EK gesamt" :value="$fmt($gesamtEk) . ' €'" hint="aus den Bestellpositionen"
@@ -27,6 +27,10 @@
             :accent="$gesamtDb >= 0 ? 'var(--nx-success)' : 'var(--nx-danger)'" />
         <x-nx-stat label="DB-Quote" :value="$fmtPct($gesamtDbPct) . ' %'" hint="Anteil am Umsatz"
             icon="heroicon-o-chart-pie" :accent="$dbColorHex($gesamtDbPct)" />
+        <x-nx-stat label="Umsatz je Gast"
+            :value="$gesamtPax > 0 ? $fmt($gesamtUmsatz / $gesamtPax) . ' €' : '—'"
+            :hint="$gesamtPax > 0 ? $gesamtPax . ' Gäste über alle Tage' : 'keine Personenzahl im Tab Basis'"
+            icon="heroicon-o-user-group" accent="var(--nx-info)" />
     </x-nx-stat-grid>
 
     <x-nx-panel>
@@ -67,8 +71,8 @@
                 <span class="ml-auto flex items-center gap-3 text-xs tabular-nums text-[color:var(--nx-muted)]">
                     <span class="hidden sm:inline">Umsatz {{ $fmt($kat['umsatz']) }} €</span>
                     <span class="hidden md:inline">EK {{ $fmt($kat['ek']) }} €</span>
-                    <span class="font-semibold {{ $dbColorCls($kat['dbPct']) }}">
-                        DB {{ $fmt($kat['db']) }} € · {{ $fmtPct($kat['dbPct']) }} %
+                    <span class="font-semibold {{ $kat['ohneEk'] ? 'text-[color:var(--nx-warning)]' : $dbColorCls($kat['dbPct']) }}">
+                        DB {{ $fmt($kat['db']) }} €{{ $kat['ohneEk'] ? ' · kein EK' : ' · ' . $fmtPct($kat['dbPct']) . ' %' }}
                     </span>
                 </span>
                 @svg('heroicon-o-chevron-down', 'w-3.5 h-3.5 shrink-0 text-[color:var(--nx-faint)] transition-transform ' . ($kat['open'] ? 'rotate-180' : ''))
@@ -79,21 +83,41 @@
                     <span class="w-[140px] shrink-0">Tag</span>
                     <span class="w-[110px] shrink-0">Datum</span>
                     <span class="w-[70px] shrink-0 text-right">Art. · Pos</span>
+                    <span class="w-[70px] shrink-0 text-right">Gäste</span>
+                    <span class="flex-1 text-right">€ / Gast</span>
                     <span class="flex-1 text-right">Umsatz €</span>
                     <span class="flex-1 text-right">EK €</span>
                     <span class="flex-1 text-right">DB €</span>
                     <span class="w-[70px] shrink-0 text-right">DB %</span>
+                    <span class="w-[18px] shrink-0"></span>
                 </div>
 
                 @forelse ($kat['rows'] as $row)
-                    <div class="flex items-center gap-3 border-b border-[color:var(--nx-line)] px-4 py-2 text-xs transition-colors hover:bg-[color:var(--nx-hover)]">
+                    {{-- Die Zeile fuehrt in den Angebots-Vorgang dieses Tages,
+                         das Symbol am Ende in die Bestellung. Beides laeuft
+                         ueber die Elternkomponente, die den Reiter umschaltet. --}}
+                    <div wire:click="$parent.openQuoteDay({{ $row['day_id'] }})"
+                        title="Angebot dieses Tages öffnen"
+                        class="group flex cursor-pointer items-center gap-3 border-b border-[color:var(--nx-line)] px-4 py-2 text-xs transition-colors hover:bg-[color:var(--nx-hover)]">
                         <span class="w-[140px] shrink-0 truncate font-medium text-[color:var(--nx-text)]">{{ $row['day_label'] }}</span>
                         <span class="w-[110px] shrink-0 tabular-nums text-[color:var(--nx-muted)]">{{ $row['datum'] }}</span>
                         <span class="w-[70px] shrink-0 text-right tabular-nums text-[color:var(--nx-muted)]">{{ $row['articles'] }} · {{ $row['positionen'] }}</span>
+                        <span class="w-[70px] shrink-0 text-right tabular-nums text-[color:var(--nx-muted)]">{{ $row['pax'] > 0 ? $row['pax'] : '—' }}</span>
+                        <span class="flex-1 text-right tabular-nums text-[color:var(--nx-muted)]">{{ $row['proKopf'] !== null ? $fmt($row['proKopf']) : '—' }}</span>
                         <span class="flex-1 text-right tabular-nums text-[color:var(--nx-text)]">{{ $fmt($row['revenue']) }}</span>
                         <span class="flex-1 text-right tabular-nums text-[color:var(--nx-muted)]">{{ $fmt($row['cost']) }}</span>
                         <span class="flex-1 text-right tabular-nums font-semibold {{ $row['margin'] >= 0 ? 'text-[color:var(--nx-success)]' : 'text-[color:var(--nx-danger)]' }}">{{ $fmt($row['margin']) }}</span>
-                        <span class="w-[70px] shrink-0 text-right tabular-nums font-semibold {{ $dbColorCls($row['marginPct']) }}">{{ $fmtPct($row['marginPct']) }} %</span>
+                        @if ($row['ohneEk'])
+                            <span class="w-[70px] shrink-0 text-right text-[10px] font-semibold text-[color:var(--nx-warning)]"
+                                  title="Zu diesem Tag gibt es keine Bestellposition - der Deckungsbeitrag ist deshalb noch nicht aussagekräftig">kein EK</span>
+                        @else
+                            <span class="w-[70px] shrink-0 text-right tabular-nums font-semibold {{ $dbColorCls($row['marginPct']) }}">{{ $fmtPct($row['marginPct']) }} %</span>
+                        @endif
+                        <span wire:click.stop="$parent.openOrderDay({{ $row['day_id'] }})"
+                              title="Bestellung dieses Tages öffnen"
+                              class="shrink-0 rounded p-0.5 text-[color:var(--nx-faint)] opacity-0 transition hover:bg-[color:var(--nx-hover)] hover:text-[color:var(--nx-text)] group-hover:opacity-100">
+                            @svg('heroicon-o-shopping-cart', 'w-3.5 h-3.5')
+                        </span>
                     </div>
                 @empty
                     <div class="border-b border-[color:var(--nx-line)] px-4 py-3 text-center text-xs italic text-[color:var(--nx-muted)]">
@@ -105,10 +129,17 @@
                     <span class="w-[140px] shrink-0 font-semibold text-[color:var(--nx-text)]">{{ $kat['label'] }} gesamt</span>
                     <span class="w-[110px] shrink-0"></span>
                     <span class="w-[70px] shrink-0"></span>
+                    <span class="w-[70px] shrink-0"></span>
+                    <span class="flex-1"></span>
                     <span class="flex-1 text-right tabular-nums font-semibold text-[color:var(--nx-text)]">{{ $fmt($kat['umsatz']) }}</span>
                     <span class="flex-1 text-right tabular-nums font-semibold text-[color:var(--nx-muted)]">{{ $fmt($kat['ek']) }}</span>
                     <span class="flex-1 text-right tabular-nums font-semibold {{ $kat['db'] >= 0 ? 'text-[color:var(--nx-success)]' : 'text-[color:var(--nx-danger)]' }}">{{ $fmt($kat['db']) }}</span>
-                    <span class="w-[70px] shrink-0 text-right tabular-nums font-semibold {{ $dbColorCls($kat['dbPct']) }}">{{ $fmtPct($kat['dbPct']) }} %</span>
+                    @if ($kat['ohneEk'])
+                        <span class="w-[70px] shrink-0 text-right text-[10px] font-semibold text-[color:var(--nx-warning)]">kein EK</span>
+                    @else
+                        <span class="w-[70px] shrink-0 text-right tabular-nums font-semibold {{ $dbColorCls($kat['dbPct']) }}">{{ $fmtPct($kat['dbPct']) }} %</span>
+                    @endif
+                    <span class="w-[18px] shrink-0"></span>
                 </div>
             @endif
         @empty
@@ -120,7 +151,15 @@
 
         <p class="m-0 flex items-start gap-1.5 px-4 py-3 text-xs text-[color:var(--nx-muted)]">
             @svg('heroicon-o-information-circle', 'w-3.5 h-3.5 shrink-0 text-[color:var(--nx-info)]')
-            <span>Umsatz kommt aus den Angebotspositionen je Tag, EK aus den zugehörigen Bestellpositionen.</span>
+            <span>
+                Alle Beträge sind Netto.
+                @if ($warBrutto)
+                    Angebot oder Bestellung stehen auf <strong class="font-semibold text-[color:var(--nx-text)]">brutto</strong> –
+                    die Mehrwertsteuer ist hier je Position herausgerechnet.
+                @endif
+                Umsatz kommt aus den Angebotspositionen je Tag, EK aus den zugehörigen Bestellpositionen.
+                „€ / Gast“ rechnet mit der Personenzahl des Tages aus dem Tab <strong class="font-semibold text-[color:var(--nx-text)]">Basis</strong>.
+            </span>
         </p>
     </x-nx-panel>
 </div>
