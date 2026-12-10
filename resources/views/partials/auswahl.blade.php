@@ -15,6 +15,7 @@
     @param bool   $suchbar  Suchfeld ueber der Liste (ab ~8 Eintraegen sinnvoll)
     @param bool   $kompakt  Form fuer Tabellenzellen: rahmenlos bis zum Hovern
     @param bool   $leerbar  Erste Zeile hebt die Auswahl wieder auf
+    @param bool   $voll     Knopf fuellt die Spalte, statt sich auf den Text zu ziehen
     @param string $breite   Breite des Panels (Tailwind-Klasse)
 --}}
 @props([
@@ -25,6 +26,7 @@
     'suchbar' => false,
     'kompakt' => false,
     'leerbar' => true,
+    'voll' => false,
     'breite' => 'w-64',
     'stil' => null,      // Inline-Farbe fuer den Knopf (z.B. Status-Pille)
     'aktion' => null,    // Livewire-Methode statt $wire.set (bekommt den Wert)
@@ -49,7 +51,8 @@
     $knopf = $kompakt
         ? 'flex w-full items-center gap-1 rounded-[6px] border border-transparent px-2.5 py-1.5 text-left text-xs transition-colors hover:border-[color:var(--nx-line-strong)] focus:outline-none focus:border-[color:var(--nx-accent)] '
             . ($gesetzt ? 'text-[color:var(--nx-text)]' : 'text-[color:var(--nx-faint)]')
-        : 'inline-flex h-9 items-center gap-1.5 rounded-md border bg-[color:var(--nx-surface)] px-3 text-xs transition-colors '
+        : ($voll ? 'flex w-full justify-between ' : 'inline-flex ')
+            . 'h-9 items-center gap-1.5 rounded-md border bg-[color:var(--nx-surface)] px-3 text-xs transition-colors '
             . ($gesetzt
                 ? 'border-[color:var(--nx-accent)] font-semibold text-[color:var(--nx-text)]'
                 : 'border-[color:var(--nx-line-strong)] text-[color:var(--nx-muted)] hover:bg-[color:var(--nx-hover)]');
@@ -88,7 +91,7 @@
      class="relative">
 
     <button type="button" x-ref="knopf" x-on:click="offen ? schliessen() : auf()" class="{{ $knopf }}" @if($stil) style="{{ $stil }}" @endif>
-        <span class="{{ $kompakt ? 'flex-1 truncate' : 'max-w-[12rem] truncate' }}">{{ $anzeige }}</span>
+        <span class="{{ $kompakt || $voll ? 'flex-1 truncate text-left' : 'max-w-[12rem] truncate' }}">{{ $anzeige }}</span>
         @if ($gesetzt && $leerbar && ! $kompakt)
             {{-- Das X nimmt nur diese Auswahl zurueck, ohne das Panel zu oeffnen --}}
             <span role="button" tabindex="0" title="Auswahl aufheben"

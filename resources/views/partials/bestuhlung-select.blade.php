@@ -6,6 +6,7 @@
     'seatingByLocation' => [],     {{-- Map location_id => [['label' =>, 'pax' =>], ...] --}}
     'fallback'          => [],     {{-- Team-Settings-Liste (bisheriges Verhalten) --}}
     'placeholder'       => '—',
+    'voll'              => false,
     'class'             => '',
 ])
 
@@ -44,6 +45,7 @@
         'options' => collect($options)->map(fn ($text, $val) => ['value' => (string) $val, 'label' => $text])->values()->all(),
         'aktiv'   => $cur,
         'kompakt' => $kompakt ?? false,
+        'voll'    => $voll ?? false,
         'breite'  => 'w-56',
     ])
 @else

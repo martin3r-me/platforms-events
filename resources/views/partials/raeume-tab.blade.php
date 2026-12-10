@@ -249,6 +249,7 @@
                             'seatingByLocation' => $seatingByLocation,
                             'fallback'          => $settings['bestuhlung'] ?? [],
                             'placeholder'       => 'Bestuhlung',
+                            'voll'              => true,
                             'class'             => $neuFeld,
                         ])
                     </div>
@@ -269,6 +270,7 @@
                         'options' => $bookingRangs,
                         'aktiv'   => $newBookingInline['optionsrang'] ?? '',
                         'leerbar' => false,
+                        'voll'    => true,
                         'breite'  => 'w-44',
                     ])
                 </div>
