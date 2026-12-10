@@ -692,12 +692,8 @@ class Settings extends Component
         $commsChannels = collect();
         if ($teamId && class_exists(\Platform\Crm\Models\CommsChannel::class)) {
             try {
-                $commsChannels = \Platform\Crm\Models\CommsChannel::query()
-                    ->where('team_id', $teamId)
-                    ->where('type', 'email')
-                    ->where('is_active', true)
-                    ->orderBy('name')
-                    ->get(['id', 'name', 'provider']);
+                // Kanaele liegen im CRM am Hauptteam – MailKanal sucht dort mit.
+                $commsChannels = \Platform\Events\Services\MailKanal::alle($teamId);
             } catch (\Throwable $e) {
                 $commsChannels = collect();
             }

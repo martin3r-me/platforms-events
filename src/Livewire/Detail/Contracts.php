@@ -32,6 +32,8 @@ class Contracts extends Component
     /** Zeile, in der gerade der Mail-Versand aufgeklappt ist, und die Adresse dafuer. */
     public ?int $versandId = null;
     public string $versandAn = '';
+    public string $versandBetreff = '';
+    public string $versandText = '';
 
     public function insertImageMarkdown(string $markdown): void
     {
@@ -228,8 +230,12 @@ class Contracts extends Component
         }
         if (!Contract::where('event_id', $this->eventId)->where('id', $contractId)->exists()) return;
 
+        $event = $this->event();
+        $c = Contract::find($contractId);
         $this->versandId = $contractId;
-        $this->versandAn = ContractMailer::empfaengerVorschlaege($this->event())[0]['email'] ?? '';
+        $this->versandAn = ContractMailer::empfaengerVorschlaege($event)[0]['email'] ?? '';
+        $this->versandBetreff = ContractMailer::betreff($c, $event);
+        $this->versandText = ContractMailer::standardText($c, $event);
     }
 
     /** Verschickt den Vertrag als PDF mit Link zur Kundenansicht. Ein Entwurf gilt danach als versendet. */
@@ -239,7 +245,7 @@ class Contracts extends Component
         $c = $this->versandId ? Contract::where('event_id', $event->id)->find($this->versandId) : null;
         if (!$c) return;
 
-        $result = ContractMailer::send($c, $event, $this->versandAn);
+        $result = ContractMailer::send($c, $event, $this->versandAn, $this->versandBetreff, $this->versandText);
 
         if ($result['ok']) {
             $payload = ['sent_at' => now()];
@@ -300,7 +306,6 @@ class Contracts extends Component
             'contractPreviewHtml' => $contractPreviewHtml,
             // CRM-Abfragen nur, wenn der Versand einer Zeile offen ist
             'versandVorschlaege'  => $this->versandId ? ContractMailer::empfaengerVorschlaege($event) : [],
-            'versandBetreff'      => ($vc = $this->versandId ? $contracts->firstWhere('id', $this->versandId) : null) ? ContractMailer::betreff($vc, $event) : '',
         ]);
     }
 }

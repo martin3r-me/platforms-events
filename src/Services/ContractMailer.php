@@ -67,7 +67,7 @@ class ContractMailer
     /**
      * @return array{ok:bool,status:string,message:string,email_log_id:?int,to:?string}
      */
-    public static function send(Contract $contract, Event $event, string $to): array
+    public static function send(Contract $contract, Event $event, string $to, ?string $betreff = null, ?string $text = null): array
     {
         $to = trim($to);
         if ($to === '' || !filter_var($to, FILTER_VALIDATE_EMAIL)) {
@@ -76,7 +76,7 @@ class ContractMailer
 
         $teamId   = (int) $event->team_id;
         $titel    = self::titel($contract);
-        $subject  = self::betreff($contract, $event);
+        $subject  = trim((string) $betreff) !== '' ? trim((string) $betreff) : self::betreff($contract, $event);
         $safeName = (Str::slug($titel) ?: 'vertrag') . '-' . $event->slug . '-v' . ($contract->version ?? 1) . '.pdf';
 
         $log = EmailLog::create([
@@ -90,7 +90,7 @@ class ContractMailer
             'status'          => 'queued',
         ]);
 
-        $htmlBody = self::body($contract, $event, $titel);
+        $htmlBody = self::body($contract, $event, $text);
         try {
             $htmlBody .= '<img src="' . e(route('events.public.email.track', $log->tracking_token)) . '" width="1" height="1" alt="" style="display:none">';
         } catch (\Throwable $e) {
@@ -107,16 +107,12 @@ class ContractMailer
         }
 
         $channelId = SettingsService::initialInfoCommsChannelId($teamId);
-        $channelQuery = \Platform\Crm\Models\CommsChannel::query()
-            ->where('team_id', $teamId)
-            ->where('type', 'email')
-            ->where('is_active', true);
-        $channel = $channelId ? $channelQuery->find($channelId) : $channelQuery->orderBy('id')->first();
+        $channel = MailKanal::finden($teamId, $channelId);
 
         if (!$channel) {
             $log->update(['status' => 'failed']);
 
-            return ['ok' => false, 'status' => 'no_channel', 'message' => 'Kein aktiver E-Mail-Kanal im CRM gefunden.', 'email_log_id' => $log->id, 'to' => $to];
+            return ['ok' => false, 'status' => 'no_channel', 'message' => 'Kein aktiver E-Mail-Kanal gefunden. Im CRM muss für dieses Team (oder das Hauptteam) ein aktiver E-Mail-Kanal angelegt sein; ist in den Events-Einstellungen ein Kanal gewählt, muss dieser aktiv sein.', 'email_log_id' => $log->id, 'to' => $to];
         }
 
         $dir = rtrim(sys_get_temp_dir(), '/\\') . '/events-contracts/' . uniqid('ctr_', true);
@@ -159,23 +155,37 @@ class ContractMailer
         }
     }
 
-    /** Begleittext der Mail. Der Link fuehrt zur Kundenansicht mit Bestaetigen/Ablehnen. */
-    public static function body(Contract $contract, Event $event, ?string $titel = null): string
+    /** Vorschlag fuer den Mailtext – reiner Text, im Versandfeld aenderbar. */
+    public static function standardText(Contract $contract, Event $event): string
     {
-        $titel ??= self::titel($contract);
-        $link = '';
+        return "Sehr geehrte Damen und Herren,\n\n"
+            . 'anbei erhalten Sie das Dokument „' . self::titel($contract) . '“ zur Veranstaltung „'
+            . $event->name . '“ (' . $event->event_number . ").\n\n"
+            . 'Mit freundlichen Grüßen';
+    }
+
+    /**
+     * Mail als HTML: der Text (Absaetze an Leerzeilen, Zeilenumbrueche bleiben),
+     * darunter immer der Link zur Kundenansicht mit Bestaetigen/Ablehnen.
+     */
+    public static function body(Contract $contract, Event $event, ?string $text = null): string
+    {
+        $text = trim((string) $text) !== '' ? trim((string) $text) : self::standardText($contract, $event);
+        $text = str_replace(["\r\n", "\r"], "\n", $text);
+
+        $html = '';
+        foreach (preg_split('/\n{2,}/', $text) as $absatz) {
+            $html .= '<p>' . nl2br(e(trim($absatz)), false) . '</p>';
+        }
+
         try {
             $url = route('events.public.contract', ['token' => $contract->token]);
-            $link = '<p>Online ansehen und bestätigen: <a href="' . e($url) . '">' . e($url) . '</a></p>';
+            $html .= '<p>Online ansehen und bestätigen: <a href="' . e($url) . '">' . e($url) . '</a></p>';
         } catch (\Throwable $e) {
             // Route nicht verfuegbar -> nur der Anhang
         }
 
-        return '<p>Sehr geehrte Damen und Herren,</p>'
-            . '<p>anbei erhalten Sie das Dokument <strong>' . e($titel) . '</strong> zur Veranstaltung '
-            . '&bdquo;' . e((string) $event->name) . '&ldquo; (' . e((string) $event->event_number) . ').</p>'
-            . $link
-            . '<p>Mit freundlichen Grüßen</p>';
+        return $html;
     }
 
     private static function crmMail(string $art, ?int $id): ?string

@@ -147,14 +147,9 @@
                         <div class="mt-3 rounded-[6px] border border-[color:var(--nx-line)] bg-[color:var(--nx-bg)] p-3">
                             <div class="mb-2 text-[10px] font-semibold uppercase tracking-wider text-[color:var(--nx-faint)]">Per Mail senden · PDF im Anhang, Link zur Kundenansicht im Text</div>
                             <label class="mb-1 block text-xs font-semibold text-[color:var(--nx-muted)]">Empfänger</label>
-                            <div class="flex flex-wrap items-center gap-2">
+                            <div>
                                 <input type="email" wire:model="versandAn" wire:keydown.enter.prevent placeholder="name@firma.de"
-                                       class="h-9 min-w-[240px] flex-1 rounded-[6px] border border-[color:var(--nx-line-strong)] bg-[color:var(--nx-surface)] px-3 text-sm">
-                                <x-nx-button variant="primary" type="button" wire:loading.attr="disabled" wire:target="sendMail"
-                                    x-on:click="await $confirm(`„{{ $titel }}“ (v{{ $ct->version ?? 1 }}) als PDF per E-Mail an ${$wire.versandAn || '—'} senden?{{ $ct->status === 'draft' ? '\n\nDer Vertrag gilt danach als versendet und ist hier nicht mehr änderbar.' : '' }}{{ $ct->sent_at ? '\n\nEr wurde am ' . $ct->sent_at->format('d.m.Y') . ' schon einmal versendet.' : '' }}`) && $wire.sendMail()">
-                                    @svg('heroicon-o-paper-airplane', 'w-3.5 h-3.5')
-                                    <span>Senden</span>
-                                </x-nx-button>
+                                       class="h-9 w-full rounded-[6px] border border-[color:var(--nx-line-strong)] bg-[color:var(--nx-surface)] px-3 text-sm">
                             </div>
                             @if(!empty($versandVorschlaege))
                                 <div class="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-[color:var(--nx-muted)]">
@@ -169,7 +164,20 @@
                             @else
                                 <div class="mt-2 text-xs text-[color:var(--nx-warning)]">Am Event ist keine E-Mail-Adresse hinterlegt (Besteller, Veranstalter oder Firma im CRM) – bitte von Hand eintragen.</div>
                             @endif
-                            <div class="mt-2 text-xs text-[color:var(--nx-faint)]">Betreff: {{ $versandBetreff }}</div>
+                            <label class="mb-1 mt-3 block text-xs font-semibold text-[color:var(--nx-muted)]">Betreff</label>
+                            <input type="text" wire:model="versandBetreff" wire:keydown.enter.prevent
+                                   class="h-9 w-full rounded-[6px] border border-[color:var(--nx-line-strong)] bg-[color:var(--nx-surface)] px-3 text-sm">
+                            <label class="mb-1 mt-3 block text-xs font-semibold text-[color:var(--nx-muted)]">Text</label>
+                            <textarea wire:model="versandText" rows="7"
+                                      class="block w-full rounded-[6px] border border-[color:var(--nx-line-strong)] bg-[color:var(--nx-surface)] px-3 py-2 text-sm leading-relaxed"></textarea>
+                            <div class="mt-1.5 text-xs text-[color:var(--nx-faint)]">Unter dem Text steht in der Mail automatisch der Link zur Kundenansicht; der Vertrag hängt als PDF an.</div>
+                            <div class="mt-3 flex justify-end">
+                                <x-nx-button variant="primary" type="button" wire:loading.attr="disabled" wire:target="sendMail"
+                                    x-on:click="await $confirm(`„{{ $titel }}“ (v{{ $ct->version ?? 1 }}) als PDF per E-Mail an ${$wire.versandAn || '—'} senden?{{ $ct->status === 'draft' ? '\n\nDer Vertrag gilt danach als versendet und ist hier nicht mehr änderbar.' : '' }}{{ $ct->sent_at ? '\n\nEr wurde am ' . $ct->sent_at->format('d.m.Y') . ' schon einmal versendet.' : '' }}`) && $wire.sendMail()">
+                                    @svg('heroicon-o-paper-airplane', 'w-3.5 h-3.5')
+                                    <span>Senden</span>
+                                </x-nx-button>
+                            </div>
                         </div>
                     @endif
 

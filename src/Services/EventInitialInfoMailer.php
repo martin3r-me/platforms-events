@@ -77,13 +77,7 @@ class EventInitialInfoMailer
         }
 
         $channelId ??= SettingsService::initialInfoCommsChannelId($teamId);
-        $channelQuery = \Platform\Crm\Models\CommsChannel::query()
-            ->where('team_id', $teamId)
-            ->where('type', 'email')
-            ->where('is_active', true);
-        $channel = $channelId
-            ? $channelQuery->find($channelId)
-            : $channelQuery->orderBy('id')->first();
+        $channel = MailKanal::finden($teamId, $channelId);
 
         if (!$channel) {
             $log->update(['status' => 'failed']);
