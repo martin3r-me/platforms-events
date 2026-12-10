@@ -33,9 +33,28 @@ class ContractMailer
         return (string) ($label ?: (self::LEGACY_LABELS[$contract->type] ?? $contract->type));
     }
 
+    /** Betreff aus der Vorlage in den Einstellungen, Platzhalter ersetzt. */
     public static function betreff(Contract $contract, Event $event): string
     {
-        return trim(self::titel($contract) . ' ' . $event->event_number . ' – ' . $event->name, ' –');
+        $betreff = self::fuellen(SettingsService::contractMailSubject((int) $event->team_id), $contract, $event);
+
+        return trim(preg_replace('/\s+/', ' ', $betreff), " –-");
+    }
+
+    /**
+     * Ersetzt {DOKUMENT} und die Platzhalter der Dokumentvorlagen. Das Ergebnis
+     * ist reiner Text – Platzhalter, die HTML liefern, werden entkernt.
+     */
+    private static function fuellen(string $vorlage, Contract $contract, Event $event): string
+    {
+        $text = str_replace(['{DOKUMENT}', '{{DOKUMENT}}'], self::titel($contract), $vorlage);
+        try {
+            $text = ContractRenderer::renderPlaceholders($text, $event, $contract);
+        } catch (\Throwable $e) {
+            // Platzhalter nicht aufloesbar -> Vorlage bleibt stehen, der Text ist im Versandfeld aenderbar
+        }
+
+        return trim(html_entity_decode(strip_tags(preg_replace('/<br\s*\/?>/i', "\n", $text)), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
     }
 
     /**
@@ -155,13 +174,10 @@ class ContractMailer
         }
     }
 
-    /** Vorschlag fuer den Mailtext – reiner Text, im Versandfeld aenderbar. */
+    /** Vorschlag fuer den Mailtext aus den Einstellungen – reiner Text, im Versandfeld aenderbar. */
     public static function standardText(Contract $contract, Event $event): string
     {
-        return "Sehr geehrte Damen und Herren,\n\n"
-            . 'anbei erhalten Sie das Dokument „' . self::titel($contract) . '“ zur Veranstaltung „'
-            . $event->name . '“ (' . $event->event_number . ").\n\n"
-            . 'Mit freundlichen Grüßen';
+        return self::fuellen(SettingsService::contractMailText((int) $event->team_id), $contract, $event);
     }
 
     /**

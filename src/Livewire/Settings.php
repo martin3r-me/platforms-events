@@ -45,6 +45,10 @@ class Settings extends Component
     public ?int $initialInfoCommsChannelId = null;
     public string $initialInfoSubject = '';
 
+    // Vertragsmail: Vorlagen fuer Betreff und Text
+    public string $contractMailSubject = '';
+    public string $contractMailText = '';
+
     // Rechnungsstellung ueber easybill
     public bool $easybillEnabled = false;
     public string $easybillMode = 'draft';
@@ -122,6 +126,8 @@ class Settings extends Component
         $this->initialInfoTemplateId     = SettingsService::initialInfoTemplateId($teamId);
         $this->initialInfoCommsChannelId = SettingsService::initialInfoCommsChannelId($teamId);
         $this->initialInfoSubject        = SettingsService::initialInfoSubject($teamId);
+        $this->contractMailSubject       = SettingsService::contractMailSubject($teamId);
+        $this->contractMailText          = SettingsService::contractMailText($teamId);
         $this->easybillEnabled           = SettingsService::easybillEnabled($teamId);
         $this->easybillMode              = SettingsService::easybillMode($teamId);
         $this->schlussrechnungAbzug      = SettingsService::schlussrechnungAbzug($teamId);
@@ -145,6 +151,26 @@ class Settings extends Component
         $id = is_numeric($value) && (int) $value > 0 ? (int) $value : null;
         $this->initialInfoCommsChannelId = $id;
         SettingsService::setInitialInfoCommsChannelId($this->teamId(), $id);
+    }
+
+    /** Leer gespeichert heisst: wieder die eingebaute Vorlage. */
+    public function updatedContractMailSubject(string $value): void
+    {
+        SettingsService::setContractMailSubject($this->teamId(), $value);
+        if (trim($value) === '') $this->contractMailSubject = SettingsService::CONTRACT_MAIL_DEFAULT_SUBJECT;
+    }
+
+    public function updatedContractMailText(string $value): void
+    {
+        SettingsService::setContractMailText($this->teamId(), $value);
+    }
+
+    public function resetContractMail(): void
+    {
+        SettingsService::setContractMailSubject($this->teamId(), '');
+        SettingsService::setContractMailText($this->teamId(), '');
+        $this->contractMailSubject = SettingsService::CONTRACT_MAIL_DEFAULT_SUBJECT;
+        $this->contractMailText = SettingsService::CONTRACT_MAIL_DEFAULT_TEXT;
     }
 
     public function updatedInitialInfoSubject(string $value): void

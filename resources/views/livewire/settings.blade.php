@@ -679,6 +679,41 @@
                         @endif
                     </div>
                 </x-nx-panel>
+
+                {{-- ===== Vertragsmail: Vorlage fuer Betreff und Text ===== --}}
+                <x-nx-panel>
+                    <div class="p-4 flex items-center justify-between border-b border-[color:var(--nx-line)] flex-wrap gap-2">
+                        <div>
+                            <h3 class="text-sm font-bold text-[color:var(--nx-text)]">Vertragsmail</h3>
+                            <p class="text-xs text-[color:var(--nx-muted)]">Betreff und Text, mit denen ein Vertrag aus dem Event per Mail rausgeht. Beides ist vor jedem Versand noch änderbar.</p>
+                        </div>
+                        <x-nx-button type="button" x-on:click="await $confirm(`Betreff und Text auf die mitgelieferte Vorlage zurücksetzen?`) && $wire.resetContractMail()">Zurücksetzen</x-nx-button>
+                    </div>
+                    <div class="p-4 space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-[color:var(--nx-text)] mb-1">Betreff</label>
+                            <input wire:model.blur="contractMailSubject" type="text"
+                                   placeholder="{{ \Platform\Events\Services\SettingsService::CONTRACT_MAIL_DEFAULT_SUBJECT }}"
+                                   class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-[color:var(--nx-text)] mb-1">Text</label>
+                            <textarea wire:model.blur="contractMailText" rows="8"
+                                      class="block w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm leading-relaxed focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]"></textarea>
+                            <p class="mt-1 text-xs text-[color:var(--nx-muted)]">
+                                Gespeichert wird beim Verlassen des Feldes. Platzhalter:
+                                <code class="bg-[color:var(--nx-bg)] px-1 rounded">{DOKUMENT}</code> (z. B. Nutzungsvertrag),
+                                <code class="bg-[color:var(--nx-bg)] px-1 rounded">{EVENT_NAME}</code>,
+                                <code class="bg-[color:var(--nx-bg)] px-1 rounded">{EVENT_NUMBER}</code>,
+                                <code class="bg-[color:var(--nx-bg)] px-1 rounded">{EVENT_DATE}</code>,
+                                <code class="bg-[color:var(--nx-bg)] px-1 rounded">{CUSTOMER_COMPANY}</code>,
+                                <code class="bg-[color:var(--nx-bg)] px-1 rounded">{CUSTOMER_CONTACT}</code>,
+                                <code class="bg-[color:var(--nx-bg)] px-1 rounded">{RESPONSIBLE}</code>
+                                – und alle weiteren aus den Dokumentvorlagen. Den Link zur Kundenansicht hängt die Mail automatisch unter den Text.
+                            </p>
+                        </div>
+                    </div>
+                </x-nx-panel>
             </div>
 
             <x-nx-modal wire:model="tplModal" size="xl" :hideFooter="true">

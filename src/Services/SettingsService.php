@@ -35,6 +35,12 @@ class SettingsService
     protected const KEY_INVOICE_CREDIT_MODE           = 'invoice_credit_mode';
     protected const KEY_ORDER_FORM_MAIL_SUBJECT       = 'order_form_mail_subject';
 
+    protected const KEY_CONTRACT_MAIL_SUBJECT         = 'contract_mail_subject';
+    protected const KEY_CONTRACT_MAIL_TEXT            = 'contract_mail_text';
+
+    public const CONTRACT_MAIL_DEFAULT_SUBJECT = '{DOKUMENT} {EVENT_NUMBER} – {EVENT_NAME}';
+    public const CONTRACT_MAIL_DEFAULT_TEXT = "Sehr geehrte Damen und Herren,\n\nanbei erhalten Sie das Dokument „{DOKUMENT}“ zur Veranstaltung „{EVENT_NAME}“ ({EVENT_NUMBER}).\n\nMit freundlichen Grüßen";
+
     public const ORDER_FORM_MAIL_DEFAULT_SUBJECT = 'Auftrag {ORDER_NR} – {EVENT_NAME}';
 
     public const INITIAL_INFO_DEFAULT_SUBJECT = 'Ihre Anfrage: {EVENT_NAME}';
@@ -391,6 +397,34 @@ class SettingsService
     public static function setGutschriftModus(?int $teamId, string $modus): void
     {
         Setting::setFor($teamId, self::KEY_INVOICE_CREDIT_MODE, in_array($modus, ['related', 'free'], true) ? $modus : 'related');
+    }
+
+    // ---- Vertrags-Mailversand ----
+
+    /** Betreff-Vorlage der Vertragsmail (Platzhalter wie {DOKUMENT}, {EVENT_NUMBER}, {EVENT_NAME}). */
+    public static function contractMailSubject(?int $teamId): string
+    {
+        $raw = Setting::getFor($teamId, self::KEY_CONTRACT_MAIL_SUBJECT);
+        $s = is_string($raw) ? trim($raw) : '';
+        return $s !== '' ? $s : self::CONTRACT_MAIL_DEFAULT_SUBJECT;
+    }
+
+    public static function setContractMailSubject(?int $teamId, string $subject): void
+    {
+        Setting::setFor($teamId, self::KEY_CONTRACT_MAIL_SUBJECT, trim($subject));
+    }
+
+    /** Standardtext der Vertragsmail (reiner Text mit Platzhaltern). Leer gespeichert = eingebauter Text. */
+    public static function contractMailText(?int $teamId): string
+    {
+        $raw = Setting::getFor($teamId, self::KEY_CONTRACT_MAIL_TEXT);
+        $s = is_string($raw) ? trim($raw) : '';
+        return $s !== '' ? $s : self::CONTRACT_MAIL_DEFAULT_TEXT;
+    }
+
+    public static function setContractMailText(?int $teamId, string $text): void
+    {
+        Setting::setFor($teamId, self::KEY_CONTRACT_MAIL_TEXT, trim($text));
     }
 
     // ---- Bestellschein-Mailversand ----
