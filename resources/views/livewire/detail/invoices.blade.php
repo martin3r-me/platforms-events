@@ -111,7 +111,8 @@
                 $isNegative = in_array($inv->type, ['gutschrift', 'storno']);
                 $isSelected = $active && $active->id === $inv->id;
             @endphp
-            <div class="border-b border-[color:var(--nx-line)] px-4 py-3 last:border-0 {{ $isSelected ? 'bg-[color:var(--nx-accent-soft)]' : '' }}">
+            <div class="border-b border-[color:var(--nx-line)] px-4 py-3 last:border-0 {{ $isSelected ? 'bg-[color:var(--nx-accent-soft)]' : '' }}"
+                 wire:key="rechnung-{{ $inv->id }}" x-data="{ pdfOffen: false }">
                 <div class="flex items-start gap-2.5">
                     <div class="flex min-w-0 flex-1 flex-col gap-1">
                         <div class="flex flex-wrap items-center gap-1.5">
@@ -191,9 +192,16 @@
                             <span>PDF</span>
                         </x-nx-button>
                     @elseif($easybill)
-                        <x-nx-button wire:click="pdf({{ $inv->id }})" wire:loading.attr="disabled" wire:target="pdf({{ $inv->id }})">
-                            @svg('heroicon-o-document-arrow-down', 'w-3.5 h-3.5')
-                            <span>PDF</span>
+                        {{-- PDF zum Ansehen statt zum Herunterladen: klappt die Vorschau unter den Knoepfen auf --}}
+                        <x-nx-button type="button" x-on:click="pdfOffen = !pdfOffen">
+                            @svg('heroicon-o-eye', 'w-3.5 h-3.5')
+                            <span x-text="pdfOffen ? 'PDF schließen' : 'PDF ansehen'">PDF ansehen</span>
+                        </x-nx-button>
+                        {{-- Reihenfolge: erst ansehen, dann den Stand holen, dann der Schritt,
+                             der etwas festschreibt (Abschliessen bzw. Versenden). --}}
+                        <x-nx-button wire:click="standHolen({{ $inv->id }})" wire:loading.attr="disabled" wire:target="standHolen({{ $inv->id }})">
+                            @svg('heroicon-o-arrow-path', 'w-3.5 h-3.5')
+                            <span>Stand aktualisieren</span>
                         </x-nx-button>
                         @if($zustand === 'draft')
                             <x-nx-button variant="primary" wire:loading.attr="disabled" wire:target="abschliessen"
@@ -203,16 +211,33 @@
                             <x-nx-button variant="primary" wire:loading.attr="disabled" wire:target="versenden"
                                 x-on:click="await $confirm(`Rechnung {{ $inv->anzeigeNummer() }} jetzt per E-Mail über easybill versenden?`) && $wire.versenden({{ $inv->id }})">Versenden</x-nx-button>
                         @endif
-                        <x-nx-button wire:click="standHolen({{ $inv->id }})" wire:loading.attr="disabled" wire:target="standHolen({{ $inv->id }})">
-                            @svg('heroicon-o-arrow-path', 'w-3.5 h-3.5')
-                            <span>Stand aktualisieren</span>
-                        </x-nx-button>
                         @if($zustand === 'done' && $inv->type !== 'storno')
                             <x-nx-button variant="danger" class="ml-auto" wire:loading.attr="disabled" wire:target="stornieren"
                                 x-on:click="await $confirm(`Rechnung {{ $inv->anzeigeNummer() }} wirklich stornieren? easybill erzeugt einen Stornobeleg. Das lässt sich nicht rückgängig machen.`) && $wire.stornieren({{ $inv->id }})">Stornieren</x-nx-button>
                         @endif
                     @endif
                 </div>
+
+                @if($inv->easybill_document_id && $easybill)
+                    {{-- Vorschau wie bei Projekt Function: im A4-Verhaeltnis, Seite auf die
+                         Breite gezogen. Der Rahmen entsteht erst beim Aufklappen - vorher
+                         wird easybill nicht abgefragt (Limit: 10 Anfragen pro Minute). --}}
+                    <template x-if="pdfOffen">
+                        <div class="mt-3 overflow-hidden rounded-[6px] border border-[color:var(--nx-line)]">
+                            <div class="flex items-center justify-between gap-3 border-b border-[color:var(--nx-line)] bg-[color:var(--nx-bg)] px-3 py-1.5 text-xs text-[color:var(--nx-muted)]">
+                                <span>{{ $zustand === 'draft' ? 'Entwurf aus easybill – noch ohne Rechnungsnummer' : 'Beleg aus easybill' }}</span>
+                                <a href="{{ route('events.invoice.beleg', ['event' => $event->slug, 'invoiceId' => $inv->id]) }}" target="_blank" rel="noopener"
+                                   class="inline-flex items-center gap-1 font-semibold text-[color:var(--nx-accent)] no-underline">
+                                    @svg('heroicon-o-arrow-top-right-on-square', 'w-3 h-3')
+                                    In neuem Tab
+                                </a>
+                            </div>
+                            <iframe src="{{ route('events.invoice.beleg', ['event' => $event->slug, 'invoiceId' => $inv->id]) }}#view=FitH"
+                                    class="block w-full border-0 bg-[color:var(--nx-bg)]"
+                                    style="aspect-ratio: 210 / 312; min-height: 640px;"></iframe>
+                        </div>
+                    </template>
+                @endif
 
                 @if($isSelected)
                     <div class="mt-3 flex flex-wrap gap-x-8 gap-y-2 border-t border-[color:var(--nx-line)] pt-3 text-xs">

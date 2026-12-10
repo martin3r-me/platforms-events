@@ -227,29 +227,6 @@ class Invoices extends Component
         $this->dispatch('rechnungen-geaendert');
     }
 
-    /** PDF des Belegs aus easybill laden. */
-    public function pdf(int $invoiceId)
-    {
-        $this->meldung = null;
-        $this->fehler = null;
-        $invoice = Invoice::where('event_id', $this->event()->id)->find($invoiceId);
-        if (!$invoice) {
-            return null;
-        }
-        $bridge = app(EasybillBridge::class);
-
-        try {
-            $pdf = $bridge->pdf($invoice, Auth::user());
-        } catch (\Throwable $e) {
-            $this->fehler = $bridge->fehlertext($e);
-            return null;
-        }
-
-        return response()->streamDownload(function () use ($pdf) {
-            echo $pdf['inhalt'];
-        }, $pdf['name'], ['Content-Type' => $pdf['mime']]);
-    }
-
     /** Loeschen geht nur, solange der Beleg ein lokaler Entwurf ist. */
     public function deleteInvoice(int $invoiceId): void
     {

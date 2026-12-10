@@ -32,6 +32,8 @@ Route::delete('/va/{event}/sign/{role}', [SignatureController::class, 'reset'])-
 Route::get('/va/{event}/angebot/{quoteId}/pdf', [QuotePdfController::class, 'download'])->name('events.quote.pdf');
 Route::get('/va/{event}/vertrag/{contractId}/pdf', [ContractPdfController::class, 'download'])->name('events.contract.pdf');
 Route::get('/va/{event}/rechnung/{invoiceId}/pdf', [InvoicePdfController::class, 'download'])->name('events.invoice.pdf');
+// Beleg aus easybill zur Ansicht im Browser (Vorschau in der Rechnungsliste)
+Route::get('/va/{event}/rechnung/{invoiceId}/beleg', [InvoicePdfController::class, 'beleg'])->name('events.invoice.beleg');
 Route::get('/va/{event}/bestellung/{orderItemId}/bestellschein/pdf', [OrderFormPdfController::class, 'download'])->name('events.order-form.pdf');
 Route::get('/va/{event}/projekt-function/pdf', [ReportPdfController::class, 'projektFunction'])->name('events.projekt-function.pdf');
 Route::get('/va/{event}/schlussbericht/pdf', [ReportPdfController::class, 'finalReport'])->name('events.final-report.pdf');
