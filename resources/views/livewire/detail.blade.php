@@ -628,7 +628,60 @@
 
         {{-- ================= Tab: Rechnungen ================= --}}
         @if($activeTab === 'rechnungen')
-            <div class="pt-1">
+            <div class="pt-1 space-y-4 max-w-[960px]">
+                {{-- Rechnungsanschrift: die Felder gehoeren zur Rechnung, nicht zu den
+                     Stammdaten - sie standen bis 10.12.2026 im Tab Basis. Gerendert
+                     wird der Block hier in der Elternkomponente, weil die CRM-Picker
+                     an deren Methoden und Slots haengen. --}}
+                <x-nx-panel>
+                    <div class="flex items-center gap-2 border-b border-[color:var(--nx-line)] px-4 py-3">
+                        <span class="h-4 w-1 shrink-0 rounded-full bg-[color:var(--nx-accent)]"></span>
+                        <div class="min-w-0">
+                            <h3 class="m-0 text-[0.82rem] font-bold leading-tight text-[color:var(--nx-text)]">Rechnungsanschrift</h3>
+                            <div class="mt-0.5 text-xs text-[color:var(--nx-muted)]">Empfänger und Rechnungsdatum für alle Belege dieser Veranstaltung</div>
+                        </div>
+                    </div>
+                <div class="space-y-0.5 p-2">
+                    <x-nx-property-row icon="heroicon-o-building-office-2" label="Rechnung an">
+                        @php $s = ($crmSlots ?? [])['invoice'] ?? []; @endphp
+                        @include('events::partials.crm-company-picker', [
+                            'slot' => 'invoice', 'available' => $crmCompanyAvailable ?? false,
+                            'options' => $s['options'] ?? [], 'label' => ($s['label'] ?? null) ?: $event->invoice_to,
+                            'url' => $s['url'] ?? null, 'currentId' => $s['currentId'] ?? null,
+                            'fallbackField' => 'invoice_to', 'placeholder' => '— CRM-Firma wählen —',
+                        ])
+                    </x-nx-property-row>
+                    <x-nx-property-row icon="heroicon-o-user" label="Ansprechpartner">
+                        @php $c = ($crmContactSlots ?? [])['invoice'] ?? []; @endphp
+                        <div wire:key="crm-contact-invoice-{{ md5(json_encode($c['contacts'] ?? [])) }}">
+                            @include('events::partials.crm-contact-picker', [
+                                'slot' => 'invoice', 'available' => $crmContactAvailable ?? false,
+                                'contacts' => $c['contacts'] ?? [], 'currentId' => $c['currentId'] ?? null,
+                                'currentLabel' => $c['currentLabel'] ?? $event->invoice_contact,
+                                'currentUrl' => $c['currentUrl'] ?? null, 'hasCompany' => $c['hasCompany'] ?? false,
+                                'fallbackField' => 'invoice_contact', 'placeholder' => '— Kontakt wählen —',
+                            ])
+                        </div>
+                    </x-nx-property-row>
+                    <x-nx-property-row icon="heroicon-o-calendar-days" label="Rechnungsdatum">
+                        {{-- Dieselbe Auswahl wie ueberall im Modul statt eines nativen
+                             <select>: das oeffnet das Fenster des Betriebssystems
+                             und sieht mitten in der Kachel fremd aus. --}}
+                        @include('events::partials.auswahl', [
+                            'model'   => 'event.invoice_date_type',
+                            'label'   => $days->isEmpty() ? '— erst Tage anlegen —' : '— Tag wählen —',
+                            'options' => $days->map(fn ($d) => [
+                                'value' => (string) $d->datum?->format('Y-m-d'),
+                                'label' => $d->datum?->format('d.m.Y') . ($d->day_of_week ? ' (' . $d->day_of_week . ')' : ''),
+                            ])->all(),
+                            'aktiv'   => (string) ($event->invoice_date_type ?? ''),
+                            'voll'    => true,
+                            'breite'  => 'w-56',
+                        ])
+                    </x-nx-property-row>
+                </div>
+                </x-nx-panel>
+
                 <livewire:events.detail.invoices :event-id="$event->id" :key="'invoices-'.$event->id" />
             </div>
         @endif

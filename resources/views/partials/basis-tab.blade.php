@@ -110,39 +110,6 @@
                         </x-nx-property-row>
                     </div>
 
-                    {{-- Rechnung --}}
-                    <div class="space-y-0.5 border-t border-[color:var(--nx-line)] pt-2.5">
-                        <p class="px-1.5 text-sm font-semibold text-[color:var(--nx-muted)]">Rechnung</p>
-                        <x-nx-property-row icon="heroicon-o-building-office-2" label="Rechnung an">
-                            @php $s = ($crmSlots ?? [])['invoice'] ?? []; @endphp
-                            @include('events::partials.crm-company-picker', [
-                                'slot' => 'invoice', 'available' => $crmCompanyAvailable ?? false,
-                                'options' => $s['options'] ?? [], 'label' => ($s['label'] ?? null) ?: $event->invoice_to,
-                                'url' => $s['url'] ?? null, 'currentId' => $s['currentId'] ?? null,
-                                'fallbackField' => 'invoice_to', 'placeholder' => '— CRM-Firma wählen —',
-                            ])
-                        </x-nx-property-row>
-                        <x-nx-property-row icon="heroicon-o-user" label="Ansprechpartner">
-                            @php $c = ($crmContactSlots ?? [])['invoice'] ?? []; @endphp
-                            <div wire:key="crm-contact-invoice-{{ md5(json_encode($c['contacts'] ?? [])) }}">
-                                @include('events::partials.crm-contact-picker', [
-                                    'slot' => 'invoice', 'available' => $crmContactAvailable ?? false,
-                                    'contacts' => $c['contacts'] ?? [], 'currentId' => $c['currentId'] ?? null,
-                                    'currentLabel' => $c['currentLabel'] ?? $event->invoice_contact,
-                                    'currentUrl' => $c['currentUrl'] ?? null, 'hasCompany' => $c['hasCompany'] ?? false,
-                                    'fallbackField' => 'invoice_contact', 'placeholder' => '— Kontakt wählen —',
-                                ])
-                            </div>
-                        </x-nx-property-row>
-                        <x-nx-property-row icon="heroicon-o-calendar-days" label="Rechnungsdatum">
-                            <select wire:model.live="event.invoice_date_type" class="{{ $nxIn }}">
-                                <option value="">— wählen —</option>
-                                @foreach($days as $d)
-                                    <option value="{{ $d->datum?->format('Y-m-d') }}">{{ $d->datum?->format('d.m.Y') }}@if($d->day_of_week) ({{ $d->day_of_week }})@endif</option>
-                                @endforeach
-                            </select>
-                        </x-nx-property-row>
-                    </div>
                 </x-nx-card>
             </x-nx-section>
 
