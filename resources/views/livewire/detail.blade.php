@@ -790,11 +790,11 @@
 
         {{-- ================= Modal: Bulk-Booking (alle Termine uebernehmen) ================= --}}
         <x-nx-modal wire:model="showBulkBookingModal" size="md" :hideFooter="true">
-            <x-slot name="header">Alle Termine übernehmen</x-slot>
+            <x-slot name="header">Alle Tage übernehmen</x-slot>
 
             <form wire:submit.prevent="submitBulkBooking" class="space-y-4">
                 <p class="text-sm text-[color:var(--nx-muted)] -mt-1">
-                    Es wird pro Termin eine Buchung angelegt. Beginn, Ende und Personenzahl stammen aus den jeweiligen Tagen.
+                    Es wird pro Tag aus dem Tab „Basis" eine Buchung angelegt. Beginn, Ende und Personenzahl stammen aus dem jeweiligen Tag.
                 </p>
 
                 <div>

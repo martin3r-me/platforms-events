@@ -122,7 +122,7 @@
                             <div class="mt-0.5">
                                 @include('events::partials.auswahl', [
                                     'model'   => 'inlineSchedule.' . $item->uuid . '.datum',
-                                    'label'   => $days->isEmpty() ? '— erst Termine anlegen —' : '— Tag wählen —',
+                                    'label'   => $days->isEmpty() ? '— erst Tage anlegen —' : '— Tag wählen —',
                                     'options' => $tagOptionen,
                                     'aktiv'   => $zeile['datum'] ?? '',
                                     'kompakt' => true,
@@ -191,7 +191,7 @@
                     </div>
                     @include('events::partials.auswahl', [
                         'model'   => 'newScheduleInline.datum',
-                        'label'   => $days->isEmpty() ? '— erst Termine anlegen —' : '— Tag wählen —',
+                        'label'   => $days->isEmpty() ? '— erst Tage anlegen —' : '— Tag wählen —',
                         'options' => $tagOptionen,
                         'aktiv'   => $newScheduleInline['datum'] ?? '',
                         'breite'  => 'w-48',

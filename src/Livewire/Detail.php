@@ -965,7 +965,7 @@ class Detail extends Component
         }
 
         $label = self::bookingLabel(['location_id' => $data['location_id'] ?? null, 'raum' => $data['raum'] ?? '']);
-        ActivityLogger::log($this->event, 'booking', $days->count() . ' Raumbuchungen aus Terminen uebernommen (' . $label . ')');
+        ActivityLogger::log($this->event, 'booking', $days->count() . ' Raumbuchungen aus den Tagen uebernommen (' . $label . ')');
 
         $this->bookingWarnings = $this->availabilityWarnings(
             !empty($data['location_id']) ? (int) $data['location_id'] : null,

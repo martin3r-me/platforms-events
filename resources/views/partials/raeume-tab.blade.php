@@ -8,7 +8,7 @@
 
     Gleiche Funktionen wie vorher: Tag, Zeiten, Personen, Raum, Bestuhlung,
     Optionsrang und Absprache bearbeiten, Reihenfolge ziehen, auswaehlen,
-    loeschen, unten anlegen (auch "taeglich"), Function Sheet, alle Termine
+    loeschen, unten anlegen (auch "taeglich"), Function Sheet, alle Tage
     uebernehmen.
 
     Erwartet: $event, $bookings, $days, $tagOptionen, $inlineBookings,
@@ -55,7 +55,7 @@
             @if ($days->isNotEmpty())
                 <x-nx-button wire:click="openBulkBooking">
                     @svg('heroicon-o-calendar-days', 'w-3.5 h-3.5')
-                    <span>Alle Termine übernehmen</span>
+                    <span>Alle Tage übernehmen</span>
                 </x-nx-button>
             @endif
         </div>
@@ -121,7 +121,7 @@
                             <div class="mt-0.5">
                                 @include('events::partials.auswahl', [
                                     'model'   => 'inlineBookings.' . $b->uuid . '.datum',
-                                    'label'   => $days->isEmpty() ? '— erst Termine anlegen —' : '— Tag wählen —',
+                                    'label'   => $days->isEmpty() ? '— erst Tage anlegen —' : '— Tag wählen —',
                                     'options' => $tagOptionen,
                                     'aktiv'   => $zeile['datum'] ?? '',
                                     'kompakt' => true,
@@ -225,7 +225,7 @@
                     </div>
                     @include('events::partials.auswahl', [
                         'model'   => 'newBookingInline.datum',
-                        'label'   => $days->isEmpty() ? '— erst Termine anlegen —' : '— Tag wählen —',
+                        'label'   => $days->isEmpty() ? '— erst Tage anlegen —' : '— Tag wählen —',
                         'options' => $tagOptionen,
                         'aktiv'   => $newBookingInline['datum'] ?? '',
                         'breite'  => 'w-48',
@@ -291,7 +291,13 @@
             </div>
 
             <p class="m-0 mt-2 text-xs text-[color:var(--nx-muted)]">
-                Enter im Absprache-Feld oder Knopf zum Hinzufügen. „täglich" belegt automatisch alle Event-Tage.
+                Enter im Absprache-Feld oder Knopf zum Hinzufügen. „täglich" belegt automatisch alle Tage der Veranstaltung.
+            </p>
+            {{-- Derselbe Hinweis-Stil wie im Ablauf: Was der Knopf oben tut,
+                 stand nirgends - man musste es ausprobieren. --}}
+            <p class="m-0 mt-1 flex items-center gap-1.5 text-xs text-[color:var(--nx-muted)]">
+                @svg('heroicon-o-information-circle', 'w-3.5 h-3.5 shrink-0 text-[color:var(--nx-info)]')
+                <span><strong class="font-semibold text-[color:var(--nx-text)]">Alle Tage übernehmen</strong> legt für jeden Tag aus dem Tab <strong class="font-semibold text-[color:var(--nx-text)]">Basis</strong> eine Buchung an – mit den Zeiten und Personenzahlen dieses Tages.</span>
             </p>
         </div>
     </x-nx-panel>
