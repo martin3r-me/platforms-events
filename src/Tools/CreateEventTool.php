@@ -79,7 +79,7 @@ class CreateEventTool implements ToolContract, ToolMetadataContract
             . 'genau eine der drei Quellen befuellen, abhaengig vom Lieferadress-Typ; '
             . '[Eingang] inquiry_date, inquiry_time, potential; '
             . '[Weiterleitung] forwarded, forwarding_date, forwarding_time; '
-            . '[Management Report] mr_data (object) – STRIKT validiert gegen Einstellungen → Management Report: Keys = Label '
+            . '[Projektstatus] mr_data (object) – STRIKT validiert gegen Einstellungen → Projektstatus: Keys = Label '
             . '(z.B. "Speisenform") oder mrf_<id>, Werte aus konfigurierten Optionen, sonst VALIDATION_ERROR; '
             . '[Auto-Days] auto_create_days (boolean, default true) erzeugt EventDays aus start_date..end_date; '
             . 'pax / default_pax (int|string) wird in pers_von/pers_bis aller Tage gesetzt.';
@@ -135,7 +135,7 @@ class CreateEventTool implements ToolContract, ToolMetadataContract
                 'sign_right'         => ['type' => 'string', 'description' => '[Zustaendigkeit] Rechte Unterschrift.'],
 
                 // [Management Report]
-                'mr_data' => ['type' => 'object', 'description' => '[Management Report] Key/Value-Map. STRIKT: Keys = Feld-Label aus Einstellungen → MR (z.B. "Speisenform") oder kanonische ID "mrf_<id>"; Werte ausschliesslich aus den dort konfigurierten Optionen. Andere Keys/Werte → VALIDATION_ERROR.'],
+                'mr_data' => ['type' => 'object', 'description' => '[Projektstatus, frueher Management Report] Key/Value-Map. STRIKT: Keys = Feld-Label aus Einstellungen → Projektstatus (z.B. "Speisenform") oder kanonische ID "mrf_<id>"; Werte ausschliesslich aus den dort konfigurierten Optionen. Andere Keys/Werte → VALIDATION_ERROR.'],
 
                 // [Follow-Up]
                 'follow_up_date' => ['type' => 'string', 'description' => '[Follow-Up] YYYY-MM-DD.'],

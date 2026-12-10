@@ -155,14 +155,14 @@ trait RecommendsMissingFields
                 'values'      => $values,
                 'strict'      => true,
                 'note'        => empty($values)
-                    ? 'Noch keine Optionen konfiguriert. Pflegen in Einstellungen → Management Report.'
-                    : 'STRIKT. Erweiterbar in Einstellungen → Management Report.',
+                    ? 'Noch keine Optionen konfiguriert. Pflegen in Einstellungen → Projektstatus.'
+                    : 'STRIKT. Erweiterbar in Einstellungen → Projektstatus.',
             ];
         }
         $opts['mr_data'] = [
             'fields' => $mrFields,
             'strict' => true,
-            'note'   => 'Keys = Feld-Label (z.B. "Speisenform") oder mrf_<id>; Werte aus den jeweils konfigurierten Optionen. Pflegen in Einstellungen → Management Report.',
+            'note'   => 'Keys = Feld-Label (z.B. "Speisenform") oder mrf_<id>; Werte aus den jeweils konfigurierten Optionen. Pflegen in Einstellungen → Projektstatus.',
         ];
 
         return $opts;

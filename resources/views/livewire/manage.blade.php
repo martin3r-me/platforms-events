@@ -222,7 +222,13 @@
                             foreach ($mrFields as $f) {
                                 $val = $mrData['mrf_' . $f->id] ?? null;
                                 $first = $f->options[0]['label'] ?? null;
-                                if (!$val || (is_string($val) && (stripos($val, 'fehlende') !== false || stripos($val, 'noch nicht') !== false || stripos($val, 'unbekannt') !== false || $val === $first))) {
+                                if ($f->source) {
+                                    // Feld mit Quelle: der zuletzt abgeglichene Status. Offen ist alles,
+                                    // was nicht laeuft (gelb) oder erledigt (gruen) ist.
+                                    if (!in_array(\Platform\Events\Services\ProjektStatus::farbe($val), ['yellow', 'green'], true)) {
+                                        $mrOpen++;
+                                    }
+                                } elseif (!$val || (is_string($val) && (stripos($val, 'fehlende') !== false || stripos($val, 'noch nicht') !== false || stripos($val, 'unbekannt') !== false || $val === $first))) {
                                     $mrOpen++;
                                 }
                             }
@@ -407,12 +413,17 @@
                                     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2">
                                         @foreach($mrFields as $f)
                                             @php
-                                                $val = $mrData['mrf_' . $f->id] ?? ($f->options[0]['label'] ?? '—');
+                                                $val = $mrData['mrf_' . $f->id] ?? ($f->source ? '—' : ($f->options[0]['label'] ?? '—'));
                                                 $color = 'gray';
-                                                foreach (($f->options ?? []) as $opt) {
-                                                    if (is_array($opt) && ($opt['label'] ?? '') === $val) {
-                                                        $color = $opt['color'] ?? 'gray';
-                                                        break;
+                                                if ($f->source) {
+                                                    // abgeleiteter Status mit fester Farbe
+                                                    $color = \Platform\Events\Services\ProjektStatus::farbe($val);
+                                                } else {
+                                                    foreach (($f->options ?? []) as $opt) {
+                                                        if (is_array($opt) && ($opt['label'] ?? '') === $val) {
+                                                            $color = $opt['color'] ?? 'gray';
+                                                            break;
+                                                        }
                                                     }
                                                 }
                                                 $cc = $colorClass[$color] ?? $colorClass['gray'];

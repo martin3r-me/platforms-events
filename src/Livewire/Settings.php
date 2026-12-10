@@ -62,7 +62,7 @@ class Settings extends Component
     public string $newBeverageMode = '';
     public array $newBaustein     = ['name' => '', 'bg' => '#f4f3ee', 'text' => '#787774'];
 
-    // ========== Management-Report-Felder ==========
+    // ========== Projektstatus-Felder (frueher Management Report) ==========
     public bool $mrModal = false;
     public ?int $mrEditingId = null;
     public array $mrForm = [
@@ -70,6 +70,9 @@ class Settings extends Component
         'label'       => '',
         'options'     => [], // [['label' => '...', 'color' => 'red|yellow|green|gray'], ...]
         'is_active'   => true,
+        // Quelle fuer den automatischen Status ('' = von Hand); bei Bestellungen optional ein Typ
+        'source'      => '',
+        'source_typ'  => '',
     ];
     public string $mrNewOptionLabel = '';
 
@@ -338,6 +341,8 @@ class Settings extends Component
                 'label'       => $cfg->label,
                 'options'     => $this->normalizeMrOptions($cfg->options ?? []),
                 'is_active'   => (bool) $cfg->is_active,
+                'source'      => str_starts_with((string) $cfg->source, 'bestellung') ? 'bestellung' : (string) $cfg->source,
+                'source_typ'  => str_starts_with((string) $cfg->source, 'bestellung:') ? substr((string) $cfg->source, strlen('bestellung:')) : '',
             ];
         } else {
             $defaults = ['fehlende Eingabe', 'in Bearbeitung', 'OK', 'abgeschlossen', 'nicht benötigt'];
@@ -351,6 +356,8 @@ class Settings extends Component
                 'label'       => '',
                 'options'     => $opts,
                 'is_active'   => true,
+                'source'      => '',
+                'source_typ'  => '',
             ];
         }
         $this->mrModal = true;
@@ -420,6 +427,7 @@ class Settings extends Component
         if ($label === '' || $group === '') return;
 
         $options = $this->normalizeMrOptions($this->mrForm['options'] ?? []);
+        $source = $this->mrQuelleAusFormular();
 
         if ($this->mrEditingId) {
             $cfg = MrFieldConfig::where('team_id', $teamId)->find($this->mrEditingId);
@@ -428,6 +436,7 @@ class Settings extends Component
                     'group_label' => $group,
                     'label'       => $label,
                     'options'     => $options,
+                    'source'      => $source,
                     'is_active'   => (bool) $this->mrForm['is_active'],
                 ]);
             }
@@ -439,6 +448,7 @@ class Settings extends Component
                 'group_label' => $group,
                 'label'       => $label,
                 'options'     => $options,
+                'source'      => $source,
                 'sort_order'  => $maxSort + 1,
                 'is_active'   => (bool) $this->mrForm['is_active'],
             ]);
@@ -446,6 +456,40 @@ class Settings extends Component
 
         $this->mrModal = false;
         $this->mrEditingId = null;
+    }
+
+    /** Quelle aus dem Formular: gueltiger Schluessel, bei Bestellungen mit optionalem Typ. null = von Hand. */
+    protected function mrQuelleAusFormular(): ?string
+    {
+        $quelle = (string) ($this->mrForm['source'] ?? '');
+        if ($quelle === '' || !array_key_exists($quelle, \Platform\Events\Services\ProjektStatus::quellen())) {
+            return null;
+        }
+        $typ = trim((string) ($this->mrForm['source_typ'] ?? ''));
+
+        return $quelle === 'bestellung' && $typ !== '' ? 'bestellung:' . mb_substr($typ, 0, 60) : $quelle;
+    }
+
+    /**
+     * Quellen vorschlagen: Felder ohne Quelle bekommen eine, wenn ihr Name
+     * eindeutig darauf hinweist (z. B. "Abschlussrechnung" -> Schlussrechnung).
+     * Bereits gesetzte Quellen bleiben unberuehrt.
+     */
+    public function suggestMrSources(): void
+    {
+        $teamId = $this->teamId();
+        if (!$teamId) return;
+
+        $gesetzt = 0;
+        foreach (MrFieldConfig::where('team_id', $teamId)->where(fn ($q) => $q->whereNull('source')->orWhere('source', ''))->get() as $cfg) {
+            if ($vorschlag = \Platform\Events\Services\ProjektStatus::vorschlag((string) $cfg->label)) {
+                $cfg->update(['source' => $vorschlag]);
+                $gesetzt++;
+            }
+        }
+        session()->flash('mrSourcesSuggested', $gesetzt > 0
+            ? $gesetzt . ($gesetzt === 1 ? ' Feld hat' : ' Felder haben') . ' eine Quelle bekommen. Bitte prüfen und bei Bedarf anpassen.'
+            : 'Kein Feld ohne Quelle, dessen Name auf eine Quelle hinweist.');
     }
 
     public function deleteMrField(int $id): void

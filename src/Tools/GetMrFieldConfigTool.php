@@ -24,7 +24,7 @@ class GetMrFieldConfigTool implements ToolContract, ToolMetadataContract
     {
         return 'GET /events/settings/mr_data - Liefert die Management-Report-Felder + Optionen eines Teams (Lookup ohne Event-Kontext). '
             . 'Default: aktuelles Team aus Kontext. Response enthaelt fields[] mit {label, mrf_key, group_label, options[], is_active, sort_order} '
-            . 'und allowed_values_by_label-Map fuer schnelle Validierung. Alle Werte sind Single-Source aus den Settings (Einstellungen → Management Report).';
+            . 'und allowed_values_by_label-Map fuer schnelle Validierung. Alle Werte sind Single-Source aus den Settings (Einstellungen → Projektstatus).';
     }
 
     public function getSchema(): array
@@ -93,7 +93,7 @@ class GetMrFieldConfigTool implements ToolContract, ToolMetadataContract
                 'allowed_keys'           => array_keys($allowedByLabel),
                 'allowed_values_by_label'=> $allowedByLabel,
                 'count'                  => count($fields),
-                'note'                   => 'Pflegen / sortieren in Einstellungen → Management Report. Werte sind verbindlich – mr_data am Event akzeptiert nur Keys + Werte aus dieser Liste.',
+                'note'                   => 'Pflegen / sortieren in Einstellungen → Projektstatus. Werte sind verbindlich – mr_data am Event akzeptiert nur Keys + Werte aus dieser Liste.',
                 'message'                => count($fields) . ' MR-Feld(er) konfiguriert fuer Team ' . $teamId . '.',
             ]);
         } catch (\Throwable $e) {

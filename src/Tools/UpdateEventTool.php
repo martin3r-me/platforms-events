@@ -61,7 +61,7 @@ class UpdateEventTool implements ToolContract, ToolMetadataContract
         return 'PATCH /events/{id} - Aktualisiert ein Event. Identifikation: event_id ODER uuid ODER event_number. '
             . 'Alle übrigen Felder aus dem Event-Model sind optional (siehe events.event.GET für verfügbare Felder). '
             . 'Nur übergebene Werte werden geändert. mr_data wird komplett ersetzt (merge bitte clientseitig). '
-            . 'mr_data ist STRIKT validiert: Keys müssen dem Label aus Einstellungen → Management Report entsprechen '
+            . 'mr_data ist STRIKT validiert: Keys müssen dem Label aus Einstellungen → Projektstatus entsprechen '
             . '(z.B. "Speisenform") oder der kanonischen ID ("mrf_<id>"); Werte müssen aus den konfigurierten '
             . 'Optionen stammen. Unbekannte Keys oder Werte führen zu VALIDATION_ERROR mit Liste der erlaubten Werte. '
             . 'orderer_via ist STRIKT-Enum: nur "Mail"|"Telefon"|"Web"; Auto-Alias: E-Mail/Email->Mail, Phone/Tel->Telefon, '
@@ -95,7 +95,7 @@ class UpdateEventTool implements ToolContract, ToolMetadataContract
                 'event_id'             => ['type' => 'integer'],
                 'uuid'                 => ['type' => 'string'],
                 'event_number'         => ['type' => 'string'],
-                'mr_data'              => ['type' => 'object', 'description' => 'Management-Report als Key/Value-Map (ersetzt den gesamten Inhalt). STRIKT: Keys = Feld-Label aus Einstellungen → MR (z.B. "Speisenform") oder "mrf_<id>"; Werte nur aus konfigurierten Optionen.'],
+                'mr_data'              => ['type' => 'object', 'description' => 'Projektstatus (frueher Management-Report) als Key/Value-Map (ersetzt den gesamten Inhalt). STRIKT: Keys = Feld-Label aus Einstellungen → Projektstatus (z.B. "Speisenform") oder "mrf_<id>"; Werte nur aus konfigurierten Optionen.'],
                 'forwarded'            => ['type' => 'boolean'],
                 'is_highlight'         => ['type' => 'boolean', 'description' => '[Highlight] Veranstaltung als „besonders sehenswert" markieren (Foto-Termin, vor Ort sein).'],
                 'delivery_location_uuid'    => ['type' => 'string',  'description' => '[Lieferung] Location-UUID (alternativ zu delivery_location_id).'],

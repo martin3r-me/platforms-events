@@ -186,12 +186,12 @@
         </div>
     </x-nx-panel>
 
-    {{-- 4. Management Report Status --}}
+    {{-- 4. Projektstatus (frueher Management Report) --}}
     <x-nx-panel>
         <div class="flex items-center gap-3 border-b border-[color:var(--nx-line)] px-4 py-3">
             <span class="h-4 w-1 shrink-0 rounded-full bg-[color:var(--nx-accent)]"></span>
             <div class="min-w-0">
-                <h3 class="m-0 text-[0.82rem] font-bold leading-tight text-[color:var(--nx-text)]">Management Report Status</h3>
+                <h3 class="m-0 text-[0.82rem] font-bold leading-tight text-[color:var(--nx-text)]">Projektstatus</h3>
                 <div class="mt-0.5 text-xs text-[color:var(--nx-muted)]">
                     {{ $mrConfigs->count() }} {{ $mrConfigs->count() === 1 ? 'Feld' : 'Felder' }}
                 </div>
@@ -207,9 +207,14 @@
                 @foreach($mrConfigs as $cfg)
                     @php
                         $options = is_array($cfg->options) ? $cfg->options : [];
-                        $val = $mrData[(string)$cfg->id] ?? ($options[0]['label'] ?? '—');
+                        // Die Werte liegen unter mrf_<id>. (Vorher wurde hier unter der blossen
+                        // Id gesucht - der Bericht zeigte deshalb immer die erste Option.)
+                        $val = $mrData['mrf_' . $cfg->id] ?? ($options[0]['label'] ?? '—');
                         $matching = collect($options)->firstWhere('label', $val);
-                        $color = $matching['color'] ?? 'gray';
+                        // Felder mit Quelle tragen einen abgeleiteten Status mit fester Farbe
+                        $color = $cfg->source
+                            ? \Platform\Events\Services\ProjektStatus::farbe($val)
+                            : ($matching['color'] ?? 'gray');
                         $cls = match ($color) {
                             'red'    => 'bg-[rgba(224,49,49,.12)] text-[color:var(--nx-danger)]',
                             'yellow' => 'bg-[rgba(232,89,12,.12)] text-[color:var(--nx-warning)]',

@@ -18,7 +18,7 @@
             'order_number'  => ['label' => 'Ordernummer',    'icon' => 'heroicon-o-hashtag'],
             'invoicing'     => ['label' => 'Rechnungsstellung', 'icon' => 'heroicon-o-banknotes'],
             'bausteine'     => ['label' => 'Text-Bausteine',    'icon' => 'heroicon-o-puzzle-piece'],
-            'mr_fields'     => ['label' => 'Management Report', 'icon' => 'heroicon-o-chart-bar-square'],
+            'mr_fields'     => ['label' => 'Projektstatus', 'icon' => 'heroicon-o-chart-bar-square'],
             'templates'     => ['label' => 'Dokumentvorlagen',  'icon' => 'heroicon-o-document-text'],
         ];
     @endphp
@@ -439,16 +439,20 @@
             </div>
         @endif
 
-        {{-- ===== Management-Report-Felder ===== --}}
+        {{-- ===== Projektstatus-Felder (frueher Management Report) ===== --}}
         @if($activeTab === 'mr_fields')
             <div class="pt-4 space-y-4 max-w-[960px]">
                 <x-nx-panel>
                     <div class="p-4 flex items-center justify-between border-b border-[color:var(--nx-line)] flex-wrap gap-2">
                         <div>
-                            <h3 class="text-sm font-bold text-[color:var(--nx-text)]">Management Report — Felder</h3>
-                            <p class="text-xs text-[color:var(--nx-muted)]">Felder, die im Event-Details-Tab als Status-Cockpit erscheinen.</p>
+                            <h3 class="text-sm font-bold text-[color:var(--nx-text)]">Projektstatus — Felder</h3>
+                            <p class="text-xs text-[color:var(--nx-muted)]">Felder, die im Event-Details-Tab als Status-Cockpit erscheinen. Mit einer Quelle ergibt sich der Status automatisch aus dem Event.</p>
                         </div>
                         <div class="flex items-center gap-2">
+                            <x-nx-button variant="secondary" title="Gibt Feldern ohne Quelle eine, wenn ihr Name darauf hinweist (z. B. Abschlussrechnung)"
+                                x-on:click="await $confirm(`Feldern ohne Quelle eine passende Quelle vorschlagen? Bereits gesetzte Quellen bleiben unverändert; der Status dieser Felder kommt danach automatisch aus dem Event.`) && $wire.suggestMrSources()">
+                                @svg('heroicon-o-bolt', 'w-3.5 h-3.5 inline') Quellen vorschlagen
+                            </x-nx-button>
                             <x-nx-button variant="secondary" x-on:click="await $confirm(`Alle Felder löschen und Standardwerte neu laden?`) && $wire.resetMrDefaults()">
                                 Defaults wiederherstellen
                             </x-nx-button>
@@ -457,6 +461,10 @@
                             </x-nx-button>
                         </div>
                     </div>
+
+                    @if(session('mrSourcesSuggested'))
+                        <div class="border-b border-[color:var(--nx-line)] bg-[rgba(47,158,68,.08)] px-4 py-2.5 text-xs text-[color:var(--nx-success)]">{{ session('mrSourcesSuggested') }}</div>
+                    @endif
 
                     <div class="p-4 space-y-4">
                         @if($mrFields->isEmpty())
@@ -478,7 +486,14 @@
                                                 </div>
                                                 <div class="flex-1 min-w-0">
                                                     <p class="text-sm font-semibold text-[color:var(--nx-text)] m-0">{{ $f->label }}</p>
-                                                    <div class="flex flex-wrap gap-1 mt-1">
+                                                    @if($f->source)
+                                                        {{-- Automatisch: die Optionen von Hand gelten fuer dieses Feld nicht --}}
+                                                        <div class="mt-1 flex items-center gap-1.5 text-xs text-[color:var(--nx-muted)]">
+                                                            @svg('heroicon-o-bolt', 'w-3 h-3 text-[color:var(--nx-accent)]')
+                                                            <span>automatisch aus <span class="font-semibold text-[color:var(--nx-text)]">{{ \Platform\Events\Services\ProjektStatus::bezeichnung($f->source) ?? $f->source }}</span></span>
+                                                        </div>
+                                                    @endif
+                                                    <div class="flex flex-wrap gap-1 mt-1 {{ $f->source ? 'hidden' : '' }}">
                                                         @foreach($f->options ?? [] as $opt)
                                                             @php $lbl = is_array($opt) ? ($opt['label'] ?? '') : $opt; $clr = is_array($opt) ? ($opt['color'] ?? 'gray') : 'gray'; @endphp
                                                             <span class="text-xs font-semibold px-1.5 py-0.5 rounded-full border {{ $colorMap[$clr] ?? $colorMap['gray'] }}">{{ $lbl }}</span>
@@ -508,7 +523,7 @@
             </div>
 
             <x-nx-modal wire:model="mrModal" size="md" :hideFooter="true">
-                <x-slot name="header">{{ $mrEditingId ? 'MR-Feld bearbeiten' : 'Neues MR-Feld' }}</x-slot>
+                <x-slot name="header">{{ $mrEditingId ? 'Feld bearbeiten' : 'Neues Feld' }}</x-slot>
                 <form wire:submit.prevent="saveMrField" class="space-y-3">
                     <div>
                         <label class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Gruppe</label>
@@ -520,7 +535,34 @@
                         <input wire:model="mrForm.label" type="text" placeholder="z.B. Küchenpersonal"
                                class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm">
                     </div>
+                    {{-- Quelle: mit Quelle kommt der Status automatisch aus dem Event --}}
                     <div>
+                        <label class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Status</label>
+                        <select wire:model.live="mrForm.source"
+                                class="w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm">
+                            <option value="">Von Hand wählen (Optionen unten)</option>
+                            @foreach(\Platform\Events\Services\ProjektStatus::quellen() as $key => $name)
+                                <option value="{{ $key }}">Automatisch · {{ $name }}</option>
+                            @endforeach
+                        </select>
+                        @if(($mrForm['source'] ?? '') === 'bestellung')
+                            <input wire:model="mrForm.source_typ" type="text" placeholder="Vorgangs-Typ, z. B. Personal, Speisen, Getränke – leer = alle Bestellungen"
+                                   class="mt-2 w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm">
+                        @endif
+                        @if(($mrForm['source'] ?? '') !== '')
+                            <p class="mt-1.5 text-xs text-[color:var(--nx-muted)]">
+                                Der Status ergibt sich aus dem Event und ist dort nicht wählbar:
+                                {{ match(true) {
+                                    ($mrForm['source'] ?? '') === 'bestellung' => 'kein Vorgang · offen · bestellt · geliefert · storniert',
+                                    str_starts_with((string) ($mrForm['source'] ?? ''), 'rechnung:') => 'noch nicht erstellt · Entwurf · gestellt · überfällig · bezahlt',
+                                    ($mrForm['source'] ?? '') === 'angebot' => 'kein Angebot · Entwurf · versendet · angenommen · abgelehnt',
+                                    ($mrForm['source'] ?? '') === 'ablauf' => 'fehlt · vorhanden',
+                                    default => 'keine Packliste · offen · in Arbeit · verladen',
+                                } }}.
+                            </p>
+                        @endif
+                    </div>
+                    <div class="{{ ($mrForm['source'] ?? '') !== '' ? 'hidden' : '' }}">
                         <label class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)] block mb-1">Optionen</label>
                         @php
                             // Farbwerte statt Klassen: Die Punkte sind Inhalt, keine

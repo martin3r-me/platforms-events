@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Symfony\Component\Uid\UuidV7;
 
 /**
- * @ai.description Dynamische Konfiguration der Management-Report-Felder (Gruppen, Label, Auswahl-Optionen).
+ * @ai.description Dynamische Konfiguration der Projektstatus-Felder (frueher Management Report): Gruppe, Label, Auswahl-Optionen und optional eine Quelle (source), aus der sich der Status automatisch ergibt.
  */
 class MrFieldConfig extends Model
 {
@@ -17,7 +17,7 @@ class MrFieldConfig extends Model
 
     protected $fillable = [
         'uuid', 'user_id', 'team_id',
-        'group_label', 'label', 'options', 'sort_order', 'is_active',
+        'group_label', 'label', 'options', 'source', 'sort_order', 'is_active',
     ];
 
     protected $casts = [

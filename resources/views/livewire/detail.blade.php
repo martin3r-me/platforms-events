@@ -507,14 +507,19 @@
                         </div>
                     </x-nx-panel>
 
-                    {{-- Management Report – Status-Cockpit --}}
+                    {{-- Projektstatus (frueher "Management Report") – Status-Cockpit.
+                         Felder mit Quelle zeigen ihren Status automatisch aus dem Event
+                         (Bestellungen, Rechnungen, Angebot …) und sind nicht waehlbar. --}}
                     @php
                         $mrTotal = 0; $mrDone = 0;
                         foreach ($mrFields as $group => $fields) {
                             foreach ($fields as $f) {
                                 $mrTotal++;
                                 $val = $event->mr_data[$f['key']] ?? null;
-                                if ($val && !in_array(strtolower($val), ['', 'fehlende eingabe', 'noch nicht erstellt', 'unbekannt (pl)', 'keine rechnung', 'n/a', 'nicht benötigt'], true)) {
+                                if (!empty($f['quelle'])) {
+                                    // Automatisch: laeuft (gelb) und erledigt (gruen) zaehlen, offen und "nicht relevant" nicht
+                                    if (in_array(($f['colors'][$val] ?? 'gray'), ['yellow', 'green'], true)) $mrDone++;
+                                } elseif ($val && !in_array(strtolower($val), ['', 'fehlende eingabe', 'noch nicht erstellt', 'unbekannt (pl)', 'keine rechnung', 'n/a', 'nicht benötigt'], true)) {
                                     $mrDone++;
                                 }
                             }
@@ -544,10 +549,11 @@
                     @endphp
 
                     <x-nx-panel>
-                        <div class="p-4 flex items-center justify-between flex-wrap gap-3 border-b border-[color:var(--nx-line)]">
-                            <div class="flex items-center gap-2">
-                                <span class="w-1 h-4 rounded-full" style="background: var(--nx-warning)"></span>
-                                <h3 class="text-sm font-bold text-[color:var(--nx-text)]">Management Report</h3>
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-2.5 border-b border-[color:var(--nx-line)] px-4 py-3">
+                            <span class="h-4 w-1 shrink-0 rounded-full bg-[color:var(--nx-accent)]"></span>
+                            <div class="min-w-0 flex-1">
+                                <h3 class="m-0 text-[0.82rem] font-bold leading-tight text-[color:var(--nx-text)]">Projektstatus</h3>
+                                <div class="mt-0.5 text-xs text-[color:var(--nx-muted)]">Was steht, was läuft, was fehlt – Felder mit Blitz kommen automatisch aus dem Event</div>
                             </div>
                             <div class="flex items-center gap-3">
                                 <div class="flex items-center gap-2 text-xs text-[color:var(--nx-muted)]">
@@ -570,7 +576,18 @@
                                     <p class="text-xs font-bold uppercase tracking-wider text-[color:var(--nx-muted)] mb-2">{{ $group }}</p>
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                         @foreach($fields as $f)
-                                            @php $value = $event->mr_data[$f['key']] ?? $f['options'][0]; @endphp
+                                            @php $value = $event->mr_data[$f['key']] ?? ($f['options'][0] ?? '—'); @endphp
+                                            @if(!empty($f['quelle']))
+                                                {{-- Automatisch: Status kommt aus der Quelle, keine Auswahl --}}
+                                                <div class="flex w-full items-center justify-between gap-2 rounded-md border border-[color:var(--nx-line)] bg-[color:var(--nx-bg)] px-3 py-2"
+                                                     title="Automatisch aus: {{ $f['quelle'] }}">
+                                                    <span class="flex min-w-0 flex-1 items-center gap-1.5">
+                                                        @svg('heroicon-o-bolt', 'w-3 h-3 shrink-0 text-[color:var(--nx-faint)]')
+                                                        <span class="truncate text-xs font-semibold leading-tight text-[color:var(--nx-text)]">{{ $f['label'] }}</span>
+                                                    </span>
+                                                    <span class="shrink-0 rounded-full px-1.5 py-0.5 text-xs font-bold {{ $badgeFor([], $value, $f['colors'] ?? []) }}">{{ $value }}</span>
+                                                </div>
+                                            @else
                                             <div x-data="{ open: false }" class="relative">
                                                 <button type="button" @click="open = !open"
                                                         class="w-full flex items-center justify-between gap-2 px-3 py-2 bg-[color:var(--nx-surface)] border border-[color:var(--nx-line)] rounded-md hover:border-[color:var(--nx-accent)] text-left">
@@ -593,6 +610,7 @@
                                                     @endforeach
                                                 </div>
                                             </div>
+                                            @endif
                                         @endforeach
                                     </div>
                                 </div>
@@ -868,7 +886,7 @@
 
         {{-- Notizen-Tab entfernt: Notizen werden inline in Basis (liefertext/absprache)
              und in Details (intern) als Streams verwaltet. --}}
-        {{-- MR-Tab entfernt: Management-Report liegt jetzt im Details-Tab (Status-Cockpit). --}}
+        {{-- MR-Tab entfernt: der Projektstatus liegt jetzt im Details-Tab (Status-Cockpit). --}}
 
         {{-- ================= Modal: Day ================= --}}
         @include('events::partials.day-modal')

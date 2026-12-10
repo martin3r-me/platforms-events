@@ -85,7 +85,7 @@ trait ValidatesMrData
         if (!empty($unknownKeys)) {
             foreach ($unknownKeys as $uk) {
                 $msgParts[] = 'mr_data-Feld "' . $uk . '" ist nicht erlaubt. Erlaubt: '
-                    . $allowedKeysStr . '. Erweiterbar in Einstellungen → Management Report.';
+                    . $allowedKeysStr . '. Erweiterbar in Einstellungen → Projektstatus.';
             }
         }
         foreach ($invalidValues as $label => $info) {
@@ -93,7 +93,7 @@ trait ValidatesMrData
                 ? '<keine Optionen konfiguriert>'
                 : implode(' | ', array_map(fn ($v) => '"' . $v . '"', $info['allowed']));
             $msgParts[] = 'mr_data["' . $label . '"] = "' . $info['received'] . '" ist nicht erlaubt. Erlaubt: '
-                . $allowedStr . '. Erweiterbar in Einstellungen → Management Report.';
+                . $allowedStr . '. Erweiterbar in Einstellungen → Projektstatus.';
         }
 
         return [

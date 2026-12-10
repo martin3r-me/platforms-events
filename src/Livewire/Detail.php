@@ -507,10 +507,16 @@ class Detail extends Component
         $this->redirectRoute('events.show', ['slug' => $copy->slug], navigate: true);
     }
 
-    // ========== Management Report ==========
+    // ========== Projektstatus (frueher Management Report) ==========
 
     public function setMrField(string $key, string $value): void
     {
+        // Felder mit Quelle ergeben sich aus dem Event und lassen sich nicht von Hand setzen.
+        $id = (int) preg_replace('/\D/', '', $key);
+        if ($id && MrFieldConfig::where('team_id', $this->event->team_id)->whereKey($id)->whereNotNull('source')->where('source', '!=', '')->exists()) {
+            return;
+        }
+
         $data = $this->event->mr_data ?? [];
         $data[$key] = $value;
         $this->event->mr_data = $data;
@@ -1555,14 +1561,23 @@ class Detail extends Component
                 ->get()
             : collect();
 
+        // Felder mit Quelle: Status aus dem Event ableiten und in mr_data festhalten
+        if ($this->event && $mrConfigs->contains(fn ($c) => (string) $c->source !== '')) {
+            app(\Platform\Events\Services\ProjektStatus::class)->abgleichen($this->event, $mrConfigs);
+        }
+
         $mrFields = $mrConfigs->map(fn ($c) => [
             'group'   => $c->group_label,
             'key'     => 'mrf_' . $c->id,
             'label'   => $c->label,
+            // Quelle gesetzt = Status kommt automatisch, keine Auswahl von Hand
+            'quelle'  => \Platform\Events\Services\ProjektStatus::bezeichnung($c->source),
             'options' => array_map(fn ($o) => is_array($o) ? ($o['label'] ?? '') : (string) $o, $c->options ?? []),
-            'colors'  => collect($c->options ?? [])->mapWithKeys(fn ($o) => [
-                (is_array($o) ? ($o['label'] ?? '') : (string) $o) => (is_array($o) ? ($o['color'] ?? 'gray') : 'gray'),
-            ])->toArray(),
+            'colors'  => $c->source
+                ? \Platform\Events\Services\ProjektStatus::farben()
+                : collect($c->options ?? [])->mapWithKeys(fn ($o) => [
+                    (is_array($o) ? ($o['label'] ?? '') : (string) $o) => (is_array($o) ? ($o['color'] ?? 'gray') : 'gray'),
+                ])->toArray(),
         ])->groupBy('group')->toArray();
 
         // Settings-Dropdowns (team-scoped mit Defaults)
