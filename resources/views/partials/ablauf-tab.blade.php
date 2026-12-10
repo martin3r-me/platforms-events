@@ -50,9 +50,12 @@
                     {{ $schedule->count() }} {{ $schedule->count() === 1 ? 'Programmpunkt' : 'Programmpunkte' }}
                 </div>
             </div>
-            {{-- Der Knopf "Ablaufplan (PDF)" stand hier - auf Wunsch nicht mehr
-                 sichtbar. Route und Vorlage bleiben, der Aufruf ueber
-                 /va/{event}/ablaufplan/pdf funktioniert weiterhin. --}}
+            <x-nx-button class="ml-auto" :href="route('events.ablaufplan.pdf', ['event' => $event->slug])"
+                target="_blank" rel="noopener"
+                title="Ablaufplan als PDF — Eckdaten der Veranstaltung und der Ablauf je Tag">
+                @svg('heroicon-o-document-arrow-down', 'w-3.5 h-3.5')
+                <span>Ablaufplan</span>
+            </x-nx-button>
         </div>
 
         <x-events::bulk-actionbar
