@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Auth;
 use Platform\Events\Models\Event;
 use Platform\Events\Models\Quote;
 use Platform\Events\Models\QuoteItem;
+use Platform\Events\Services\AngebotsDaten;
+use Platform\Events\Services\AngebotsDesign;
 use Platform\Events\Services\PdfService;
 
 class QuotePdfController extends Controller
@@ -50,6 +52,19 @@ class QuotePdfController extends Controller
             'floorPlanLocations' => $floorPlanLocations,
         ];
 
+        // Daten und Aussehen sind getrennt: der Datenvertrag ist fuer jedes
+        // Design derselbe, das Design des Teams bestimmt Vorlage und Format.
+        $design = AngebotsDesign::fuerDruck($eventModel->team_id);
+        $data['angebot'] = AngebotsDaten::fuer($eventModel, $quote, $eventModel->days, $items);
+        $data['design'] = $design;
+        $optionen = [
+            'ausrichtung' => $design['ausrichtung'],
+            'schriften'   => $design['schrift'] ? [
+                ['familie' => $design['familie'], 'fett' => false, 'datei' => $design['schrift']],
+                ['familie' => $design['familie'], 'fett' => true, 'datei' => $design['schrift_fett']],
+            ] : [],
+        ];
+
         // Grundriss-Anhang: PDF-Grundrisse als echte Seiten anhaengen (Bilder werden
         // direkt in der Blade eingebettet; PDFs koennen wir nicht inline rendern).
         $appendPdfs = [];
@@ -64,8 +79,8 @@ class QuotePdfController extends Controller
         }
 
         $response = !empty($appendPdfs)
-            ? PdfService::renderWithAppendedPdfs('events::pdf.quote', $data, $filename, $appendPdfs)
-            : PdfService::render('events::pdf.quote', $data, $filename);
+            ? PdfService::renderWithAppendedPdfs($design['view'], $data, $filename, $appendPdfs, $optionen)
+            : PdfService::render($design['view'], $data, $filename, $optionen);
 
         // ?preview=1: im Browser anzeigen statt herunterladen (Vorschau auf der Seite „Angebote versenden")
         if ($request->boolean('preview')) {

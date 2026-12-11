@@ -237,6 +237,132 @@
                     </div>
                 </x-nx-panel>
 
+                {{-- ===== Angebots-Design ===== --}}
+                @php
+                    $designs = \Platform\Events\Services\AngebotsDesign::DESIGNS;
+                    $designIn = 'w-full border bg-[color:var(--nx-surface)] border-[color:var(--nx-line-strong)] rounded-[6px] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[color:var(--nx-accent)]';
+                    $bildPlaetze = [
+                        'titel'        => ['label' => 'Titelbild', 'hinweis' => 'Querformat, füllt die ganze Titelseite', 'prop' => 'designTitel', 'format' => 'aspect-[297/210] w-40'],
+                        'spalte'       => ['label' => 'Bild der linken Spalte', 'hinweis' => 'Hochformat, gilt für alle Bereiche ohne eigenes Bild', 'prop' => 'designSpalte', 'format' => 'aspect-[86/210] w-16'],
+                        'logo'         => ['label' => 'Logo', 'hinweis' => 'PNG mit transparentem Hintergrund, steht oben rechts auf dem Titel', 'prop' => 'designLogo', 'format' => 'h-16 w-32'],
+                        'unterschrift' => ['label' => 'Unterschrift', 'hinweis' => 'PNG mit transparentem Hintergrund', 'prop' => 'designUnterschrift', 'format' => 'h-16 w-32'],
+                    ];
+                @endphp
+                <x-nx-panel title="Angebots-Design"
+                            subtitle="Bestimmt das Aussehen des Angebots-PDF. Inhalt, Preise und Summen sind in jedem Design dieselben.">
+                    <div class="p-4 space-y-4">
+                        <div class="grid gap-2 sm:grid-cols-2">
+                            @foreach($designs as $key => $d)
+                                <label class="flex cursor-pointer items-start gap-3 rounded-[6px] border px-3 py-2.5
+                                              {{ $quoteDesign === $key ? 'border-[color:var(--nx-accent)] bg-[color:var(--nx-bg)]' : 'border-[color:var(--nx-line)]' }}">
+                                    <input type="radio" wire:model.live="quoteDesign" value="{{ $key }}"
+                                           class="mt-0.5 h-4 w-4 border-[color:var(--nx-line)] text-[color:var(--nx-accent)] focus:ring-[color:var(--nx-accent)]">
+                                    <span class="flex-1">
+                                        <span class="block text-xs font-semibold text-[color:var(--nx-text)]">{{ $d['label'] }}</span>
+                                        <span class="mt-0.5 block text-xs text-[color:var(--nx-muted)]">{{ $d['beschreibung'] }}</span>
+                                    </span>
+                                </label>
+                            @endforeach
+                        </div>
+
+                        @error('design')
+                            <p class="m-0 text-xs text-[color:var(--nx-danger)]">{{ $message }}</p>
+                        @enderror
+
+                        @if(($designs[$quoteDesign]['dateien'] ?? false) && $designDateien)
+                            <div class="grid gap-x-6 gap-y-4 border-t border-[color:var(--nx-line)] pt-4 sm:grid-cols-2">
+                                @foreach($bildPlaetze as $feld => $platz)
+                                    @php $datei = $designDateien[$feld]; @endphp
+                                    <div class="flex items-start gap-3">
+                                        <div class="{{ $platz['format'] }} shrink-0 overflow-hidden rounded-[6px] border border-[color:var(--nx-line)] bg-[color:var(--nx-bg)] flex items-center justify-center">
+                                            @if($datei && $datei['vorschau'])
+                                                <img src="{{ $datei['vorschau'] }}" alt="" class="max-h-full max-w-full object-contain">
+                                            @else
+                                                @svg('heroicon-o-photo', 'w-5 h-5 text-[color:var(--nx-faint)]')
+                                            @endif
+                                        </div>
+                                        <div class="min-w-0 flex-1">
+                                            <div class="text-xs font-semibold text-[color:var(--nx-text)]">{{ $platz['label'] }}</div>
+                                            <div class="mt-0.5 text-xs text-[color:var(--nx-muted)]">{{ $platz['hinweis'] }}</div>
+                                            <div class="mt-2 flex flex-wrap items-center gap-1.5">
+                                                <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-[6px] border border-[color:var(--nx-line-strong)] bg-[color:var(--nx-surface)] px-2.5 py-1.5 text-xs font-semibold text-[color:var(--nx-text)]">
+                                                    @svg('heroicon-o-arrow-up-tray', 'w-3.5 h-3.5')
+                                                    <span wire:loading.remove wire:target="{{ $platz['prop'] }}">{{ $datei ? 'Ersetzen' : 'Hochladen' }}</span>
+                                                    <span wire:loading wire:target="{{ $platz['prop'] }}">Lädt …</span>
+                                                    <input type="file" class="hidden" accept="image/jpeg,image/png" wire:model="{{ $platz['prop'] }}">
+                                                </label>
+                                                @if($datei)
+                                                    <x-nx-button type="button" variant="danger" wire:click="removeDesignDatei('{{ $feld }}')">Entfernen</x-nx-button>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+
+                            {{-- Eigenes Spaltenbild je Bereich --}}
+                            <div class="border-t border-[color:var(--nx-line)] pt-4">
+                                <div class="text-xs font-semibold text-[color:var(--nx-text)]">Eigenes Bild je Bereich</div>
+                                <p class="mt-0.5 mb-0 text-xs text-[color:var(--nx-muted)]">
+                                    Der Name muss dem Bereich im Angebot entsprechen, z. B. „Speisen“, „Getränke“ oder „Personal“. Bereiche ohne eigenes Bild zeigen das Bild der linken Spalte.
+                                </p>
+                                @if(!empty($designDateien['bereiche']))
+                                    <div class="mt-3 flex flex-wrap gap-3">
+                                        @foreach($designDateien['bereiche'] as $i => $b)
+                                            <div class="flex items-center gap-2 rounded-[6px] border border-[color:var(--nx-line)] py-1.5 pl-1.5 pr-2.5">
+                                                <div class="aspect-[86/210] w-8 overflow-hidden rounded-[4px] bg-[color:var(--nx-bg)]">
+                                                    @if($b['vorschau'])<img src="{{ $b['vorschau'] }}" alt="" class="h-full w-full object-cover">@endif
+                                                </div>
+                                                <span class="text-xs font-semibold text-[color:var(--nx-text)]">{{ $b['name'] }}</span>
+                                                <button type="button" wire:click="removeDesignBereich({{ $i }})" title="Entfernen"
+                                                        class="text-[color:var(--nx-muted)] hover:text-[color:var(--nx-danger)]">
+                                                    @svg('heroicon-o-x-mark', 'w-3.5 h-3.5')
+                                                </button>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                @endif
+                                <div class="mt-3 flex flex-wrap items-center gap-2">
+                                    <input type="text" wire:model="designBereichName" placeholder="Bereich, z. B. Getränke" class="{{ $designIn }} !w-56">
+                                    <input type="file" accept="image/jpeg,image/png" wire:model="designBereichBild" class="text-xs text-[color:var(--nx-muted)]">
+                                    <x-nx-button type="button" variant="primary" wire:click="addDesignBereich" wire:loading.attr="disabled" wire:target="designBereichBild">Hinzufügen</x-nx-button>
+                                </div>
+                            </div>
+
+                            {{-- Unterzeichner und Schrift --}}
+                            <div class="grid gap-x-6 gap-y-4 border-t border-[color:var(--nx-line)] pt-4 sm:grid-cols-2">
+                                <div>
+                                    <label class="mb-1 block text-xs font-semibold text-[color:var(--nx-text)]">Unterzeichner</label>
+                                    <input type="text" wire:model.blur="designUnterzeichner" placeholder="Name unter der Unterschrift" class="{{ $designIn }}">
+                                </div>
+                                <div>
+                                    <label class="mb-1 block text-xs font-semibold text-[color:var(--nx-text)]">Funktion</label>
+                                    <input type="text" wire:model.blur="designFunktion" placeholder="z. B. Geschäftsführer" class="{{ $designIn }}">
+                                </div>
+                                @foreach(['schrift' => ['Schrift', 'designSchrift'], 'schrift_fett' => ['Schrift fett', 'designSchriftFett']] as $feld => [$label, $prop])
+                                    <div>
+                                        <div class="text-xs font-semibold text-[color:var(--nx-text)]">{{ $label }}</div>
+                                        <div class="mt-0.5 text-xs text-[color:var(--nx-muted)]">
+                                            {{ $designDateien[$feld] ? 'Eigene Schrift hinterlegt.' : ($feld === 'schrift' ? 'Ohne eigene Schrift wird Helvetica verwendet.' : 'Für Überschriften und Summen. Ohne Angabe gilt die normale Schrift.') }}
+                                        </div>
+                                        <div class="mt-2 flex flex-wrap items-center gap-1.5">
+                                            <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-[6px] border border-[color:var(--nx-line-strong)] bg-[color:var(--nx-surface)] px-2.5 py-1.5 text-xs font-semibold text-[color:var(--nx-text)]">
+                                                @svg('heroicon-o-arrow-up-tray', 'w-3.5 h-3.5')
+                                                <span wire:loading.remove wire:target="{{ $prop }}">{{ $designDateien[$feld] ? 'Ersetzen' : 'TTF hochladen' }}</span>
+                                                <span wire:loading wire:target="{{ $prop }}">Lädt …</span>
+                                                <input type="file" class="hidden" accept=".ttf" wire:model="{{ $prop }}">
+                                            </label>
+                                            @if($designDateien[$feld])
+                                                <x-nx-button type="button" variant="danger" wire:click="removeDesignDatei('{{ $feld }}')">Entfernen</x-nx-button>
+                                            @endif
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
+                </x-nx-panel>
+
                 {{-- ===== Erstinfo-Mail (Lastenheft 2.3.2) ===== --}}
                 <x-nx-panel title="Erstinfo-Versand"
                             subtitle="Automatische Info-Mail nach jeder neu angelegten Veranstaltung — basierend auf einer Dokumentvorlage. Voraussetzung: ein Email-Channel (z.B. Postmark) ist im CRM-Modul eingerichtet.">

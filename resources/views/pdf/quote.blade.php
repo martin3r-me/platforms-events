@@ -36,161 +36,79 @@
         </div>
     </div>
 
-    @php
-        $totalNetto = 0;
-        $totalMwst7 = 0;
-        $totalMwst19 = 0;
+    {{-- Positionen, Preise und Summen kommen fertig gerechnet aus dem
+         Datenvertrag (AngebotsDaten) – die Vorlage bestimmt nur das Aussehen. --}}
+    @php $eur = fn ($v) => number_format((float) $v, 2, ',', '.') . ' €'; @endphp
 
-        // Baustein-Sichtbarkeit: Positionen, deren Gruppe einem Baustein mit
-        // show_in_quote=false entspricht (z.B. „Interne Bemerkung"), werden
-        // im PDF nicht gerendert. Bestands-Bausteine ohne Flag → sichtbar.
-        $bausteine = \Platform\Events\Services\SettingsService::bausteine($event->team_id ?? null);
-        $hiddenBausteinNames = [];
-        foreach ($bausteine as $b) {
-            if (! ($b['show_in_quote'] ?? true)) {
-                $hiddenBausteinNames[mb_strtolower((string) $b['name'])] = true;
-            }
-        }
-        $isHiddenBaustein = function (?string $gruppe) use ($hiddenBausteinNames) {
-            if ($gruppe === null || trim($gruppe) === '') return false;
-            return isset($hiddenBausteinNames[mb_strtolower(trim($gruppe))]);
-        };
+    @foreach($angebot['tage'] as $tag)
+        <h2>{{ $tag['label'] }} · {{ $tag['datum']?->format('d.m.Y') }}</h2>
 
-        // Getraenke-Modi-Lookup einmal pro Render bauen: name → Flags.
-        // Ein Modus kann den Einzelpreis, den Gesamtpreis oder beides ausblenden;
-        // sind beide ausgeblendet, wird die Position aus den Summen genommen
-        // (sonst gibt es Doppelzaehlung mit einer separaten Pauschal-Position).
-        $bevModes = \Platform\Events\Services\SettingsService::beverageModesFull($event->team_id ?? null);
-        $bevLookup = [];
-        foreach ($bevModes as $bm) {
-            $bevLookup[mb_strtolower($bm['name'])] = $bm;
-        }
-        $flagsFor = function (?string $mode) use ($bevLookup) {
-            $off = ['hide_unit_price' => false, 'hide_total_price' => false, 'exclude_from_totals' => false];
-            if ($mode === null || trim($mode) === '') return $off;
-            $entry = $bevLookup[mb_strtolower(trim($mode))] ?? null;
-            if ($entry) {
-                $hu = (bool) $entry['hide_unit_price'];
-                $ht = (bool) $entry['hide_total_price'];
-                return ['hide_unit_price' => $hu, 'hide_total_price' => $ht, 'exclude_from_totals' => $hu && $ht];
-            }
-            // Bestandsdaten ohne Settings-Eintrag: 'anfrage'-Substring blendet alles.
-            if (\Platform\Events\Services\SettingsService::isOnRequestBeverageMode($mode)) {
-                return ['hide_unit_price' => true, 'hide_total_price' => true, 'exclude_from_totals' => true];
-            }
-            return $off;
-        };
-    @endphp
-
-    @foreach($days as $day)
-        @php $dayItems = $items->get($day->id, collect()); @endphp
-        @if($dayItems->isNotEmpty())
-            <h2>{{ $day->label }} · {{ $day->datum?->format('d.m.Y') }}</h2>
-
-            @foreach($dayItems as $item)
-                @php
-                    // Effektive Modi pro Position berechnen (Override > Vorgang-Default).
-                    $itemMode = $item->beverage_mode ?: null;
-                    $effectiveModes = $item->posList->map(function ($p) use ($itemMode) {
-                        return !empty($p->beverage_mode) ? $p->beverage_mode : $itemMode;
-                    })->filter()->unique()->values();
-                    $allSameMode = $effectiveModes->count() === 1 && $itemMode !== null
-                        && $item->posList->every(fn ($p) => empty($p->beverage_mode));
-                    $showModeColumn = $effectiveModes->count() > 1
-                        || ($effectiveModes->count() === 1 && !$allSameMode);
-                @endphp
-                <p style="margin: 4px 0; font-weight: bold;">
-                    {{ $item->typ }}
-                    @if($itemMode && $allSameMode)
-                        <span style="font-weight: normal; font-size: 9pt; color: #64748b;">· Modus: {{ $itemMode }}</span>
-                    @endif
-                </p>
-                @if($item->posList->isNotEmpty())
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Gruppe</th>
-                                <th>Bezeichnung</th>
-                                <th class="num">Anz</th>
-                                <th>Gebinde</th>
-                                @if($showModeColumn)
-                                    <th>Modus</th>
-                                @endif
-                                <th class="num">Einzelpreis</th>
-                                <th class="num">Gesamt</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach($item->posList as $pos)
-                                @if($isHiddenBaustein((string) $pos->gruppe)) @continue @endif
-                                @php
-                                    $posMode = !empty($pos->beverage_mode) ? $pos->beverage_mode : $itemMode;
-                                    $f = $flagsFor($posMode);
-                                    $hideUnit  = $f['hide_unit_price'];
-                                    $hideTotal = $f['hide_total_price'];
-                                    $exclude   = $f['exclude_from_totals'];
-                                    // „auf Anfrage"-Text nur wenn beide Preise verborgen UND der Modus
-                                    // semantisch eine Anfrage ist (Bestandsverhalten).
-                                    $isOnRequest = $exclude
-                                        && \Platform\Events\Services\SettingsService::isOnRequestBeverageMode($posMode);
-                                    $gesamt = (float) $pos->gesamt;
-                                    $mwstRate = (int) $pos->mwst;
-                                    if (!$exclude) {
-                                        if ($mwstRate === 7) {
-                                            $totalMwst7 += $gesamt;
-                                        } else {
-                                            $totalMwst19 += $gesamt;
-                                        }
-                                        $totalNetto += $gesamt;
-                                    }
-                                @endphp
-                                <tr>
-                                    <td>{{ $pos->gruppe }}</td>
-                                    <td>{{ $pos->name }}</td>
-                                    <td class="num">{{ $pos->anz }}</td>
-                                    <td>{{ $pos->gebinde }}</td>
-                                    @if($showModeColumn)
-                                        <td style="font-size: 8.5pt; color: #64748b;">{{ $posMode ?? '' }}</td>
-                                    @endif
-                                    @if($isOnRequest)
-                                        <td class="num" style="color: #64748b; font-style: italic;" colspan="2">auf Anfrage</td>
-                                    @else
-                                        <td class="num">
-                                            @if(!$hideUnit){{ number_format((float) $pos->preis, 2, ',', '.') }} €@endif
-                                        </td>
-                                        <td class="num">
-                                            @if(!$hideTotal){{ number_format($gesamt, 2, ',', '.') }} €@endif
-                                        </td>
-                                    @endif
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
+        @foreach($tag['bereiche'] as $bereich)
+            <p style="margin: 4px 0; font-weight: bold;">
+                {{ $bereich['typ'] }}
+                @if($bereich['modus'])
+                    <span style="font-weight: normal; font-size: 9pt; color: #64748b;">· Modus: {{ $bereich['modus'] }}</span>
                 @endif
-            @endforeach
-        @endif
+            </p>
+            @if($bereich['hat_zeilen'])
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Gruppe</th>
+                            <th>Bezeichnung</th>
+                            <th class="num">Anz</th>
+                            <th>Gebinde</th>
+                            @if($bereich['modus_spalte'])
+                                <th>Modus</th>
+                            @endif
+                            <th class="num">Einzelpreis</th>
+                            <th class="num">Gesamt</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($bereich['zeilen'] as $zeile)
+                            <tr>
+                                <td>{{ $zeile['gruppe'] }}</td>
+                                <td>{{ $zeile['name'] }}</td>
+                                <td class="num">{{ $zeile['anz'] }}</td>
+                                <td>{{ $zeile['gebinde'] }}</td>
+                                @if($bereich['modus_spalte'])
+                                    <td style="font-size: 8.5pt; color: #64748b;">{{ $zeile['modus'] ?? '' }}</td>
+                                @endif
+                                @if($zeile['auf_anfrage'])
+                                    <td class="num" style="color: #64748b; font-style: italic;" colspan="2">auf Anfrage</td>
+                                @else
+                                    <td class="num">@if($zeile['preis'] !== null){{ $eur($zeile['preis']) }}@endif</td>
+                                    <td class="num">@if($zeile['gesamt'] !== null){{ $eur($zeile['gesamt']) }}@endif</td>
+                                @endif
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            @endif
+        @endforeach
     @endforeach
 
     <div class="totals">
         <div class="row">
             <div class="cell">Netto</div>
-            <div class="cell cell-right">{{ number_format($totalNetto, 2, ',', '.') }} €</div>
+            <div class="cell cell-right">{{ $eur($angebot['netto']) }}</div>
         </div>
-        @if($totalMwst7 > 0)
+        @if($angebot['basis7'] > 0)
             <div class="row">
                 <div class="cell">MwSt 7%</div>
-                <div class="cell cell-right">{{ number_format($totalMwst7 * 0.07, 2, ',', '.') }} €</div>
+                <div class="cell cell-right">{{ $eur($angebot['mwst7']) }}</div>
             </div>
         @endif
-        @if($totalMwst19 > 0)
+        @if($angebot['basis19'] > 0)
             <div class="row">
                 <div class="cell">MwSt 19%</div>
-                <div class="cell cell-right">{{ number_format($totalMwst19 * 0.19, 2, ',', '.') }} €</div>
+                <div class="cell cell-right">{{ $eur($angebot['mwst19']) }}</div>
             </div>
         @endif
         <div class="row brutto">
             <div class="cell">Brutto</div>
-            <div class="cell cell-right">{{ number_format($totalNetto + $totalMwst7 * 0.07 + $totalMwst19 * 0.19, 2, ',', '.') }} €</div>
+            <div class="cell cell-right">{{ $eur($angebot['brutto']) }}</div>
         </div>
     </div>
 

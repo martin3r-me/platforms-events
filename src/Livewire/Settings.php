@@ -10,6 +10,7 @@ use Livewire\WithFileUploads;
 use Platform\Events\Livewire\Concerns\HasContractImageUpload;
 use Platform\Events\Models\DocumentTemplate;
 use Platform\Events\Models\MrFieldConfig;
+use Platform\Events\Services\AngebotsDesign;
 use Platform\Events\Services\SettingsService;
 
 class Settings extends Component
@@ -46,6 +47,19 @@ class Settings extends Component
     public string $initialInfoSubject = '';
 
     // Vertragsmail: Vorlagen fuer Betreff und Text
+    // Angebots-Design: Vorlage des Teams plus Bilder, Unterschrift und Schrift
+    public string $quoteDesign = 'standard';
+    public string $designUnterzeichner = '';
+    public string $designFunktion = '';
+    public string $designBereichName = '';
+    public $designTitel = null;
+    public $designSpalte = null;
+    public $designLogo = null;
+    public $designUnterschrift = null;
+    public $designSchrift = null;
+    public $designSchriftFett = null;
+    public $designBereichBild = null;
+
     public string $contractMailSubject = '';
     public string $contractMailText = '';
 
@@ -126,6 +140,10 @@ class Settings extends Component
         $this->initialInfoTemplateId     = SettingsService::initialInfoTemplateId($teamId);
         $this->initialInfoCommsChannelId = SettingsService::initialInfoCommsChannelId($teamId);
         $this->initialInfoSubject        = SettingsService::initialInfoSubject($teamId);
+        $this->quoteDesign               = AngebotsDesign::aktiv($teamId);
+        $designOptionen                  = AngebotsDesign::optionen($teamId);
+        $this->designUnterzeichner       = $designOptionen['unterzeichner'];
+        $this->designFunktion            = $designOptionen['funktion'];
         $this->contractMailSubject       = SettingsService::contractMailSubject($teamId);
         $this->contractMailText          = SettingsService::contractMailText($teamId);
         $this->easybillEnabled           = SettingsService::easybillEnabled($teamId);
@@ -154,6 +172,139 @@ class Settings extends Component
     }
 
     /** Leer gespeichert heisst: wieder die eingebaute Vorlage. */
+    // ---- Angebots-Design ----
+
+    public function updatedQuoteDesign(string $value): void
+    {
+        AngebotsDesign::setAktiv($this->teamId(), $value);
+        $this->quoteDesign = AngebotsDesign::aktiv($this->teamId());
+    }
+
+    public function updatedDesignUnterzeichner(string $value): void
+    {
+        AngebotsDesign::setze($this->teamId(), 'unterzeichner', trim($value));
+    }
+
+    public function updatedDesignFunktion(string $value): void
+    {
+        AngebotsDesign::setze($this->teamId(), 'funktion', trim($value));
+    }
+
+    public function updatedDesignTitel(): void        { $this->designBild('titel', 'designTitel', 'titel'); }
+    public function updatedDesignSpalte(): void       { $this->designBild('spalte', 'designSpalte', 'spalte'); }
+    public function updatedDesignLogo(): void         { $this->designBild('logo', 'designLogo', 'logo'); }
+    public function updatedDesignUnterschrift(): void { $this->designBild('unterschrift', 'designUnterschrift', 'unterschrift'); }
+
+    public function updatedDesignSchrift(): void      { $this->designSchriftSpeichern('schrift', 'designSchrift'); }
+    public function updatedDesignSchriftFett(): void  { $this->designSchriftSpeichern('schrift_fett', 'designSchriftFett'); }
+
+    /** Bild fuer einen festen Platz (Titel, Spalte, Logo, Unterschrift) ablegen; das alte wird ersetzt. */
+    protected function designBild(string $feld, string $prop, string $platz): void
+    {
+        if (!$this->{$prop}) return;
+        $this->resetErrorBag('design');
+        try {
+            $this->validate([$prop => 'file|mimes:jpg,jpeg,png|max:12288'], [], [$prop => 'Bild']);
+            $teamId = $this->teamId();
+            $alt = AngebotsDesign::optionen($teamId)[$feld] ?? null;
+            AngebotsDesign::setze($teamId, $feld, AngebotsDesign::speichereBild($teamId, $platz, $this->{$prop}));
+            AngebotsDesign::loesche($teamId, $alt);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $this->addError('design', 'Bitte ein JPG oder PNG mit höchstens 12 MB hochladen.');
+        } catch (\Throwable $e) {
+            $this->addError('design', 'Das Bild konnte nicht gespeichert werden: ' . $e->getMessage());
+        } finally {
+            $this->{$prop} = null;
+        }
+    }
+
+    protected function designSchriftSpeichern(string $feld, string $prop): void
+    {
+        if (!$this->{$prop}) return;
+        $this->resetErrorBag('design');
+        try {
+            $teamId = $this->teamId();
+            $alt = AngebotsDesign::optionen($teamId)[$feld] ?? null;
+            AngebotsDesign::setze($teamId, $feld, AngebotsDesign::speichereSchrift($teamId, $this->{$prop}));
+            AngebotsDesign::loesche($teamId, $alt);
+        } catch (\Throwable $e) {
+            $this->addError('design', $e->getMessage());
+        } finally {
+            $this->{$prop} = null;
+        }
+    }
+
+    /** Bild oder Schrift eines festen Platzes wieder entfernen. */
+    public function removeDesignDatei(string $feld): void
+    {
+        if (!in_array($feld, ['titel', 'spalte', 'logo', 'unterschrift', 'schrift', 'schrift_fett'], true)) return;
+        $teamId = $this->teamId();
+        $alt = AngebotsDesign::optionen($teamId)[$feld] ?? null;
+        AngebotsDesign::setze($teamId, $feld, null);
+        AngebotsDesign::loesche($teamId, $alt);
+    }
+
+    /** Eigenes Spaltenbild fuer einen Bereich (z. B. „Getränke") hinzufuegen oder ersetzen. */
+    public function addDesignBereich(): void
+    {
+        $this->resetErrorBag('design');
+        $name = trim($this->designBereichName);
+        if ($name === '' || !$this->designBereichBild) {
+            $this->addError('design', 'Bitte den Bereich eintragen und ein Bild wählen.');
+            return;
+        }
+        try {
+            $this->validate(['designBereichBild' => 'file|mimes:jpg,jpeg,png|max:12288']);
+            $teamId = $this->teamId();
+            $o = AngebotsDesign::optionen($teamId);
+            $pfad = AngebotsDesign::speichereBild($teamId, 'spalte', $this->designBereichBild);
+            $neu = [];
+            foreach ($o['bereiche'] as $b) {
+                if (mb_strtolower($b['name']) === mb_strtolower($name)) {
+                    AngebotsDesign::loesche($teamId, $b['bild']);
+                    continue;
+                }
+                $neu[] = $b;
+            }
+            $neu[] = ['name' => $name, 'bild' => $pfad];
+            AngebotsDesign::setze($teamId, 'bereiche', $neu);
+            $this->designBereichName = '';
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $this->addError('design', 'Bitte ein JPG oder PNG mit höchstens 12 MB hochladen.');
+        } catch (\Throwable $e) {
+            $this->addError('design', 'Das Bild konnte nicht gespeichert werden: ' . $e->getMessage());
+        } finally {
+            $this->designBereichBild = null;
+        }
+    }
+
+    /** Hinterlegte Dateien des Designs mit Vorschau fuer die Einstellungsseite. */
+    protected function designDateien(?int $teamId): array
+    {
+        $o = AngebotsDesign::optionen($teamId);
+        $bild = fn (?string $pfad) => $pfad ? ['vorschau' => AngebotsDesign::vorschau($teamId, $pfad)] : null;
+
+        return [
+            'titel'        => $bild($o['titel']),
+            'spalte'       => $bild($o['spalte']),
+            'logo'         => $bild($o['logo']),
+            'unterschrift' => $bild($o['unterschrift']),
+            'schrift'      => (bool) $o['schrift'],
+            'schrift_fett' => (bool) $o['schrift_fett'],
+            'bereiche'     => array_map(fn ($b) => ['name' => $b['name'], 'vorschau' => AngebotsDesign::vorschau($teamId, $b['bild'])], $o['bereiche']),
+        ];
+    }
+
+    public function removeDesignBereich(int $i): void
+    {
+        $teamId = $this->teamId();
+        $o = AngebotsDesign::optionen($teamId);
+        if (!isset($o['bereiche'][$i])) return;
+        AngebotsDesign::loesche($teamId, $o['bereiche'][$i]['bild']);
+        unset($o['bereiche'][$i]);
+        AngebotsDesign::setze($teamId, 'bereiche', array_values($o['bereiche']));
+    }
+
     public function updatedContractMailSubject(string $value): void
     {
         SettingsService::setContractMailSubject($this->teamId(), $value);
@@ -729,6 +880,8 @@ class Settings extends Component
             'mrFields'               => $mrFields,
             'templates'              => $templates,
             'commsChannels'          => $commsChannels,
+            // Bilder nur laden, wenn der Reiter offen ist (sie kommen als Vorschau mit).
+            'designDateien'          => $this->activeTab === 'quote_options' ? $this->designDateien($teamId) : null,
         ])->layout('platform::layouts.app');
     }
 }

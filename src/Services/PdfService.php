@@ -14,34 +14,59 @@ use Illuminate\Http\Response;
  */
 class PdfService
 {
-    public static function render(string $view, array $data, string $filename): Response
+    /**
+     * PDF aufbauen. $optionen (alle optional):
+     *   ausrichtung  'portrait' (Standard) | 'landscape'
+     *   schriften    eigene Schriften als TTF: [['familie' => …, 'fett' => bool, 'datei' => Pfad], …]
+     */
+    private static function pdf(string $view, array $data, array $optionen = [])
     {
         $pdf = Pdf::loadView($view, $data)
-            ->setPaper('a4', 'portrait')
+            ->setPaper('a4', ($optionen['ausrichtung'] ?? 'portrait') === 'landscape' ? 'landscape' : 'portrait')
             ->setOption('defaultFont', 'sans-serif');
 
-        return $pdf->download($filename);
+        $schriften = array_filter($optionen['schriften'] ?? [], fn ($s) => !empty($s['datei']) && is_file($s['datei']));
+        if ($schriften) {
+            // DomPDF legt zu jeder Schrift Messdaten ab – dafuer braucht es einen
+            // beschreibbaren Ordner.
+            $ordner = storage_path('app/events-design/fonts');
+            if (!is_dir($ordner)) {
+                @mkdir($ordner, 0775, true);
+            }
+            $pdf->setOption('fontDir', $ordner);
+            $pdf->setOption('fontCache', $ordner);
+            foreach ($schriften as $s) {
+                try {
+                    $pdf->getDomPDF()->getFontMetrics()->registerFont(
+                        ['family' => $s['familie'], 'style' => 'normal', 'weight' => !empty($s['fett']) ? 'bold' : 'normal'],
+                        $s['datei']
+                    );
+                } catch (\Throwable $e) {
+                    // Unlesbare Schrift: das PDF entsteht dann in der Ersatzschrift.
+                }
+            }
+        }
+
+        return $pdf;
+    }
+
+    public static function render(string $view, array $data, string $filename, array $optionen = []): Response
+    {
+        return self::pdf($view, $data, $optionen)->download($filename);
     }
 
     /**
      * Rendert die View und liefert das PDF als Binary-String zurueck (z. B. zum
      * Anhaengen an eine E-Mail), ohne HTTP-Response.
      */
-    public static function output(string $view, array $data): string
+    public static function output(string $view, array $data, array $optionen = []): string
     {
-        return Pdf::loadView($view, $data)
-            ->setPaper('a4', 'portrait')
-            ->setOption('defaultFont', 'sans-serif')
-            ->output();
+        return self::pdf($view, $data, $optionen)->output();
     }
 
-    public static function stream(string $view, array $data, string $filename): Response
+    public static function stream(string $view, array $data, string $filename, array $optionen = []): Response
     {
-        $pdf = Pdf::loadView($view, $data)
-            ->setPaper('a4', 'portrait')
-            ->setOption('defaultFont', 'sans-serif');
-
-        return $pdf->stream($filename);
+        return self::pdf($view, $data, $optionen)->stream($filename);
     }
 
     /**
@@ -51,13 +76,9 @@ class PdfService
      *
      * @param list<string> $pdfAppendBinaries
      */
-    public static function renderWithAppendedPdfs(string $view, array $data, string $filename, array $pdfAppendBinaries = []): Response
+    public static function renderWithAppendedPdfs(string $view, array $data, string $filename, array $pdfAppendBinaries = [], array $optionen = []): Response
     {
-        $pdf = Pdf::loadView($view, $data)
-            ->setPaper('a4', 'portrait')
-            ->setOption('defaultFont', 'sans-serif');
-
-        $binary = $pdf->output();
+        $binary = self::pdf($view, $data, $optionen)->output();
         if (!empty($pdfAppendBinaries)) {
             $binary = PdfFloorPlanMerger::append($binary, $pdfAppendBinaries);
         }
