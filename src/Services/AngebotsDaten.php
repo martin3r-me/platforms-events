@@ -46,12 +46,11 @@ class AngebotsDaten
         }
 
         // Getraenke-Modi einmal laden: ein Modus kann Einzel- und/oder Gesamtpreis
-        // ausblenden. Unbekannte Modi laufen ueber SettingsService (Altdaten).
+        // ausblenden und die Position aus den Summen nehmen. Unbekannte Modi
+        // laufen ueber den „Anfrage"-Namen (Altdaten).
         $modi = [];
         foreach (SettingsService::beverageModesFull($teamId) as $m) {
-            $hu = (bool) $m['hide_unit_price'];
-            $ht = (bool) $m['hide_total_price'];
-            $modi[mb_strtolower($m['name'])] = ['hide_unit_price' => $hu, 'hide_total_price' => $ht, 'exclude_from_totals' => $hu && $ht];
+            $modi[mb_strtolower($m['name'])] = SettingsService::modeFlags($m);
         }
         $aus = ['hide_unit_price' => false, 'hide_total_price' => false, 'exclude_from_totals' => false];
         $an = ['hide_unit_price' => true, 'hide_total_price' => true, 'exclude_from_totals' => true];
@@ -100,8 +99,8 @@ class AngebotsDaten
                     $f = $flags($modus);
                     $gesamt = (float) $pos->gesamt;
 
-                    // Sind Einzel- und Gesamtpreis ausgeblendet, zaehlt die Position
-                    // nicht in die Summen (sonst doppelt mit einer Pauschale).
+                    // Nimmt der Modus die Position aus den Summen (Abrechnung nach
+                    // Verbrauch, Pauschale steht separat), zaehlt sie nicht mit.
                     if (!$f['exclude_from_totals']) {
                         if ((int) $pos->mwst === 7) {
                             $basis7 += $gesamt;

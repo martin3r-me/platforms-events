@@ -99,9 +99,7 @@
                     if ($mode === null || trim($mode) === '') return $off;
                     $entry = $bevLookup[mb_strtolower(trim($mode))] ?? null;
                     if ($entry) {
-                        $hu = (bool) $entry['hide_unit_price'];
-                        $ht = (bool) $entry['hide_total_price'];
-                        return ['hide_unit_price' => $hu, 'hide_total_price' => $ht, 'exclude_from_totals' => $hu && $ht];
+                        return \Platform\Events\Services\SettingsService::modeFlags($entry);
                     }
                     if (\Platform\Events\Services\SettingsService::isOnRequestBeverageMode($mode)) {
                         return ['hide_unit_price' => true, 'hide_total_price' => true, 'exclude_from_totals' => true];

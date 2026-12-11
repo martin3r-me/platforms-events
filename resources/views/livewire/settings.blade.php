@@ -126,7 +126,7 @@
         @if($activeTab === 'beverage_modes')
             <div class="pt-6 space-y-4">
                 <x-nx-panel title="Positions-Modi"
-                            subtitle="Auswahl am Vorgang/an Positionen. Pro Modus festlegen, ob Einzel- und/oder Gesamtpreis im Angebots-PDF ausgeblendet werden. Sind beide ausgeblendet, fließt die Position auch NICHT in die Summe ein (z.B. weil eine Pauschal-Position separat darunter steht).">
+                            subtitle="Auswahl am Vorgang/an Positionen. Pro Modus festlegen, ob Einzel- und/oder Gesamtpreis im Angebot ausgeblendet werden und ob die Position in die Summe zählt. „Nicht in Summe“ passt z. B. für Getränke nach Verbrauch: der Einzelpreis steht da, abgerechnet wird später. Sind Einzel- und Gesamtpreis beide ausgeblendet, zählt die Position nie in die Summe.">
                     <div class="p-4 border-b border-[color:var(--nx-line)] flex items-center gap-2">
                         <input wire:model="newBeverageMode" wire:keydown.enter.prevent="addBeverageMode" type="text"
                                placeholder="z.B. Open Bar"
@@ -146,7 +146,8 @@
                                 @php
                                     $hideUnit  = (bool) ($mode['hide_unit_price']  ?? false);
                                     $hideTotal = (bool) ($mode['hide_total_price'] ?? false);
-                                    $excludes  = $hideUnit && $hideTotal;
+                                    $beideAus  = $hideUnit && $hideTotal;
+                                    $excludes  = $beideAus || (bool) ($mode['exclude_from_totals'] ?? false);
                                 @endphp
                                 <li class="p-3 flex items-center gap-3 flex-wrap" wire:key="bev-mode-{{ $i }}">
                                     <span class="text-xs font-semibold text-[color:var(--nx-text)] flex-1 min-w-[140px]">{{ $mode['name'] }}</span>
@@ -173,12 +174,17 @@
                                             </span>
                                             Gesamtpreis aus
                                         </button>
-                                        @if($excludes)
-                                            <span class="text-xs font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[rgba(224,49,49,.12)] border border-[rgba(224,49,49,.3)] text-[color:var(--nx-danger)]"
-                                                  title="Position fließt nicht in die Angebots-Summe ein.">
-                                                ohne Summe
+                                        <button type="button"
+                                                @if(!$beideAus) wire:click="toggleBeverageModeFlag({{ $i }}, 'exclude_from_totals')" @else disabled @endif
+                                                title="{{ $beideAus ? 'Ohne Einzel- und Gesamtpreis zählt die Position nie in die Summe.' : 'Position zählt nicht in die Angebots-Summe' }}"
+                                                class="flex items-center gap-1.5 px-2 py-1 rounded-md border text-xs font-semibold {{ $beideAus ? 'cursor-not-allowed opacity-70' : 'cursor-pointer' }}
+                                                       {{ $excludes ? 'bg-[rgba(224,49,49,.12)] border-[rgba(224,49,49,.3)] text-[color:var(--nx-danger)]' : 'bg-[color:var(--nx-surface)] border-[color:var(--nx-line)] text-[color:var(--nx-muted)] hover:bg-[color:var(--nx-hover)]' }}">
+                                            <span class="w-3 h-3 rounded-full flex items-center justify-center text-[color:var(--nx-on-accent)] text-xs
+                                                         {{ $excludes ? 'bg-[color:var(--nx-danger)]' : 'bg-[color:var(--nx-line)]' }}">
+                                                @if($excludes) ✓ @endif
                                             </span>
-                                        @endif
+                                            Nicht in Summe
+                                        </button>
                                     </div>
                                     <div class="flex items-center gap-0.5">
                                         <button wire:click="moveSimpleItem('beverageModes', {{ $i }}, -1)"

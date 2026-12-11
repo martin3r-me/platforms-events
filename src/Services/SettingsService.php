@@ -111,7 +111,7 @@ class SettingsService
 
     /**
      * Liefert die Getraenke-Modi als Vollobjekte
-     *   [{ name: string, hide_unit_price: bool, hide_total_price: bool }, ...].
+     *   [{ name, hide_unit_price, hide_total_price, exclude_from_totals }, ...].
      *
      * Alte String-Eintraege werden beim Lesen normalisiert. Modi, deren Name
      * 'anfrage' enthaelt, bekommen beide Hide-Flags implizit gesetzt (damit
@@ -141,30 +141,51 @@ class SettingsService
             if ($name === '') return null;
             $onRequest = self::isOnRequestBeverageMode($name);
             return [
-                'name'             => $name,
-                'hide_unit_price'  => $onRequest,
-                'hide_total_price' => $onRequest,
+                'name'                => $name,
+                'hide_unit_price'     => $onRequest,
+                'hide_total_price'    => $onRequest,
+                'exclude_from_totals' => false,
             ];
         }
         if (is_array($entry)) {
             $name = trim((string) ($entry['name'] ?? ''));
             if ($name === '') return null;
             return [
-                'name'             => $name,
-                'hide_unit_price'  => (bool) ($entry['hide_unit_price']  ?? false),
-                'hide_total_price' => (bool) ($entry['hide_total_price'] ?? false),
+                'name'                => $name,
+                'hide_unit_price'     => (bool) ($entry['hide_unit_price']  ?? false),
+                'hide_total_price'    => (bool) ($entry['hide_total_price'] ?? false),
+                'exclude_from_totals' => (bool) ($entry['exclude_from_totals'] ?? false),
             ];
         }
         return null;
     }
 
     /**
+     * Wirksame Flags eines Modus-Eintrags. Eine Position zaehlt nicht in die
+     * Summen, wenn der Modus das ausdruecklich sagt (z. B. „Abrechnung nach
+     * Verbrauch": Einzelpreis steht da, gezaehlt wird spaeter) oder wenn
+     * Einzel- und Gesamtpreis beide ausgeblendet sind (Pauschale steht separat).
+     *
+     * @return array{hide_unit_price: bool, hide_total_price: bool, exclude_from_totals: bool}
+     */
+    public static function modeFlags(array $mode): array
+    {
+        $hideUnit = (bool) ($mode['hide_unit_price'] ?? false);
+        $hideTotal = (bool) ($mode['hide_total_price'] ?? false);
+
+        return [
+            'hide_unit_price'     => $hideUnit,
+            'hide_total_price'    => $hideTotal,
+            'exclude_from_totals' => (bool) ($mode['exclude_from_totals'] ?? false) || ($hideUnit && $hideTotal),
+        ];
+    }
+
+    /**
      * Liefert die Hide-Flags fuer einen konkreten Modus-Namen.
      *   hide_unit_price       → Einzelpreis-Spalte im Angebot leer lassen
      *   hide_total_price      → Gesamtpreis-Spalte im Angebot leer lassen
-     *   exclude_from_totals   → wenn beide Hide-Flags gesetzt sind, fliesst
-     *                           die Position nicht in die Summen ein (sonst
-     *                           gibt es Doppelzaehlung mit einer Pauschale).
+     *   exclude_from_totals   → Position fliesst nicht in die Summen ein
+     *                           (siehe modeFlags()).
      */
     public static function beverageModeFlags(?int $teamId, ?string $mode): array
     {
@@ -175,13 +196,7 @@ class SettingsService
         $needle = mb_strtolower(trim($mode));
         foreach (self::beverageModesFull($teamId) as $m) {
             if (mb_strtolower($m['name']) === $needle) {
-                $hideUnit  = (bool) $m['hide_unit_price'];
-                $hideTotal = (bool) $m['hide_total_price'];
-                return [
-                    'hide_unit_price'     => $hideUnit,
-                    'hide_total_price'    => $hideTotal,
-                    'exclude_from_totals' => $hideUnit && $hideTotal,
-                ];
+                return self::modeFlags($m);
             }
         }
         // Modus existiert nicht (mehr) in Settings → Fallback ueber den
@@ -452,7 +467,7 @@ class SettingsService
     public static function setDayTypes(?int $teamId, array $items): void          { self::setArray($teamId, self::KEY_DAY_TYPES, array_values(array_filter(array_map('trim', $items)))); }
     /**
      * Akzeptiert sowohl Legacy-String-Arrays als auch Voll-Objekte
-     *   [{ name, hide_unit_price, hide_total_price }, ...].
+     *   [{ name, hide_unit_price, hide_total_price, exclude_from_totals }, ...].
      * Speichert intern immer im Voll-Format, damit die Flags persistent sind.
      */
     public static function setBeverageModes(?int $teamId, array $items): void

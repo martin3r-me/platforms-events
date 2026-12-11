@@ -397,9 +397,10 @@ class Settings extends Component
         // Bestaetigungslogik weiterhin greift; sonst beide off.
         $onRequest = SettingsService::isOnRequestBeverageMode($name);
         $this->beverageModes[] = [
-            'name'             => $name,
-            'hide_unit_price'  => $onRequest,
-            'hide_total_price' => $onRequest,
+            'name'                => $name,
+            'hide_unit_price'     => $onRequest,
+            'hide_total_price'    => $onRequest,
+            'exclude_from_totals' => false,
         ];
         $this->newBeverageMode = '';
         SettingsService::setBeverageModes($this->teamId(), $this->beverageModes);
@@ -411,10 +412,10 @@ class Settings extends Component
         SettingsService::setBeverageModes($this->teamId(), $this->beverageModes);
     }
 
-    /** Schaltet 'hide_unit_price' oder 'hide_total_price' fuer einen Modus um. */
+    /** Schaltet eine Einstellung eines Modus um: Einzelpreis aus, Gesamtpreis aus, nicht in Summe. */
     public function toggleBeverageModeFlag(int $i, string $flag): void
     {
-        if (!in_array($flag, ['hide_unit_price', 'hide_total_price'], true)) return;
+        if (!in_array($flag, ['hide_unit_price', 'hide_total_price', 'exclude_from_totals'], true)) return;
         if (!isset($this->beverageModes[$i])) return;
         $this->beverageModes[$i][$flag] = !($this->beverageModes[$i][$flag] ?? false);
         SettingsService::setBeverageModes($this->teamId(), $this->beverageModes);
